@@ -1,0 +1,26 @@
+default:
+  app_name: happiness-mlops-dev
+  notification_emails:
+    - manuelverdejo2000@gmail.com
+
+development:
+  server: http://localhost:3838
+  account: dev-account
+  dashboard_url: http://localhost:3838/happiness-dashboard
+  api_url: http://localhost:8000/happiness-api
+
+staging:
+  server: http://localhost:3838
+  account: staging-account
+  dashboard_url: http://localhost:3838/happiness-dashboard
+  api_url: http://localhost:8000/happiness-api
+  notification_emails:
+    - manuelverdejo2000@gmail.com
+
+production:
+  server: http://localhost:3838
+  account: prod-account
+  dashboard_url: http://localhost:3838/happiness-dashboard
+  api_url: http://localhost:8000/happiness-api
+  notification_emails:
+    - manuelverdejo2000@gmail.com

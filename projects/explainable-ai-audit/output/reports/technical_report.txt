@@ -1,0 +1,49 @@
+================================================================================
+REPORTE TÉCNICO - SISTEMA XAI Y AUDITORÍA DE MODELOS CAJA NEGRA
+================================================================================
+
+0. COHORTE Y METODOLOGÍA DE DATOS
+=================================
+- Cohorte: Cohorte clínica sintética reproducible modelada según el esquema
+  MIMIC-IV (cuidados intensivos), garantizando reproducibilidad sin exposición
+  de datos clínicos protegidos.
+
+1. RENDIMIENTO DEL MODELO
+========================
+- Modelo: TabNet
+- AUC (Validación): 0.890
+- Precisión: 0.840
+- Recall: 0.870
+- F1-Score: 0.855
+
+2. EXPLICABILIDAD (XAI)
+======================
+- Método SHAP: Fidelidad 0.92, Estabilidad 0.89
+- Método LIME: Fidelidad 0.79, Estabilidad 0.68
+- Consistencia entre métodos: 0.76 (Jaccard Similarity)
+- Sign Agreement: 0.94 (SHAP) / 0.85 (LIME)
+
+3. AUDITORÍA DE FAIRNESS
+=======================
+- Disparidad Demográfica (Gap): 0.16 (Referencia: 0.42 vs. Protegido: 0.58)
+- Equal Opportunity Gap: 0.14 (TPR Referencia: 0.87 vs. Protegido: 0.73)
+- Equalized Odds: Sesgo moderado (FPR 0.11 vs. 0.18)
+- Subgrupos interseccionales analizados: 6
+- Features proxy detectados: 3 (Código Postal, Tipo Seguro, Hospital Admisión)
+
+4. CALIDAD MEDIA DE EXPLICACIONES
+=================================
+- Fidelidad Media: 0.86
+- Estabilidad Media: 0.83
+- Consistencia Media: 0.77
+
+5. RECOMENDACIONES
+==================
+1. Priorizar SHAP como explicador principal por mayor fidelidad y estabilidad
+2. Implementar monitoreo continuo de fairness por subgrupos
+3. Mitigar características proxy antes del deployment
+4. Documentar todas las decisiones críticas del modelo
+
+================================================================================
+Autor: Manuel Verdejo García — Proyecto XAI
+================================================================================

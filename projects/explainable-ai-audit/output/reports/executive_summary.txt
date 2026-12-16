@@ -1,0 +1,34 @@
+
+================================================================================
+RESUMEN EJECUTIVO - SISTEMA XAI Y AUDITORÍA
+================================================================================
+
+EVALUACIÓN GENERAL
+==================
+✓ Cohorte clínica sintética reproducible modelada según el esquema MIMIC-IV.
+✓ El modelo TabNet alcanza un AUC de 0.89 en datos de validación.
+✓ Las explicaciones XAI muestran alta fidelidad (0.92 para SHAP, 0.79 para LIME).
+⚠ Se detectaron disparidades en métricas de fairness (gap demográfico 0.16).
+
+HALLAZGOS CLAVE
+===============
+1. Rendimiento: Excelente (AUC 0.89)
+2. Explicabilidad: Alta con SHAP, moderada con LIME
+3. Equidad: Disparidades detectadas en demografía
+
+RECOMENDACIONES
+===============
+1. Implementar mitigación de sesgos antes de producción
+2. Usar SHAP como método principal de explicación
+3. Establecer monitoreo continuo de fairness
+4. Documentar decisiones críticas del modelo
+
+PRÓXIMOS PASOS
+==============
+- [ ] Revisar features proxy
+- [ ] Aplicar técnicas de mitigación de sesgo
+- [ ] Validar con stakeholders médicos
+- [ ] Preparar para deployment
+
+================================================================================
+        

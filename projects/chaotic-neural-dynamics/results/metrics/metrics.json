@@ -1,0 +1,12 @@
+{
+  "mse": 2.2890853881835938,
+  "mae": 0.7622202038764954,
+  "temporal_correlation": 0.9374757686388648,
+  "true_lyapunov": 0.0,
+  "pred_lyapunov": 0.0,
+  "lyapunov_correlation": 0.0,
+  "hausdorff_distance": 16.616933295746325,
+  "wasserstein_distance": 0.4202566772301992,
+  "energy_error": 0.06402958184480667,
+  "prediction_horizon": 0.0
+}

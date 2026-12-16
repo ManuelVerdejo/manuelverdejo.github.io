@@ -1,0 +1,48 @@
+{
+  "dataset_trips": 1500,
+  "true_anomalies": 82,
+  "flagged_anomalies": 76,
+  "fuel_model_r2": 0.991,
+  "fuel_model_mae_l": 7.1,
+  "anomaly_precision": 1.0,
+  "anomaly_recall": 0.9268,
+  "anomaly_f1": 0.962,
+  "estimated_annual_savings_eur": 14020.07,
+  "corridors": [
+    {
+      "route_corridor": "Bilbao \u2013 Par\u00eds",
+      "trips": 300,
+      "net_margin_pct": 17.71,
+      "cost_per_km": 1.299,
+      "anomalies_flagged": 22
+    },
+    {
+      "route_corridor": "Valencia \u2013 Lyon",
+      "trips": 300,
+      "net_margin_pct": 17.51,
+      "cost_per_km": 1.303,
+      "anomalies_flagged": 14
+    },
+    {
+      "route_corridor": "Huelva \u2013 Madrid",
+      "trips": 300,
+      "net_margin_pct": 16.08,
+      "cost_per_km": 1.166,
+      "anomalies_flagged": 12
+    },
+    {
+      "route_corridor": "Madrid \u2013 Barcelona",
+      "trips": 300,
+      "net_margin_pct": 14.6,
+      "cost_per_km": 1.244,
+      "anomalies_flagged": 14
+    },
+    {
+      "route_corridor": "Sevilla \u2013 Lisboa",
+      "trips": 300,
+      "net_margin_pct": 13.46,
+      "cost_per_km": 1.14,
+      "anomalies_flagged": 14
+    }
+  ]
+}

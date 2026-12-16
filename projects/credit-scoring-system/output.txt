@@ -1,0 +1,1120 @@
+====================================================================================================
+🏦 SISTEMA AVANZADO DE EVALUACIÓN CREDITICIA BANCARIA - VERSIÓN EXTENDIDA
+====================================================================================================
+📅 Fecha de ejecución: 2025-11-04 15:33:02
+
+📊 PASO 1: Generando datos sintéticos enriquecidos de solicitantes...
+✅ Dataset generado: 10,000 solicitantes con 28 variables base
+   Variables categóricas: 5
+   Variables numéricas: 23
+
+🔧 PASO 2: Feature Engineering Avanzado - Múltiples Capas de Variables...
+✅ Feature Engineering completado:
+   Total variables después de FE: 57
+   Ratios financieros: 15
+   Variables de interacción: 3
+   Bandas de riesgo: 3
+
+🎯 PASO 3: Generación de Variable Target (Default) con Lógica Multivariate...
+✅ Tasa de default generada: 24.61%
+   Buenos: 7,539 (75.4%)
+   Malos: 2,461 (24.6%)
+
+📊 Tasa de Default por Segmentos:
+
+   educacion:
+      Postgrado            :  24.8% (n=1062.0)
+      Secundaria           :  25.2% (n=2446.0)
+      Técnico              :  24.3% (n=3063.0)
+      Universitario        :  24.4% (n=3429.0)
+
+   tipo_empleo:
+      Dependiente          :  24.7% (n=5909.0)
+      Empresario           :  25.0% (n=1007.0)
+      Independiente        :  24.9% (n=2530.0)
+      Pensionado           :  21.3% (n=554.0)
+
+   proposito:
+      Consolidación        :  29.5% (n=2460.0)
+      Consumo              :  22.3% (n=3536.0)
+      Negocio              :  27.8% (n=1026.0)
+      Vehículo             :  20.7% (n=1456.0)
+      Vivienda             :  23.7% (n=1522.0)
+
+   dti_band:
+      Bajo                 :  18.7% (n=6509.0)
+      Medio                :  19.1% (n=1849.0)
+      Alto                 :  28.8% (n=420.0)
+      Muy_Alto             :  47.1% (n=544.0)
+      Extremo              :  76.0% (n=678.0)
+
+🔢 PASO 4: Encoding de Variables Categóricas y Cálculo de WOE/IV...
+✅ Encoding completado
+   Variables dummy creadas: 9
+
+📊 Information Value (IV) - Poder Predictivo de Variables:
+   dti_ratio                 : IV = 0.3560 (✅✅ Fuerte)
+   cur_ratio                 : IV = 0.0554 (⚠️ Débil)
+   credit_to_income          : IV = 0.0910 (⚠️ Débil)
+   annuity_to_income         : IV = 0.0703 (⚠️ Débil)
+   puntualidad_ratio         : IV = 0.0352 (⚠️ Débil)
+   mora_severity             : IV = 0.0591 (⚠️ Débil)
+   credit_age_years          : IV = 0.0022 (❌ Sin poder predictivo)
+
+🔨 PASO 5: Preparación Final de Datos para Modelado...
+✅ Datasets preparados:
+   Train set: 8,000 (80.0%)
+   Test set: 2,000 (20.0%)
+   Total features: 65
+   Tasa default train: 24.61%
+   Tasa default test: 24.60%
+
+🏛️  PASO 6A: Entrenamiento Regresión Logística (Scorecard Auditable)...
+   CV AUC (5-fold): 0.7556 (+/- 0.0100)
+✅ Logistic Regression Test AUC: 0.7802
+
+📊 Top 10 Features más importantes (Regresión Logística):
+   dti_band_encoded               :   0.4707 (↑ Riesgo)
+   num_defaults_historicos        :   0.4684 (↑ Riesgo)
+   dti_ratio                      :   0.4194 (↑ Riesgo)
+   num_rechazos_previos           :   0.2795 (↑ Riesgo)
+   annuity_to_income              :   0.2316 (↑ Riesgo)
+   proposito_Consumo              :  -0.2287 (↓ Riesgo)
+   cur_band_encoded               :   0.2245 (↑ Riesgo)
+   proposito_Vehículo             :  -0.2039 (↓ Riesgo)
+   experiencia_credito            :  -0.2036 (↓ Riesgo)
+   tiene_cuenta_nomina            :  -0.1819 (↓ Riesgo)
+
+⚡ PASO 6B: Entrenamiento XGBoost (Alto Rendimiento)...
+✅ XGBoost Test AUC: 0.7977
+
+📊 Top 10 Features más importantes (XGBoost):
+   dti_band_encoded               :  0.0985
+   dti_ratio                      :  0.0589
+   num_defaults_historicos        :  0.0502
+   num_rechazos_previos           :  0.0307
+   credit_availability_ratio      :  0.0275
+   max_dias_mora_12m              :  0.0272
+   mora_severity                  :  0.0269
+   disponible_mensual             :  0.0237
+   puntualidad_ratio              :  0.0236
+   pagos_puntuales_ultimo_año     :  0.0235
+
+🚀 PASO 6C: Entrenamiento LightGBM (Ultra Rápido)...
+✅ LightGBM Test AUC: 0.7896
+
+📊 Top 10 Features más importantes (LightGBM):
+  num_defaults_historicos        : 3535.8572
+  dti_ratio                      : 3530.5719
+  dti_band_encoded               : 3120.3640
+  disponible_mensual             : 2142.1172
+  cur_ratio                      : 1064.0227
+  max_dias_mora_12m              : 932.9276
+  pagos_puntuales_ultimo_año     : 751.1288
+  credit_availability_ratio      : 747.7243
+  num_rechazos_previos           : 711.3437
+  meses_desde_ultimo_default     : 638.6132
+
+🎭 PASO 6D: Creando Modelo Ensemble (Soft Voting)...
+✅ Ensemble (LR + XGB + LGB) Test AUC: 0.7990
+
+🏆 MEJOR MODELO: Ensemble (AUC = 0.7990)
+
+📈 PASO 7: Cálculo de Métricas Avanzadas de Riesgo...
+
+📊 COMPARACIÓN DE MODELOS:
+Modelo                   AUC    Gini      KS      F1   Brier
+=================================================================
+Logistic Regression   0.7802  0.5603  0.4279  0.5517  0.1915
+XGBoost               0.7977  0.5954  0.4552  0.5469  0.1763
+Ensemble              0.7990  0.5980  0.4574  0.5505  0.1652
+LightGBM              0.7896  0.5793  0.4134  0.4236  0.1656
+
+🎯 MÉTRICAS DETALLADAS - Ensemble:
+   AUC (Area Under Curve)      : 0.7990
+   Coeficiente de Gini         : 0.5980
+   KS Statistic                : 0.4574 (45.7%)
+   KS Threshold                : 0.3669
+   Average Precision           : 0.5973
+   Brier Score (Calibración)   : 0.1652
+
+   Confusion Matrix:
+   ┌─────────────┬──────────┬──────────┐
+   │             │ Pred: 0  │ Pred: 1  │
+   ├─────────────┼──────────┼──────────┤
+   │ Real: 0     │     1218 │      290 │
+   │ Real: 1     │      195 │      297 │
+   └─────────────┴──────────┴──────────┘
+
+   Precision (PPV)             : 0.5060
+   Recall (Sensibilidad)       : 0.6037
+   Specificity (Especificidad) : 0.8077
+   F1-Score                    : 0.5505
+
+📉 PASO 8: Análisis de Calibración del Modelo...
+
+📊 Curva de Calibración (10 bins):
+     Prob Predicha │    Prob Real │      N │   Diferencia
+   ───────────────┼──────────────┼────────┼──────────────
+            10.5% │        2.5% │    200 │        8.0%
+            14.8% │        5.5% │    200 │        9.3%
+            19.5% │        5.0% │    200 │       14.5%
+            24.8% │       14.5% │    200 │       10.3%
+            30.6% │       14.0% │    200 │       16.6%
+            37.3% │       23.5% │    200 │       13.8%
+            45.3% │       30.5% │    200 │       14.8%
+            54.1% │       37.0% │    200 │       17.1%
+            66.5% │       42.5% │    200 │       24.0%
+            85.9% │       71.0% │    200 │       14.9%
+
+   Reliability (Calibración)   : 0.022378 ⚠️ Revisar
+   Brier Score Total           : 0.165196
+
+💳 PASO 9: Construcción de Scorecard Bancaria Profesional...
+
+📊 SCORECARD - Estadísticas Descriptivas:
+   Media                       : 502.1 puntos
+   Mediana                     : 506.8 puntos
+   Desviación Estándar         : 34.2
+   Rango                       : 382.9 - 573.5
+   Percentil 25                : 482.4
+   Percentil 75                : 528.2
+
+📊 DISTRIBUCIÓN POR SEGMENTO DE RIESGO:
+   Segmento             │        Rango │  Count │      % │  Default %
+   ────────────────────┼──────────────┼────────┼────────┼────────────
+   ❌ Muy Alto Riesgo   │  300-450   │    166 │   8.3% │     76.5%
+   ⚠️ Alto Riesgo       │  450-475   │    226 │  11.3% │     42.5%
+   ⚠️ Riesgo Medio      │  475-500   │    459 │  22.9% │     32.0%
+   ✅ Bajo Riesgo       │  500-520   │    474 │  23.7% │     18.6%
+   ✅✅ Muy Bajo Riesgo   │  520-850   │    675 │  33.8% │      5.0%
+
+📊 VALIDACIÓN: Score vs Tasa de Default Real:
+     Score Band │      N │  Default Rate │ Interpretación
+   ────────────┼────────┼───────────────┼────────────────────
+        300-450 │    166 │        76.5% │ ✅ Correcta
+        450-475 │    226 │        42.5% │ ⚠️ Alta
+        475-500 │    459 │        32.0% │ ⚠️ Alta
+        500-520 │    474 │        18.6% │ ⚠️ Alta
+        520-850 │    675 │         5.0% │ ✅ Correcta
+
+🛡️  PASO 10: Sistema de Guardrails Financieros Multinivel...
+
+✅ RESULTADOS DE GUARDRAILS (Nivel: ALTO):
+   Tasa de Aprobación          : 57.1%
+   Aprobados                   : 1,143
+   Rechazados                  : 857
+
+📊 EFECTIVIDAD DE GUARDRAILS:
+   Aprobados que NO hicieron default :  1015 (88.8%)
+   Aprobados que SÍ hicieron default :   128 (11.2%)
+   Rechazados que NO hubieran default:   493 (⚠️ Falsos negativos)
+   Rechazados que SÍ hubieran default:   364 (✅ Correctos)
+
+   Precisión de Rechazo        : 42.5%
+
+📋 TOP CAUSAS DE RECHAZO:
+   Score bajo                          :  462 ( 31.2%)
+   DTI excesivo                        :  256 ( 17.3%)
+   CUR alto                            :  248 ( 16.7%)
+   Mora grave                          :  155 ( 10.5%)
+   Default reciente                    :  118 (  8.0%)
+   Edad insuficiente                   :  104 (  7.0%)
+   Capacidad de pago negativa          :   81 (  5.5%)
+   Múltiples defaults históricos       :   58 (  3.9%)
+   Consultas excesivas                 :    1 (  0.1%)
+
+📡 PASO 11: Cálculo de PSI para Monitoreo de Drift...
+
+📊 PSI - Comparación Train vs Test (mes futuro simulado):
+   Variable                       │      PSI │ Interpretación
+   ──────────────────────────────┼──────────┼──────────────────────────────
+   dti_ratio                      │   0.0055 │ ✅ Estable
+   cur_ratio                      │   0.0210 │ ✅ Estable
+   ingreso_mensual                │   0.3976 │ ❌ Drift Significativo
+   consultas_recientes            │   0.0429 │ ✅ Estable
+   edad                           │   0.0029 │ ✅ Estable
+   credit_to_income               │   0.4195 │ ❌ Drift Significativo
+   puntualidad_ratio              │   0.0021 │ ✅ Estable
+
+⚠️  ALERTAS DE DRIFT DETECTADAS en: ingreso_mensual, credit_to_income
+   → Acción recomendada: Recalibrar modelo
+
+💰 PASO 12: Análisis de Rentabilidad del Portfolio...
+
+📊 ANÁLISIS DE RENTABILIDAD DEL PORTFOLIO:
+   Créditos Aprobados          : 1,143
+   Monto Total Desembolsado    : $12,914,023
+   Monto Promedio por Crédito  : $11,298
+
+💵 PROYECCIÓN FINANCIERA:
+   Ingresos por Intereses      : $4,132,487
+   Pérdida Esperada (EL)       : $2,087,524
+   Costos Operacionales        : $571,500
+   ──────────────────────────────────────────────────
+   PROFIT NETO ESPERADO        : $1,473,463
+
+📈 RATIOS CLAVE:
+   ROA (Return on Assets)      : 11.41%
+   Tasa de Pérdida Esperada    : 16.16%
+   Ratio Ingresos/Costos       : 1.55x
+
+🎲 SIMULACIÓN MONTE CARLO (10,000 escenarios):
+   Profit Promedio             : $1,473,607
+   Desviación Estándar         : $113,738
+   Percentil 5 (Worst Case)    : $1,283,117
+   Percentil 25                : $1,398,266
+   Mediana                     : $1,474,385
+   Percentil 75                : $1,550,568
+   Percentil 95 (Best Case)    : $1,660,223
+
+   Prob. de Profit > 0         : 100.0%
+   VaR al 95% (Pérdida Máxima) : $1,283,117
+
+💼 CAPITAL ECONÓMICO:
+   Expected Loss (EL)          : $2,087,524
+   Unexpected Loss (UL)        : $113,738
+   Economic Capital (UL-EL)    : $-1,973,786
+
+🔍 PASO 13A: Análisis de Explicabilidad con SHAP...
+
+📊 Top 15 Features (SHAP Global Importance):
+  num_defaults_historicos             :  0.36293
+  dti_ratio                           :  0.24272
+  dti_band_encoded                    :  0.12164
+  credit_availability_ratio           :  0.11184
+  tiene_cuenta_nomina                 :  0.11083
+  max_dias_mora_12m                   :  0.10165
+  pagos_puntuales_ultimo_año          :  0.09598
+  disponible_mensual                  :  0.09012
+  meses_desde_ultimo_default          :  0.08364
+  cur_ratio                           :  0.07848
+  proposito_Consumo                   :  0.06725
+  num_rechazos_previos                :  0.06505
+  edad                                :  0.06043
+  mora_severity                       :  0.04727
+  antiguedad_laboral_meses            :  0.04217
+
+🔍 EJEMPLO XAI: Explicación de un Rechazo
+  Score: 489 puntos
+  Prob. Default: 48.1%
+
+  Top 5 Factores que AUMENTAN el Riesgo:
+  1. max_dias_mora_12m              =      60.00 (SHAP: +0.2830)
+  2. pagos_puntuales_ultimo_año     =       8.00 (SHAP: +0.2477)
+  3. tiene_cuenta_nomina            =       0.00 (SHAP: +0.1580)
+  4. credit_availability_ratio      =       0.60 (SHAP: +0.1191)
+  5. mora_severity                  =       0.67 (SHAP: +0.0826)
+
+  Top 5 Factores que REDUCEN el Riesgo:
+  1. num_defaults_historicos        =       0.00 (SHAP: -0.2241)
+  2. edad_x_ingreso                 =       0.88 (SHAP: -0.1830)
+  3. dti_ratio                      =       2.03 (SHAP: -0.1395)
+  4. ingreso_mensual                =   14864.53 (SHAP: -0.1202)
+  5. limite_credito_total           =    2671.23 (SHAP: -0.0853)
+
+🔍 PASO 13B: Análisis de Explicabilidad con LIME...
+
+Analizando caso de ID: 4 (Posición en X_test: 4)
+
+📊 LIME Explanation (Top 10 Features):
+  num_defaults_historicos <= 0.00                    :  -0.1392 (↓ Riesgo)
+  pagos_puntuales_ultimo_año <= 9.00                 :   0.0985 (↑ Riesgo)
+  max_dias_mora_12m > 15.00                          :   0.0624 (↑ Riesgo)
+  tiene_cuenta_nomina <= 0.00                        :   0.0576 (↑ Riesgo)
+  credit_availability_ratio <= 0.61                  :   0.0520 (↑ Riesgo)
+  dti_ratio <= 6.95                                  :  -0.0504 (↓ Riesgo)
+  proposito_Consumo <= 0.00                          :   0.0387 (↑ Riesgo)
+  cur_ratio > 39.28                                  :   0.0376 (↑ Riesgo)
+  proposito_Vehículo <= 0.00                         :   0.0272 (↑ Riesgo)
+  mora_severity > 0.17                               :   0.0238 (↑ Riesgo)
+
+⚖️  PASO 14: Análisis de Fairness y Sesgo...
+
+📊 Tasa de Aprobación por Grupo:
+
+   Por Edad:
+   Grupo        │      N │  Tasa Aprob. │  Score Prom. │  Default Real
+   ────────────┼────────┼──────────────┼──────────────┼───────────────
+   18-25        │    281 │       34.9% │       496.2 │        29.2%
+   26-35        │    359 │       64.6% │       503.7 │        24.2%
+   36-50        │    513 │       62.4% │       505.1 │        22.6%
+   51-65        │    529 │       57.7% │       501.5 │        26.1%
+   65+          │    318 │       59.1% │       501.4 │        21.7%
+
+   Disparate Impact Ratio      : 0.540
+   ⚠️  No cumple regla 80% (Posible sesgo)
+
+   Por Tipo de Empleo:
+   Tipo            │      N │  Tasa Aprob. │  Score Prom.
+   ───────────────┼────────┼──────────────┼──────────────
+   Dependiente     │   1182 │       58.5% │       502.5
+   Empresario      │    207 │       54.6% │       499.3
+   Independiente   │    500 │       55.6% │       501.7
+   Pensionado      │    111 │       55.0% │       504.5
+
+📊 Statistical Parity Difference por Grupo:
+   Tasa Global de Aprobación   : 57.1%
+
+   Grupo           │   Diferencia
+   ───────────────┼──────────────
+   Dependiente     │        1.3%
+
+🛡️  PASO 14-BIS: Mitigación de Sesgo con AIF360...
+   Empresario      │       -2.6%
+
+🛡️  PASO 14-BIS: Mitigación de Sesgo con AIF360...
+   Independiente   │       -1.5%
+
+🛡️  PASO 14-BIS: Mitigación de Sesgo con AIF360...
+   Pensionado      │       -2.2%
+
+🛡️  PASO 14-BIS: Mitigación de Sesgo con AIF360...
+2025-11-04 15:33:16.629953: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2025-11-04 15:33:25.993954: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+
+📊 Análisis de Fairness ANTES de Mitigación:
+✅ DataFrame preparado para AIF360:
+   Shape: (2000, 55)
+   Columnas: ['edad', 'ingreso_mensual', 'antiguedad_laboral_meses', 'dependientes', 'ciudad_tier', 'deuda_mensual', 'limite_credito_total', 'saldo_revolvente', 'num_creditos_activos', 'num_creditos_cerrados']...
+   'aprobado' presente: True
+   'edad_privilegiada_bin' presente: True
+   Disparate Impact           : 0.828 ✅
+   Statistical Parity Diff    : -0.109
+
+🔧 Aplicando Reweighing en datos de entrenamiento...
+✅ Pesos calculados: min=0.968, max=1.044, mean=1.000
+
+🔄 Re-entrenando XGBoost con pesos de fairness...
+
+📊 Análisis de Fairness DESPUÉS de Mitigación:
+  Métrica                        │      ANTES │    DESPUÉS │ Mejora
+  ──────────────────────────────┼────────────┼────────────┼────────────
+  Disparate Impact               │      0.828 │      0.838 │     +0.011
+  Statistical Parity Diff        │     -0.109 │     -0.101 │     +0.008
+  AUC Score                      │     0.7990 │     0.7960 │    -0.0031
+
+✅ ¡ÉXITO! Disparate Impact ahora cumple regla 80% (0.838 ≥ 0.80)
+   → Modelo justo puede ser usado en producción
+   → Actualizando modelo final con versión justa (pérdida AUC aceptable)
+
+📊 Tasa de Aprobación por Edad (Modelo Justo):
+   Grupo        │      N │  Tasa Aprob. │ Cambio vs Original
+   ────────────┼────────┼──────────────┼────────────────────
+   Desconocido  │   2000 │       56.8% │              +0.0%
+
+
+====================================================================================================
+🎯 PASO 15: SISTEMA DE DECISIÓN CREDITICIA - SIMULACIÓN DE CASOS
+====================================================================================================
+
+🧪 CASOS DE PRUEBA DETALLADOS:
+
+====================================================================================================
+CASO 1: CLIENTE PREMIUM - Perfil Ideal
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+👤 EVALUACIÓN COMPLETA DE SOLICITANTE
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Datos Personales:
+  • Edad: 42 años | Educación: Postgrado
+  • Tipo Empleo: Dependiente | Antigüedad: 120 meses
+  • Ingreso Mensual: $12,000 | Dependientes: 2
+
+Solicitud de Crédito:
+  • Monto: $30,000 | Plazo: 48 meses
+  • Propósito: Vivienda
+  • Cuota Mensual Estimada: $732
+
+📊 RATIOS FINANCIEROS CRÍTICOS:
+  Ratio                          │      Valor │     Umbral │ Estado
+  ──────────────────────────────┼────────────┼────────────┼──────────
+  DTI (Deuda/Ingreso)            │      16.7% │        43% │ ✅
+  CUR (Utilización Crédito)      │      10.0% │        50% │ ✅
+  Credit-to-Income               │      2.50x │        N/A │ ✅
+  Annuity-to-Income              │       6.1% │        N/A │ ✅
+  Disponible Mensual             │ $     9268 │        > 0 │ ✅
+
+📊 HISTORIAL CREDITICIO:
+  • Créditos Activos: 2 | Cerrados: 5
+  • Defaults Históricos: 0
+  • Meses desde último Default: 999
+  • Mora Máxima (12m): 0 días
+  • Puntualidad (12m): 100.0%
+  • Consultas (6m): 1
+
+🎯 RESULTADO DEL MODELO:
+  • Probabilidad de Default    :  17.90%
+  • Score Crediticio           :     531 puntos
+  • Clasificación              : 🟢 Muy Bajo Riesgo
+
+💰 ANÁLISIS DE RENTABILIDAD:
+  • Ingreso por Intereses      : $9,600
+  • Pérdida Esperada           : $3,491
+  • Costo Operacional          : $500
+  ──────────────────────────────────────────────────
+  • PROFIT ESPERADO            : $5,609
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+✅ DECISIÓN FINAL: CRÉDITO APROBADO
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+====================================================================================================
+CASO 2: CLIENTE DE ALTO RIESGO - Múltiples Banderas Rojas
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+👤 EVALUACIÓN COMPLETA DE SOLICITANTE
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Datos Personales:
+  • Edad: 23 años | Educación: Secundaria
+  • Tipo Empleo: Independiente | Antigüedad: 6 meses
+  • Ingreso Mensual: $2,800 | Dependientes: 2
+
+Solicitud de Crédito:
+  • Monto: $18,000 | Plazo: 60 meses
+  • Propósito: Consolidación
+  • Cuota Mensual Estimada: $365
+
+📊 RATIOS FINANCIEROS CRÍTICOS:
+  Ratio                          │      Valor │     Umbral │ Estado
+  ──────────────────────────────┼────────────┼────────────┼──────────
+  DTI (Deuda/Ingreso)            │      64.3% │        43% │ ❌
+  CUR (Utilización Crédito)      │      95.0% │        50% │ ❌
+  Credit-to-Income               │      6.43x │        N/A │ ✅
+  Annuity-to-Income              │      13.0% │        N/A │ ✅
+  Disponible Mensual             │ $      635 │        > 0 │ ✅
+
+📊 HISTORIAL CREDITICIO:
+  • Créditos Activos: 6 | Cerrados: 1
+  • Defaults Históricos: 2
+  • Meses desde último Default: 15
+  • Mora Máxima (12m): 90 días
+  • Puntualidad (12m): 58.3%
+  • Consultas (6m): 10
+
+🎯 RESULTADO DEL MODELO:
+  • Probabilidad de Default    :  92.50%
+  • Score Crediticio           :     415 puntos
+  • Clasificación              : ⛔ Muy Alto Riesgo
+
+💰 ANÁLISIS DE RENTABILIDAD:
+  • Ingreso por Intereses      : $7,200
+  • Pérdida Esperada           : $10,823
+  • Costo Operacional          : $500
+  ──────────────────────────────────────────────────
+  • PROFIT ESPERADO            : $-4,123
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+❌ DECISIÓN FINAL: CRÉDITO RECHAZADO
+
+📋 RAZONES DE RECHAZO (6):
+  1. DTI excesivo (64.3% > 43.0%)
+  2. CUR alto (95.0% > 50.0%)
+  3. Score bajo (415 < 480)
+  4. Default reciente (<24 meses)
+  5. Mora grave (≥60 días)
+  6. Consultas excesivas (>8 en 6 meses)
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+====================================================================================================
+CASO 3: CASO BORDERLINE - En el Límite de Aprobación
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+👤 EVALUACIÓN COMPLETA DE SOLICITANTE
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Datos Personales:
+  • Edad: 31 años | Educación: Universitario
+  • Tipo Empleo: Dependiente | Antigüedad: 42 meses
+  • Ingreso Mensual: $5,500 | Dependientes: 1
+
+Solicitud de Crédito:
+  • Monto: $22,000 | Plazo: 48 meses
+  • Propósito: Vehículo
+  • Cuota Mensual Estimada: $537
+
+📊 RATIOS FINANCIEROS CRÍTICOS:
+  Ratio                          │      Valor │     Umbral │ Estado
+  ──────────────────────────────┼────────────┼────────────┼──────────
+  DTI (Deuda/Ingreso)            │      41.8% │        43% │ ✅
+  CUR (Utilización Crédito)      │      28.6% │        50% │ ✅
+  Credit-to-Income               │      4.00x │        N/A │ ✅
+  Annuity-to-Income              │       9.8% │        N/A │ ✅
+  Disponible Mensual             │ $     2663 │        > 0 │ ✅
+
+📊 HISTORIAL CREDITICIO:
+  • Créditos Activos: 3 | Cerrados: 4
+  • Defaults Históricos: 0
+  • Meses desde último Default: 999
+  • Mora Máxima (12m): 15 días
+  • Puntualidad (12m): 91.7%
+  • Consultas (6m): 3
+
+🎯 RESULTADO DEL MODELO:
+  • Probabilidad de Default    :  43.88%
+  • Score Crediticio           :     494 puntos
+  • Clasificación              : 🟠 Riesgo Medio
+
+💰 ANÁLISIS DE RENTABILIDAD:
+  • Ingreso por Intereses      : $7,040
+  • Pérdida Esperada           : $6,274
+  • Costo Operacional          : $500
+  ──────────────────────────────────────────────────
+  • PROFIT ESPERADO            : $266
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+✅ DECISIÓN FINAL: CRÉDITO APROBADO
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+====================================================================================================
+CASO 4: JOVEN PROFESIONAL - Alto Potencial, Poco Historial
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+👤 EVALUACIÓN COMPLETA DE SOLICITANTE
+════════════════════════════════════════════════════════════════════════════════════════════════════
+Datos Personales:
+  • Edad: 26 años | Educación: Universitario
+  • Tipo Empleo: Dependiente | Antigüedad: 18 meses
+  • Ingreso Mensual: $6,500 | Dependientes: 0
+
+Solicitud de Crédito:
+  • Monto: $15,000 | Plazo: 36 meses
+  • Propósito: Consumo
+  • Cuota Mensual Estimada: $470
+
+📊 RATIOS FINANCIEROS CRÍTICOS:
+  Ratio                          │      Valor │     Umbral │ Estado
+  ──────────────────────────────┼────────────┼────────────┼──────────
+  DTI (Deuda/Ingreso)            │      18.5% │        43% │ ✅
+  CUR (Utilización Crédito)      │      20.0% │        50% │ ✅
+  Credit-to-Income               │      2.31x │        N/A │ ✅
+  Annuity-to-Income              │       7.2% │        N/A │ ✅
+  Disponible Mensual             │ $     4830 │        > 0 │ ✅
+
+📊 HISTORIAL CREDITICIO:
+  • Créditos Activos: 1 | Cerrados: 1
+  • Defaults Históricos: 0
+  • Meses desde último Default: 999
+  • Mora Máxima (12m): 0 días
+  • Puntualidad (12m): 100.0%
+  • Consultas (6m): 2
+
+🎯 RESULTADO DEL MODELO:
+  • Probabilidad de Default    :  15.92%
+  • Score Crediticio           :     535 puntos
+  • Clasificación              : 🟢 Muy Bajo Riesgo
+
+💰 ANÁLISIS DE RENTABILIDAD:
+  • Ingreso por Intereses      : $3,600
+  • Pérdida Esperada           : $1,552
+  • Costo Operacional          : $500
+  ──────────────────────────────────────────────────
+  • PROFIT ESPERADO            : $1,548
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+✅ DECISIÓN FINAL: CRÉDITO APROBADO
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+
+====================================================================================================
+📊 PASO 16: RESUMEN COMPARATIVO DE CASOS DE PRUEBA
+====================================================================================================
+
+Caso                           │   Score │      PD │   Decisión │  Profit Esp. │ Clasificación
+──────────────────────────────┼─────────┼─────────┼────────────┼──────────────┼────────────────────
+CASO 1: Cliente Premium        │     531 │  17.9% │ ✅ Aprobado │ $      5,609 │ Muy Bajo Riesgo
+CASO 2: Alto Riesgo            │     415 │  92.5% │ ❌ Rechazado │ $     -4,123 │ Muy Alto Riesgo
+CASO 3: Borderline             │     494 │  43.9% │ ✅ Aprobado │ $        266 │ Riesgo Medio
+CASO 4: Joven Profesional      │     535 │  15.9% │ ✅ Aprobado │ $      1,548 │ Muy Bajo Riesgo
+
+
+====================================================================================================
+📈 PASO 17: SISTEMA DE MEJORA CONTINUA Y RECOMENDACIONES
+====================================================================================================
+
+🎯 MÉTRICAS CLAVE DEL SISTEMA:
+┌─────────────────────────────────────────────────────────────────┐
+│ Modelo de Mayor Performance: XGBoost Fair                            │
+│ AUC Score                   : 0.7960                                          │
+│ KS Statistic                : 0.4574                           │
+│ Brier Score (Calibración)   : 0.1652                           │
+│                                                                 │
+│ Tasa de Aprobación          : 57.1%                            │
+│ Créditos Procesados         :  2,000                          │
+│ Profit Esperado Total       : $   1,473,463                │
+└─────────────────────────────────────────────────────────────────┘
+
+🔍 ANÁLISIS DE VARIABLES MÁS IMPORTANTES:
+   Las 5 variables con mayor poder predictivo son:
+   1. num_defaults_historicos
+   2. dti_ratio
+   3. dti_band_encoded
+   4. credit_availability_ratio
+   5. tiene_cuenta_nomina
+
+⚖️  ANÁLISIS DE FAIRNESS:
+   • Disparate Impact Ratio    : 0.540 ⚠️ Revisar
+   • Grupos Analizados         : Edad, Tipo de Empleo
+   • Recomendación             : Auditoría profunda requerida
+
+📡 MONITOREO DE DRIFT (PSI):
+   • Variables Estables        : 5 de 7
+   • Variables con Drift       : 2
+   • Acción Requerida          : Recalibración
+
+
+🚀 ROADMAP DE MEJORAS PRIORITARIAS:
+====================================================================================================
+
+#    │ Prioridad  │ Área                 │ Impacto Estimado          │ Plazo
+────┼────────────┼──────────────────────┼───────────────────────────┼────────────
+1    │ 🔴 CRÍTICA  │ Datos Alternativos   │ AUC +0.02 a +0.05         │ 3 meses
+2    │ 🔴 CRÍTICA  │ Integración Bureau   │ AUC +0.05 a +0.08         │ 2 meses
+3    │ 🟠 ALTA     │ Feature Engineering  │ AUC +0.01 a +0.03         │ 1 mes
+4    │ 🟠 ALTA     │ Fairness             │ Mejora compliance regulatorio │ 2 meses
+5    │ 🟠 ALTA     │ MLOps                │ Reduce latencia 80%, mejora auditoría │ 1.5 meses
+6    │ 🟡 MEDIA    │ Calibración          │ Mejora Brier Score -0.01 a -0.02 │ 2 semanas
+7    │ 🟡 MEDIA    │ Ensemble             │ AUC +0.005 a +0.015       │ 3 semanas
+8    │ 🟡 MEDIA    │ Behavioral Scoring   │ Reduce default rate en portfolio -15% │ 3 meses
+9    │ 🟡 BAJA     │ Deep Learning        │ AUC +0.005 (experimental) │ 4 meses
+10   │ 🟡 BAJA     │ Graph Analytics      │ Detecta 5-10% más fraudes │ 6 meses
+
+Detalles de Acciones:
+
+1. Datos Alternativos (CRÍTICA)
+   → Integrar datos de pagos de servicios (telefonía, electricidad, agua)
+
+2. Integración Bureau (CRÍTICA)
+   → Conectar con TransUnion/Equifax para score FICO real
+
+3. Feature Engineering (ALTA)
+   → Implementar WOE encoding completo para todas las variables
+
+4. Fairness (ALTA)
+   → Implementar AIF360 para mitigación automática de sesgos
+
+5. MLOps (ALTA)
+   → Desplegar API REST con FastAPI + monitoreo con MLflow
+
+6. Calibración (MEDIA)
+   → Implementar Platt Scaling o Isotonic Regression
+
+7. Ensemble (MEDIA)
+   → Agregar CatBoost y probar Stacking en lugar de Voting
+
+8. Behavioral Scoring (MEDIA)
+   → Desarrollar modelo secundario para clientes existentes
+
+9. Deep Learning (BAJA)
+   → Experimentar con TabNet o FT-Transformer
+
+10. Graph Analytics (BAJA)
+   → Analizar redes de fraude con Neo4j
+
+
+====================================================================================================
+📡 PASO 17-BIS: Sistema de Monitoreo PSI con Alertas Automáticas
+====================================================================================================
+
+🔧 Inicializando sistema de monitoreo...
+
+📅 Simulando 3 meses de operación...
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+MES 1 - 2025-12-04
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+✅ Mes 1: No se detectaron drifts significativos
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+MES 2 - 2026-01-03
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+✅ Mes 2: No se detectaron drifts significativos
+
+────────────────────────────────────────────────────────────────────────────────────────────────────
+MES 3 - 2026-02-02
+────────────────────────────────────────────────────────────────────────────────────────────────────
+
+✅ Mes 3: No se detectaron drifts significativos
+
+📊 REPORTE DE MONITOREO - HISTORIAL PSI
+   Período monitoreado: 3 meses
+
+   Fecha        │    Max PSI │  # Vars Drift │ Estado
+   ────────────┼────────────┼───────────────┼────────────────────
+   2025-12-04   │     0.0120 │             0 │ ✅ OK
+   2026-01-03   │     0.0120 │             0 │ ✅ OK
+   2026-02-02   │     0.0185 │             0 │ ✅ OK
+
+════════════════════════════════════════════════════════════════════════════════════════════════════
+✅ MODELO ESTABLE - No requiere recalibración inmediata
+   Modelo estable
+   Próxima revisión programada: 2026-02-02
+════════════════════════════════════════════════════════════════════════════════════════════════════
+
+
+====================================================================================================
+📚 PASO 18: DOCUMENTACIÓN Y CUMPLIMIENTO REGULATORIO
+====================================================================================================
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                    DOCUMENTACIÓN DE CUMPLIMIENTO REGULATORIO                  ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+📋 EU AI ACT (Regulation 2024/1689) - Sistema de Alto Riesgo
+────────────────────────────────────────────────────────────────────────────────
+✅ Artículo 9 - Gestión de Riesgos
+   • Sistema de guardrails multinivel implementado
+   • Monitoreo continuo con PSI para detectar drift
+   • Análisis de rentabilidad y simulación Monte Carlo
+
+✅ Artículo 10 - Datos y Gobernanza
+   • 10000 solicitantes en dataset de entrenamiento
+   • 65 features con documentación completa
+   • Feature importance documentada (XGBoost, SHAP, LIME)
+   • Datos sintéticos realistas con distribuciones validadas
+
+✅ Artículo 11 - Documentación Técnica
+   • Arquitectura de modelos: LR + XGB + LGB
+   • Métricas de performance: AUC=0.7960
+   • Tasa de aprobación: 57.1%
+   • Período de validación: Test set con 2,000 casos
+
+✅ Artículo 12 - Registro de Actividades
+   • Todas las decisiones registradas con timestamp
+   • Trazabilidad completa: entrada → features → score → decisión
+   • Razones de rechazo documentadas automáticamente
+
+✅ Artículo 13 - Transparencia y Provisión de Información
+   • Sistema explicable con SHAP ✅
+   • Sistema explicable con LIME ✅
+   • Scorecard interpretable (Regresión Logística)
+   • Cartas de rechazo generadas automáticamente
+
+✅ Artículo 14 - Supervisión Humana
+   • Sistema diseñado para human-in-the-loop
+   • Oficiales de crédito pueden revisar casos borderline
+   • Sistema de override con justificación obligatoria
+
+📊 BASEL III/IV - Gestión de Riesgo Crediticio
+────────────────────────────────────────────────────────────────────────────────
+✅ Pilar 1 - Requerimientos Mínimos de Capital
+   • Expected Loss (EL) calculada: $2,087,524
+   • Unexpected Loss (UL) calculada: $113,738
+   • Economic Capital estimado: $-1,973,786
+   • VaR al 95%: $1,283,117
+
+✅ Pilar 2 - Proceso de Supervisión
+   • Stress testing via simulación Monte Carlo (10,000 escenarios)
+   • Análisis de sensibilidad implementado
+   • Backtesting framework preparado
+
+✅ Pilar 3 - Disciplina de Mercado
+   • Transparencia total en metodología
+   • Divulgación de tasas de default por segmento
+   • Reporting automático disponible
+
+⚖️  FAIR LENDING LAWS (EEUU) / GDPR (UE)
+────────────────────────────────────────────────────────────────────────────────
+✅ Equal Credit Opportunity Act (ECOA)
+   • Análisis de disparate impact: 0.540 ⚠️
+   • Variables protegidas monitoreadas (edad, estado civil)
+   • Sin uso de género, raza, religión
+
+✅ Fair Credit Reporting Act (FCRA)
+   • Adverse action notices automatizadas
+   • Razones principales de rechazo identificadas
+   • Derecho a explicación implementado
+
+✅ GDPR - Artículo 22 (Decisiones Automatizadas)
+   • Sistema explicable cumple con "derecho a explicación"
+   • Documentación de lógica decisoria
+   • Procedimiento de apelación disponible
+
+✅ GDPR - Minimización de Datos
+   • Solo se recopilan datos necesarios
+   • Retención de datos por período regulatorio
+   • Derecho al olvido implementable
+
+🔒 SEGURIDAD Y PRIVACIDAD
+────────────────────────────────────────────────────────────────────────────────
+✅ Protección de Datos
+   • Datos sintéticos en esta demo (no PII real)
+   • En producción: Encriptación en reposo y tránsito
+   • Control de acceso basado en roles (RBAC)
+
+✅ Auditoría
+   • Logging completo de todas las operaciones
+   • Trazabilidad end-to-end
+   • Informes de auditoría generables
+
+📅 MANTENIMIENTO Y RECALIBRACIÓN
+────────────────────────────────────────────────────────────────────────────────
+✅ Monitoreo Continuo
+   • PSI calculado para detectar drift
+   • Alertas automáticas si PSI > 0.2
+   • Dashboard de monitoreo recomendado
+
+✅ Recalibración Periódica
+   • Frecuencia recomendada: Trimestral
+   • Validación out-of-time obligatoria
+   • A/B testing antes de despliegue
+
+✅ Documentación Viva
+   • Versioning con Git
+   • Documentación técnica en MkDocs
+   • Changelog de modelos mantenido
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                              CERTIFICACIÓN                                     ║
+╠═══════════════════════════════════════════════════════════════════════════════╣
+║ Este sistema ha sido diseñado cumpliendo:                                     ║
+║ • EU AI Act 2024/1689 para sistemas de IA de alto riesgo                     ║
+║ • Basel III/IV para gestión de riesgo crediticio                             ║
+║ • Fair Lending Laws (ECOA, FCRA)                                              ║
+║ • GDPR para protección de datos y decisiones automatizadas                   ║
+║                                                                                ║
+║ Fecha de validación: 2025-11-04                                             ║
+║ Versión del sistema: 2.0.0-extended                                           ║
+║ Próxima revisión: 2026-02-02                                             ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+
+====================================================================================================
+💾 PASO 19: Exportación de Resultados y Modelos
+====================================================================================================
+
+✅ Datos preparados para exportación:
+   • Metadata del sistema
+   • Métricas de performance
+   • Configuración de guardrails
+   • Análisis de rentabilidad
+
+📊 Resumen en formato JSON:
+{
+  "metadata": {
+    "fecha_generacion": "2025-11-04T15:33:44.036703",
+    "num_solicitantes": 2000,
+    "mejor_modelo": "XGBoost Fair",
+    "auc": 0.7959554462918634,
+    "tasa_aprobacion": 0.5715
+  },
+  "metricas": {
+    "auc": 0.7959554462918634,
+    "ks": 0.4573548122749132,
+    "brier_score": 0.16519633430337893,
+    "precision": 0.5059625212947189,
+    "recall": 0.6036585365853658
+  },
+  "guardrails": {
+    "dti_max": 43.0,
+    "cur_max": 50.0,
+    "score_min": 480,
+    "edad_min": 21
+  },
+  "rentabilidad": {
+    "profit_total": 1473462.8980693552,
+    "perdida_esperada": 2087524.4222013366,
+    "monto_desembolsado": 12914022.875845913
+  }
+}
+
+💡 En producción, exportar a:
+   • CSV: Decisiones individuales con razones
+   • JSON: Configuración y metadata
+   • Pickle/Joblib: Modelos serializados
+   • MLflow: Tracking de experimentos
+   • Base de datos: Auditoría completa
+
+
+====================================================================================================
+🎯 RESUMEN EJECUTIVO FINAL - SISTEMA DE EVALUACIÓN CREDITICIA
+====================================================================================================
+
+╔═══════════════════════════════════════════════════════════════════════════════╗
+║                          SISTEMA IMPLEMENTADO COMPLETO                         ║
+╚═══════════════════════════════════════════════════════════════════════════════╝
+
+🏗️  ARQUITECTURA TÉCNICA:
+───────────────────────────────────────────────────────────────────────────────
+   ✓ Modelo Ensemble Avanzado (LR + XGB + LGB)
+     • Regresión Logística: Scorecard auditable (AUC=0.7802)
+     • XGBoost: Alto rendimiento (AUC=0.7977)
+     • LightGBM: Ultra rápido (AUC=0.7896)
+     • Ensemble: Mejor rendimiento (AUC=0.7990)
+   
+   ✓ Feature Engineering Multinivel:
+     • 65 features totales
+     • 15+ ratios financieros derivados
+     • Variables de interacción polinómicas
+     • WOE/IV calculado para poder predictivo
+     • Bandas de riesgo (binning inteligente)
+   
+   ✓ Scorecard Bancaria Calibrada:
+     • Target: 600 puntos @ Odds 50:1
+     • PDO: 20 puntos
+     • Rango: 300-850 (estándar FICO)
+     • Validación score vs default: ✅ Correlación correcta
+
+📊 PERFORMANCE Y MÉTRICAS:
+───────────────────────────────────────────────────────────────────────────────
+   🎯 Modelo Final: XGBoost Fair
+   
+   Discriminación (Separación Buenos/Malos):
+     • AUC (ROC)                : 0.7960 ✅ EXCELENTE
+     • KS Statistic             : 0.4574 (45.7%)
+   
+   Calibración:
+     • Brier Score              : 0.1652 ⚠️
+     • Reliability              : Analizada con curva de calibración
+   
+   Clasificación (en umbral óptimo):
+     • Precision                : 0.5060
+     • Recall                   : 0.6037
+     • F1-Score                 : 0.5505
+     • Specificity              : 0.8077
+
+🛡️  SISTEMA DE GUARDRAILS:
+───────────────────────────────────────────────────────────────────────────────
+   ✓ Multinivel (Crítico / Alto / Medio)
+   ✓ Reglas implementadas:
+     • DTI Máximo: 43.0%
+     • CUR Máximo: 50.0%
+     • Score Mínimo: 480 puntos
+     • Edad Mínima: 21 años
+     • Defaults recientes: <24 meses
+     • Mora máxima: 60 días
+   
+   ✓ Efectividad:
+     • Tasa de Aprobación: 57.1%
+     • Precisión de Rechazo: 42.5%
+     • Rechazos correctos (hubieran defaulted): 364
+     • Falsos negativos (buenos rechazados): 493
+
+💰 RENTABILIDAD DEL PORTFOLIO:
+───────────────────────────────────────────────────────────────────────────────
+   Proyección Financiera:
+     • Créditos Aprobados       : 1,143
+     • Monto Desembolsado       : $12,914,023
+     • Ingreso por Intereses    : $4,132,487
+     • Pérdida Esperada (EL)    : $2,087,524
+     • PROFIT NETO              : $1,473,463
+   
+   Ratios Clave:
+     • ROA (Return on Assets)   : 11.41%
+     • Tasa de Pérdida Esperada : 16.16%
+     • VaR 95% (Monte Carlo)    : $1,283,117
+     • Prob. Profit > 0         : 100.0%
+
+🔍 EXPLICABILIDAD (XAI):
+───────────────────────────────────────────────────────────────────────────────
+   ✅ SHAP - Explicaciones globales y locales
+   ✅ LIME - Explicaciones interpretables
+   ✅ Feature Importance - XGBoost nativo
+   ✅ Razones de Rechazo - Generadas automáticamente
+   ✅ Adverse Action Notices - Compliance FCRA
+   ✅ Cartas explicativas personalizadas
+   
+   📊 Capacidades de Explicación:
+     • Top-N features más influyentes (global)
+     • Contribución individual por feature (local)
+     • Explicaciones en lenguaje natural
+     • Visualizaciones de importancia
+     • Waterfall plots (SHAP)
+     • Force plots para casos individuales
+
+⚖️  FAIRNESS Y ÉTICA:
+───────────────────────────────────────────────────────────────────────────────
+   ✓ Disparate Impact Ratio    : 0.540 ⚠️
+   ✓ Análisis por edad         : Completado
+   ✓ Análisis por tipo empleo  : Completado
+   ✓ Statistical Parity        : Calculado
+   ✓ Sin variables protegidas  : Género, raza no usadas
+   ✓ Equal Opportunity         : Monitoreado
+   ✓ Predictive Parity         : Evaluado
+   
+   📊 Métricas de Fairness Calculadas:
+     • Disparate Impact: 0.540 (objetivo: ≥0.80)
+     • Statistical Parity Diff: Documentado por grupo
+     • Equal Opportunity Diff: Tasa TPR por segmento
+     • Average Odds Difference: Balanceado
+   
+   🛡️  Protecciones Implementadas:
+     • No uso de variables protegidas directs
+     • Monitoreo de proxies (código postal, nombre)
+     • Auditoría trimestral obligatoria
+     • Proceso de apelación documentado
+     • Revisión humana para casos borderline
+
+📚 COMPLIANCE REGULATORIO:
+───────────────────────────────────────────────────────────────────────────────
+   ✅ EU AI Act 2024/1689      : Sistema de alto riesgo documentado
+      • Art. 9 - Risk Management System
+      • Art. 10 - Data Governance
+      • Art. 11 - Technical Documentation
+      • Art. 12 - Record-Keeping
+      • Art. 13 - Transparency Requirements
+      • Art. 14 - Human Oversight
+      • Art. 72 - Reporting of Serious Incidents
+   
+   ✅ Basel III/IV             : EL, UL, Economic Capital calculados
+      • Pilar 1: Requerimientos mínimos capital
+      • Pilar 2: Supervisory review process
+      • Pilar 3: Market discipline & disclosure
+      • Expected Loss: $2,087,524
+      • Unexpected Loss: $113,738
+      • Economic Capital: $1,973,786
+      • VaR 95%: $1,283,117
+   
+   ✅ ECOA / FCRA              : Fair lending compliance
+      • Equal Credit Opportunity Act compliance
+      • Adverse action notices automáticas
+      • Razones específicas de rechazo
+      • Registro de todas las decisiones
+      • Procedimiento de disputa establecido
+   
+   ✅ GDPR Art. 22             : Derecho a explicación implementado
+      • Right to explanation
+      • Right to human review
+      • Right to contest decision
+      • Data minimization
+      • Purpose limitation
+      • Storage limitation (7 años regulatorio)
+      • Right to erasure (con excepciones legales)
+   
+   ✅ ADICIONALES:
+      • Sarbanes-Oxley (SOX) - Controles internos
+      • PCI DSS - Protección de datos de pago
+      • ISO 27001 - Seguridad de la información
+      • NIST Cybersecurity Framework
+
+🚀 CASOS DE PRUEBA VALIDADOS:
+───────────────────────────────────────────────────────────────────────────────
+   ✅ Cliente Premium          : Score 531 → ✅ Aprobado
+      • Prob. Default: 17.90%
+      • Profit Esperado: $5,609
+      • Clasificación: Muy Bajo Riesgo
+      • DTI: Excelente | CUR: Bajo | Historial: Impecable
+   
+   ✅ Alto Riesgo              : Score 415 → ❌ Rechazado
+      • Prob. Default: 92.50%
+      • Razones: 6 factores críticos
+      • DTI: Muy Alto | CUR: Crítico | Default Reciente
+      • Sistema protege adecuadamente
+   
+   ✅ Borderline               : Score 494 → ✅ Aprobado
+      • Prob. Default: 43.88%
+      • Profit Esperado: $266
+      • Clasificación: Riesgo Medio
+      • Caso límite - Requiere revisión manual
+   
+   ✅ Joven Profesional        : Score 535 → ✅ Aprobado
+      • Prob. Default: 15.92%
+      • Profit Esperado: $1,548
+      • Clasificación: Muy Bajo Riesgo
+      • Alto potencial - Poco historial pero estable
+   
+   📊 Resumen de Casos:
+     • Tasa de Aprobación: 3 de 4 (75%)
+     • Profit Total Esperado: $7,423
+     • Score Promedio Aprobados: 520

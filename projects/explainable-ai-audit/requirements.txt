@@ -1,0 +1,15 @@
+numpy
+pandas
+scipy
+matplotlib
+seaborn
+scikit-learn
+torch
+pytorch-tabnet
+shap
+lime
+plotly
+dash
+reportlab
+PyYAML
+joblib

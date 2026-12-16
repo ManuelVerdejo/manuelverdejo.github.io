@@ -1,0 +1,117 @@
+================================================================================
+SIMULADOR DE CIVILIZACIONES V2.0 - MENÚ PRINCIPAL
+================================================================================
+
+Opciones:
+
+1. Simulación rápida (500 agentes, 100 pasos)
+2. Simulación larga (1000 agentes, 200 pasos)
+3. Simulación con visualizaciones completas
+4. Modo personalizado
+5. Salir
+
+Seleccione opción (1-5): 3
+Número de agentes (100-2000): 5000
+Número de pasos (50-500): 250
+
+MODO: Visualización Extendida
+
+Generando terreno realista...
+Colocando agentes en zonas habitables...
+Formando civilizaciones iniciales...
+? 16 civilizaciones creadas
+? Simulación inicializada: 5000 agentes, 16 civilizaciones
+  ?? Civilization_3 descubrió: agriculture
+  ?? Civilization_0 descubrió: writing
+  ?? Civilization_3 descubrió: mining
+  ?? Civilization_13 descubrió: mining
+
+? T10 [SPRING] | ?? 23,144 | ?? 16 civs | ? 0 wars | ?? 4 techs | ?? 50%
+  ?? Civilization_0 descubrió: pottery
+  ?? Civilization_3 descubrió: pottery
+  ?? Civilization_4 descubrió: writing
+  ?? Civilization_10 descubrió: writing
+  ?? Civilization_2 descubrió: writing
+  ?? Civilization_6 descubrió: agriculture
+
+? T20 [SPRING] | ?? 27,265 | ?? 16 civs | ? 0 wars | ?? 10 techs | ?? 50%
+  ?? Civilization_11 descubrió: pottery
+  ?? Civilization_13 descubrió: agriculture
+  ?? Civilization_0 descubrió: astronomy
+  ?? Civilization_5 descubrió: agriculture
+  ?? Civilization_9 descubrió: writing
+  ?? Civilization_3 descubrió: bronze_working
+  ?? Civilization_4 descubrió: pottery
+
+? T30 [SPRING] | ?? 26,581 | ?? 16 civs | ? 0 wars | ?? 17 techs | ?? 50%
+  ?? Civilization_12 descubrió: mining
+  ? Civilization_7 fundó religión: Faith_1
+  ?? Civilization_8 descubrió: pottery
+  ?? Civilization_10 descubrió: astronomy
+  ?? Civilization_2 descubrió: astronomy
+  ?? Civilization_4 descubrió: mining
+
+? T40 [SPRING] | ?? 25,889 | ?? 16 civs | ? 0 wars | ?? 22 techs | ?? 49%
+  ?? Civilization_6 descubrió: pottery
+  ?? Civilization_19 descubrió: pottery
+  ?? Civilization_0 descubrió: philosophy
+  ?? Civilization_3 descubrió: iron_working
+  ?? Civilization_11 descubrió: mining
+  ?? Civilization_13 descubrió: bronze_working
+
+? T50 [SPRING] | ?? 24,155 | ?? 16 civs | ? 0 wars | ?? 28 techs | ?? 49%
+  ?? Civilization_0 descubrió: mining
+  ?? Civilization_9 descubrió: astronomy
+  ?? Civilization_5 descubrió: pottery
+
+? T60 [SPRING] | ?? 22,509 | ?? 16 civs | ? 0 wars | ?? 31 techs | ?? 49%
+
+? T70 [SPRING] | ?? 20,898 | ?? 16 civs | ? 0 wars | ?? 31 techs | ?? 49%
+  ?? Civilization_16 descubrió: mining
+
+? T80 [SPRING] | ?? 19,344 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T90 [SPRING] | ?? 18,364 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T100 [SPRING] | ?? 17,675 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+  ? Civilization_12 fundó religión: Faith_2
+
+? T110 [SPRING] | ?? 4,791 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+  ? Civilization_1 fundó religión: Faith_3
+
+? T120 [SPRING] | ?? 765 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+  ? Civilization_13 fundó religión: Faith_4
+
+? T130 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T140 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T150 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T160 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T170 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T180 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T190 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T200 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T210 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+  ? Civilization_3 fundó religión: Faith_5
+
+? T220 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T230 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+  ? Civilization_0 fundó religión: Faith_6
+
+? T240 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+? T250 [SUMMER] | ?? 197 | ?? 16 civs | ? 0 wars | ?? 32 techs | ?? 49%
+
+Generando visualizaciones finales...
+Dashboard guardado en final_dashboard.png
+Dashboard espacial guardado en final_spatial_dashboard.png
+
+Todas las visualizaciones guardadas!

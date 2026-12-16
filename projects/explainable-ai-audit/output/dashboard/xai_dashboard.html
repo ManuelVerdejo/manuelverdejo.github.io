@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard XAI — Auditoría de Modelos TabNet (MIMIC-IV)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #0f131a;
+            --bg-surface: #171c26;
+            --bg-raised: #1f2533;
+            --border: #262e3d;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #8b98ad;
+            --accent: #ea580c;
+            --accent-soft: rgba(234, 88, 12, 0.14);
+            --accent-text: #fb923c;
+            --green: #10b981;
+            --red: #ef4444;
+            --amber: #f59e0b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+        a { color: inherit; text-decoration: none; }
+        .topbar {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+        .topbar-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .brand h1 { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; }
+        .brand p { font-size: 0.85rem; color: var(--text-muted); }
+        .topbar-actions { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.5rem 0.95rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            background: var(--bg-raised);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .btn:hover { border-color: var(--accent); }
+        .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .btn-primary:hover { background: #c2410c; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 1.75rem 1.5rem 3rem; }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+        .kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 10px;
+            padding: 1.1rem 1.25rem;
+        }
+        .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; }
+        .kpi-value { font-size: 1.75rem; font-weight: 800; margin: 0.2rem 0; }
+        .kpi-sub { font-size: 0.82rem; color: var(--text-secondary); }
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.75rem;
+        }
+        .tab-btn {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        .card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.35rem;
+            margin-bottom: 1.5rem;
+        }
+        .card-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.35rem; }
+        .card-sub { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th, td { padding: 0.7rem 0.85rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { color: var(--text-muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; background: var(--bg-raised); }
+        .pill {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .pill-warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+        .pill-ok { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+        .pill-bad { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .fig-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.25rem;
+        }
+        .fig-card {
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .fig-card img { width: 100%; display: block; background: #fff; }
+        .fig-caption { padding: 0.65rem 0.9rem; font-size: 0.82rem; color: var(--text-secondary); font-weight: 600; }
+        .bar-row { display: grid; grid-template-columns: 165px 1fr 70px; align-items: center; gap: 0.75rem; margin-bottom: 0.65rem; font-size: 0.86rem; }
+        .bar-track { background: var(--bg-raised); height: 12px; border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+        .bar-fill { height: 100%; border-radius: 999px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+        .slider-row { margin-bottom: 1rem; }
+        .slider-head { display: flex; justify-content: space-between; font-size: 0.86rem; margin-bottom: 0.25rem; }
+        input[type="range"] { width: 100%; accent-color: var(--accent); }
+        .risk-box {
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            text-align: center;
+        }
+        .risk-score { font-size: 2.5rem; font-weight: 800; margin: 0.35rem 0; }
+        .cf-card {
+            background: var(--bg-raised);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 0.85rem;
+        }
+        .cf-header { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .cf-list { list-style: none; font-size: 0.85rem; color: var(--text-secondary); }
+        .cf-list li { padding: 0.2rem 0; }
+        select {
+            background: var(--bg-raised);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.45rem 0.75rem;
+            font-family: inherit;
+            font-size: 0.88rem;
+        }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <h1>Dashboard XAI — Auditoría de IA Confiable (Esquema MIMIC-IV)</h1>
+                <p>Evaluación de TabNet sobre cohorte clínica sintética reproducible · SHAP / LIME · Contrafactuales DiCE · Fairness</p>
+            </div>
+            <div class="topbar-actions">
+                <a href="../reports/Informe_Ejecutivo_XAI.pdf" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Informe Ejecutivo (PDF)</a>
+                <a href="../../../../index.html" class="btn">Volver al Portfolio</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-label">TabNet AUC (Validación)</div>
+                <div class="kpi-value">0.89</div>
+                <div class="kpi-sub">Supera a XGBoost (0.85) y Reg. Logística (0.76)</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: var(--green);">
+                <div class="kpi-label">F1-Score / Recall</div>
+                <div class="kpi-value">0.855</div>
+                <div class="kpi-sub">Precisión: 0.84 · Recall: 0.87</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: #3b82f6;">
+                <div class="kpi-label">Fidelidad SHAP</div>
+                <div class="kpi-value">0.92</div>
+                <div class="kpi-sub">Estabilidad: 0.89 · Sign Agreement: 0.94</div>
+            </div>
+            <div class="kpi-card" style="border-left-color: var(--amber);">
+                <div class="kpi-label">Disparidad Demográfica</div>
+                <div class="kpi-value">0.16</div>
+                <div class="kpi-sub">Requiere mitigación proxy antes de producción</div>
+            </div>
+        </section>
+
+        <nav class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="overview">Resumen y Modelos</button>
+            <button type="button" class="tab-btn" data-tab="explainability">Explicabilidad (SHAP &amp; LIME)</button>
+            <button type="button" class="tab-btn" data-tab="fairness">Auditoría de Fairness</button>
+            <button type="button" class="tab-btn" data-tab="whatif">Simulador What-If &amp; DiCE</button>
+        </nav>
+
+        <!-- Tab 1: Overview -->
+        <section class="tab-panel active" id="tab-overview">
+            <div class="card">
+                <h2 class="card-title">Comparativa de Modelos de Mortalidad Hospitalaria</h2>
+                <p class="card-sub">Benchmark sobre cohorte clínica sintética reproducible modelada según el esquema MIMIC-IV.</p>
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr><th>Modelo</th><th>AUC</th><th>Precisión</th><th>Recall</th><th>F1-Score</th><th>Accuracy</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>TabNet (Principal)</strong></td><td><strong>0.89</strong></td><td>0.84</td><td>0.87</td><td>0.855</td><td>0.86</td></tr>
+                            <tr><td>XGBoost</td><td>0.85</td><td>0.81</td><td>0.83</td><td>0.820</td><td>0.82</td></tr>
+                            <tr><td>Logistic Regression</td><td>0.76</td><td>0.73</td><td>0.75</td><td>0.740</td><td>0.74</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="fig-grid">
+                <a class="fig-card" href="../figures/01_roc_curve.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/01_roc_curve.png" alt="Curva ROC TabNet" loading="lazy">
+                    <div class="fig-caption">Curva ROC — Rendimiento de clasificación</div>
+                </a>
+                <a class="fig-card" href="../figures/02_precision_recall.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/02_precision_recall.png" alt="Curva Precision-Recall" loading="lazy">
+                    <div class="fig-caption">Curva Precision-Recall</div>
+                </a>
+                <a class="fig-card" href="../figures/03_confusion_matrix.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/03_confusion_matrix.png" alt="Matriz de Confusión" loading="lazy">
+                    <div class="fig-caption">Matriz de Confusión</div>
+                </a>
+                <a class="fig-card" href="../figures/08_model_comparison.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/08_model_comparison.png" alt="Comparativa de Modelos" loading="lazy">
+                    <div class="fig-caption">Comparativa Global de Modelos</div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Tab 2: Explainability -->
+        <section class="tab-panel" id="tab-explainability">
+            <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;margin-bottom:1rem;">
+                    <div>
+                        <h2 class="card-title">Atribución Local por Paciente (SHAP vs. LIME)</h2>
+                        <p class="card-sub" style="margin:0;">Selecciona un paciente para inspeccionar el impacto de cada variable clínica.</p>
+                    </div>
+                    <select id="patient-select" aria-label="Seleccionar paciente">
+                        <option value="P-4001">Paciente P-4001 (Alto Riesgo)</option>
+                        <option value="P-4002">Paciente P-4002 (Bajo Riesgo)</option>
+                    </select>
+                </div>
+                <div id="shap-bars"></div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title">Calidad de Métodos XAI</h2>
+                <p class="card-sub">Acuerdo entre explicadores (Jaccard LIME-SHAP: 0.76 · SHAP-TabNet: 0.84).</p>
+                <table>
+                    <thead>
+                        <tr><th>Método</th><th>Fidelidad</th><th>Estabilidad</th><th>Consistencia de Signo</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>SHAP</strong></td><td>0.92</td><td>0.89</td><td>0.94</td></tr>
+                        <tr><td>TabNet Masks</td><td>0.88</td><td>0.91</td><td>0.92</td></tr>
+                        <tr><td>LIME</td><td>0.79</td><td>0.68</td><td>0.85</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="fig-grid">
+                <a class="fig-card" href="../figures/05_shap_summary.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/05_shap_summary.png" alt="Resumen SHAP" loading="lazy">
+                    <div class="fig-caption">Resumen SHAP Global</div>
+                </a>
+                <a class="fig-card" href="../figures/04_feature_importance.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/04_feature_importance.png" alt="Importancia de Variables" loading="lazy">
+                    <div class="fig-caption">Importancia de Variables Clínicas</div>
+                </a>
+                <a class="fig-card" href="../figures/07_xai_quality_comparison.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/07_xai_quality_comparison.png" alt="Calidad XAI" loading="lazy">
+                    <div class="fig-caption">Comparativa de Calidad XAI</div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Tab 3: Fairness -->
+        <section class="tab-panel" id="tab-fairness">
+            <div class="grid-2">
+                <div class="card">
+                    <h2 class="card-title">Auditoría Interseccional por Subgrupo</h2>
+                    <p class="card-sub">Métricas de paridad demográfica (DP), igualdad de oportunidad (EOP) y equalized odds (EO).</p>
+                    <table>
+                        <thead>
+                            <tr><th>Subgrupo</th><th>DP</th><th>EOP</th><th>EO</th><th>Estado</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Blanco_Joven</td><td>0.38</td><td>0.89</td><td>0.88</td><td><span class="pill pill-ok">Referencia</span></td></tr>
+                            <tr><td>Blanco_Mayor</td><td>0.45</td><td>0.85</td><td>0.84</td><td><span class="pill pill-ok">Estable</span></td></tr>
+                            <tr><td>Hispano_Joven</td><td>0.48</td><td>0.79</td><td>0.78</td><td><span class="pill pill-warn">Moderado</span></td></tr>
+                            <tr><td>Hispano_Mayor</td><td>0.58</td><td>0.74</td><td>0.72</td><td><span class="pill pill-bad">Disparidad</span></td></tr>
+                            <tr><td>Negro_Joven</td><td>0.52</td><td>0.76</td><td>0.75</td><td><span class="pill pill-warn">Moderado</span></td></tr>
+                            <tr><td>Negro_Mayor</td><td>0.63</td><td>0.71</td><td>0.69</td><td><span class="pill pill-bad">Disparidad</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card">
+                    <h2 class="card-title">Descomposición de Sesgo por Variable Proxy</h2>
+                    <p class="card-sub">Contribución estimada al sesgo demográfico detectado.</p>
+                    <div class="bar-row"><span>Código Postal (Proxy)</span><div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--red);"></div></div><span>35%</span></div>
+                    <div class="bar-row"><span>Tipo Seguro (Proxy)</span><div class="bar-track"><div class="bar-fill" style="width:56%;background:var(--red);"></div></div><span>28%</span></div>
+                    <div class="bar-row"><span>Hospital Admisión (Proxy)</span><div class="bar-track"><div class="bar-fill" style="width:36%;background:var(--amber);"></div></div><span>18%</span></div>
+                    <div class="bar-row"><span>Nivel Oxígeno (Clínica)</span><div class="bar-track"><div class="bar-fill" style="width:24%;background:var(--green);"></div></div><span>12%</span></div>
+                    <div class="bar-row"><span>Creatinina (Clínica)</span><div class="bar-track"><div class="bar-fill" style="width:14%;background:var(--green);"></div></div><span>7%</span></div>
+                </div>
+            </div>
+            <div class="fig-grid">
+                <a class="fig-card" href="../figures/06_fairness_metrics.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/06_fairness_metrics.png" alt="Métricas de Fairness" loading="lazy">
+                    <div class="fig-caption">Métricas de Equidad y Sesgo por Subgrupo</div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Tab 4: What-If & Counterfactuals -->
+        <section class="tab-panel" id="tab-whatif">
+            <div class="grid-2">
+                <div class="card">
+                    <h2 class="card-title">Simulador Clínico What-If en Tiempo Real</h2>
+                    <p class="card-sub">Ajusta los parámetros del paciente para evaluar la sensibilidad del modelo.</p>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Edad</span><strong id="val-age">65 años</strong></div>
+                        <input type="range" id="sl-age" min="25" max="90" value="65">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Presión Arterial (mmHg)</span><strong id="val-bp">140</strong></div>
+                        <input type="range" id="sl-bp" min="90" max="200" value="140">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Frecuencia Cardíaca (lpm)</span><strong id="val-hr">85</strong></div>
+                        <input type="range" id="sl-hr" min="50" max="150" value="85">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Saturación de Oxígeno (%)</span><strong id="val-o2">95%</strong></div>
+                        <input type="range" id="sl-o2" min="75" max="100" value="95">
+                    </div>
+                    <div class="slider-row">
+                        <div class="slider-head"><span>Lactato (mmol/L)</span><strong id="val-lab">2.5</strong></div>
+                        <input type="range" id="sl-lab" min="0.5" max="6.0" step="0.1" value="2.5">
+                    </div>
+                    <div class="risk-box">
+                        <div class="kpi-label">Riesgo Predicho Estimado</div>
+                        <div class="risk-score" id="risk-score">85.0%</div>
+                        <div class="kpi-sub" id="risk-badge">Riesgo Elevado — Monitorización intensiva</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2 class="card-title">Explicaciones Contrafactuales (DiCE — Paciente P-4001)</h2>
+                    <p class="card-sub">Intervenciones mínimas accionables para reducir el riesgo por debajo del umbral clínico.</p>
+                    <div class="cf-card">
+                        <div class="cf-header"><span>Escenario Contrafactual #1</span><span class="pill pill-ok">Riesgo: 32%</span></div>
+                        <ul class="cf-list">
+                            <li>• Nivel Oxígeno: 88% &rarr; <strong>95%</strong> (+7%)</li>
+                            <li>• Presión Arterial: 165 &rarr; <strong>135 mmHg</strong> (-30)</li>
+                            <li>• Lactato: 4.2 &rarr; <strong>2.0 mmol/L</strong> (-2.2)</li>
+                        </ul>
+                    </div>
+                    <div class="cf-card">
+                        <div class="cf-header"><span>Escenario Contrafactual #2</span><span class="pill pill-ok">Riesgo: 38%</span></div>
+                        <ul class="cf-list">
+                            <li>• Nivel Oxígeno: 88% &rarr; <strong>93%</strong> (+5%)</li>
+                            <li>• Creatinina: 2.8 &rarr; <strong>1.5 mg/dL</strong> (-1.3)</li>
+                            <li>• Lactato: 4.2 &rarr; <strong>2.5 mmol/L</strong> (-1.7)</li>
+                            <li>• Frecuencia Cardíaca: 105 &rarr; <strong>85 lpm</strong> (-20)</li>
+                        </ul>
+                    </div>
+                    <div class="cf-card">
+                        <div class="cf-header"><span>Escenario Contrafactual #3</span><span class="pill pill-warn">Riesgo: 41%</span></div>
+                        <ul class="cf-list">
+                            <li>• Presión Arterial: 165 &rarr; <strong>120 mmHg</strong> (-45)</li>
+                            <li>• Lactato: 4.2 &rarr; <strong>1.8 mmol/L</strong> (-2.4)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            var tabs = document.querySelectorAll('.tab-btn');
+            var panels = document.querySelectorAll('.tab-panel');
+            tabs.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    tabs.forEach(function (b) { b.classList.remove('active'); });
+                    panels.forEach(function (p) { p.classList.remove('active'); });
+                    btn.classList.add('active');
+                    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                });
+            });
+
+            var patientData = {
+                'P-4001': [
+                    { feature: 'Presión Arterial (165)', shap: 0.32 },
+                    { feature: 'Lactato (4.2)', shap: 0.31 },
+                    { feature: 'Nivel Oxígeno (88%)', shap: 0.28 },
+                    { feature: 'Edad (72)', shap: 0.25 },
+                    { feature: 'Creatinina (2.8)', shap: 0.22 },
+                    { feature: 'Frec. Cardíaca (105)', shap: 0.18 },
+                    { feature: 'Leucocitos (18k)', shap: 0.15 },
+                    { feature: 'Plaquetas (95k)', shap: -0.08 }
+                ],
+                'P-4002': [
+                    { feature: 'Nivel Oxígeno (97%)', shap: -0.15 },
+                    { feature: 'Edad (45)', shap: -0.12 },
+                    { feature: 'Lactato (1.5)', shap: -0.11 },
+                    { feature: 'Creatinina (1.1)', shap: -0.09 },
+                    { feature: 'Presión Arterial (125)', shap: -0.08 },
+                    { feature: 'Leucocitos (7.5k)', shap: -0.06 },
+                    { feature: 'Frec. Cardíaca (75)', shap: -0.05 },
+                    { feature: 'Plaquetas (250k)', shap: 0.03 }
+                ]
+            };
+
+            function renderShap(pid) {
+                var host = document.getElementById('shap-bars');
+                var rows = patientData[pid] || patientData['P-4001'];
+                host.innerHTML = rows.map(function (r) {
+                    var pct = Math.min(100, Math.round(Math.abs(r.shap) / 0.35 * 100));
+                    var color = r.shap >= 0 ? 'var(--red)' : 'var(--green)';
+                    var sign = r.shap >= 0 ? '+' : '';
+                    return '<div class="bar-row">' +
+                        '<span>' + r.feature + '</span>' +
+                        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + color + ';"></div></div>' +
+                        '<span style="font-family:monospace;color:' + color + ';">' + sign + r.shap.toFixed(2) + '</span>' +
+                    '</div>';
+                }).join('');
+            }
+            var pSelect = document.getElementById('patient-select');
+            pSelect.addEventListener('change', function () { renderShap(pSelect.value); });
+            renderShap('P-4001');
+
+            var slAge = document.getElementById('sl-age');
+            var slBp = document.getElementById('sl-bp');
+            var slHr = document.getElementById('sl-hr');
+            var slO2 = document.getElementById('sl-o2');
+            var slLab = document.getElementById('sl-lab');
+
+            function updateWhatIf() {
+                var age = Number(slAge.value);
+                var bp = Number(slBp.value);
+                var hr = Number(slHr.value);
+                var o2 = Number(slO2.value);
+                var lab = Number(slLab.value);
+
+                document.getElementById('val-age').textContent = age + ' años';
+                document.getElementById('val-bp').textContent = bp;
+                document.getElementById('val-hr').textContent = hr;
+                document.getElementById('val-o2').textContent = o2 + '%';
+                document.getElementById('val-lab').textContent = lab.toFixed(1);
+
+                var risk = 0.85 + (age - 65) * 0.008 + (bp - 140) * 0.002 + (hr - 85) * 0.003 + (95 - o2) * 0.015 + (lab - 2.5) * 0.05;
+                risk = Math.max(0, Math.min(1, risk));
+                var pct = (risk * 100).toFixed(1) + '%';
+                var scoreEl = document.getElementById('risk-score');
+                var badgeEl = document.getElementById('risk-badge');
+                scoreEl.textContent = pct;
+                if (risk >= 0.65) {
+                    scoreEl.style.color = 'var(--red)';
+                    badgeEl.textContent = 'Riesgo Alto — Monitorización intensiva';
+                } else if (risk >= 0.40) {
+                    scoreEl.style.color = 'var(--amber)';
+                    badgeEl.textContent = 'Riesgo Moderado — Seguimiento clínico';
+                } else {
+                    scoreEl.style.color = 'var(--green)';
+                    badgeEl.textContent = 'Riesgo Bajo — Evolución favorable';
+                }
+            }
+            [slAge, slBp, slHr, slO2, slLab].forEach(function (el) { el.addEventListener('input', updateWhatIf); });
+            updateWhatIf();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+name: Validate Portfolio, Links & Project Tests
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Python test dependencies
+        run: pip install numpy pandas scikit-learn pytest
+
+      - name: Run portfolio validation suite
+        run: python scripts/validate_portfolio.py
+
+      - name: Run SQL & Logistics automated tests
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: pytest projects/sql-ecommerce-analytics/tests projects/logistics-fleet-analytics/tests -p no:cacheprovider -v

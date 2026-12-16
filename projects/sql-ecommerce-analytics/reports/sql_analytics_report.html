@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL &amp; Analytics Engineering Report — E-Commerce</title>
+    <style>
+        :root {
+            --bg: #0f131a; --surface: #171c26; --raised: #1f2533; --border: #262e3d;
+            --text: #f8fafc; --muted: #8b98ad; --sec: #cbd5e1; --accent: #ea580c; --ok: #10b981;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        a { color: inherit; text-decoration: none; }
+        .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 20; }
+        .topbar-inner { max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .btn { background: var(--raised); border: 1px solid var(--border); padding: 0.45rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; }
+        .btn:hover { border-color: var(--accent); }
+        .container { max-width: 1160px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
+        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin-bottom: 1.75rem; }
+        .kpi { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 10px; padding: 1rem 1.2rem; }
+        .kpi-label { font-size: 0.76rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+        .kpi-val { font-size: 1.6rem; font-weight: 800; margin: 0.2rem 0; }
+        .kpi-sub { font-size: 0.8rem; color: var(--sec); }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.35rem; margin-bottom: 1.5rem; }
+        .card h2 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+        .card p.sub { font-size: 0.86rem; color: var(--muted); margin-bottom: 1rem; }
+        .chart-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); display: block; margin-bottom: 1.25rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th, td { padding: 0.65rem 0.8rem; border-bottom: 1px solid var(--border); text-align: left; }
+        th { background: var(--raised); color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
+        .badge-ok { background: rgba(16,185,129,0.16); color: #34d399; padding: 0.12rem 0.5rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; }
+        .sql-box { background: var(--raised); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0.75rem; padding: 0.65rem 0.9rem; }
+        .sql-box summary { cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+        .sql-box pre { margin-top: 0.75rem; overflow-x: auto; font-size: 0.8rem; color: #e2e8f0; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div>
+                <h1 style="font-size:1.15rem;font-weight:800;">SQL &amp; Analytics Engineering — Informe E-Commerce (2024–2025)</h1>
+                <p style="font-size:0.84rem;color:var(--muted);">Pipeline relacional SQLite · Deduplicación, Window Functions, Cohortes, RFM y Tests de Calidad</p>
+            </div>
+            <a href="../../../index.html" class="btn">Volver al Portfolio</a>
+        </div>
+    </header>
+    <main class="container">
+        <section class="kpis">
+            <div class="kpi"><div class="kpi-label">Ingresos Netos (24M)</div><div class="kpi-val">€1,356,003</div><div class="kpi-sub">Margen bruto: €566,994</div></div>
+            <div class="kpi" style="border-left-color:#38bdf8;"><div class="kpi-label">Pedidos Completados</div><div class="kpi-val">2,874</div><div class="kpi-sub">AOV medio: €471.82</div></div>
+            <div class="kpi" style="border-left-color:var(--ok);"><div class="kpi-label">Clientes Activos (RFM)</div><div class="kpi-val">500</div><div class="kpi-sub">Retención M1: 15.2%</div></div>
+            <div class="kpi" style="border-left-color:#f59e0b;"><div class="kpi-label">Auditoría de Calidad</div><div class="kpi-val">0 fallos</div><div class="kpi-sub">45 duplicados y 12 registros inválidos filtrados</div></div>
+        </section>
+
+        <section class="card">
+            <h2>1. Tendencia de Ingresos Mensuales y Media Móvil (Window Functions)</h2>
+            <p class="sub">Calculado directamente desde <code>sql/02_revenue_window_kpis.sql</code> usando <code>LAG()</code> y <code>SUM/AVG() OVER</code>.</p>
+            <img class="chart-img" src="../figures/monthly_revenue_trend.svg" alt="Tendencia mensual de ingresos">
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead><tr><th>Mes</th><th>Pedidos</th><th>Clientes</th><th>Ingresos</th><th>AOV</th><th>MoM %</th><th>YTD</th></tr></thead>
+                    <tbody><tr><td>2025-01</td><td>133</td><td>87</td><td>€62,147.52</td><td>€467.27</td><td>-4.30%</td><td>€62,147.52</td></tr>
+<tr><td>2025-02</td><td>130</td><td>92</td><td>€59,455.44</td><td>€457.35</td><td>-4.33%</td><td>€121,602.96</td></tr>
+<tr><td>2025-03</td><td>143</td><td>100</td><td>€55,212.31</td><td>€386.10</td><td>-7.14%</td><td>€176,815.27</td></tr>
+<tr><td>2025-04</td><td>129</td><td>90</td><td>€61,196.75</td><td>€474.39</td><td>+10.84%</td><td>€238,012.02</td></tr>
+<tr><td>2025-05</td><td>128</td><td>85</td><td>€60,990.18</td><td>€476.49</td><td>-0.34%</td><td>€299,002.20</td></tr>
+<tr><td>2025-06</td><td>148</td><td>96</td><td>€71,521.09</td><td>€483.25</td><td>+17.27%</td><td>€370,523.29</td></tr>
+<tr><td>2025-07</td><td>144</td><td>91</td><td>€76,249.31</td><td>€529.51</td><td>+6.61%</td><td>€446,772.60</td></tr>
+<tr><td>2025-08</td><td>165</td><td>108</td><td>€90,877.16</td><td>€550.77</td><td>+19.18%</td><td>€537,649.76</td></tr>
+<tr><td>2025-09</td><td>133</td><td>87</td><td>€69,285.70</td><td>€520.95</td><td>-23.76%</td><td>€606,935.46</td></tr>
+<tr><td>2025-10</td><td>147</td><td>90</td><td>€78,649.75</td><td>€535.03</td><td>+13.52%</td><td>€685,585.21</td></tr>
+<tr><td>2025-11</td><td>148</td><td>93</td><td>€65,659.17</td><td>€443.64</td><td>-16.52%</td><td>€751,244.38</td></tr>
+<tr><td>2025-12</td><td>133</td><td>83</td><td>€63,042.47</td><td>€474.00</td><td>-3.99%</td><td>€814,286.85</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>2. Segmentación de Clientes RFM (NTILE)</h2>
+            <p class="sub">Resultados de <code>sql/04_rfm_segmentation.sql</code> sobre recencia, frecuencia y valor monetario.</p>
+            <img class="chart-img" src="../figures/rfm_segmentation.svg" alt="Segmentación RFM">
+            <div style="overflow-x:auto;">
+                <table>
+                    <thead><tr><th>Segmento</th><th>Clientes</th><th>Recencia Media</th><th>Frecuencia Media</th><th>Ingresos</th><th>Cuota %</th></tr></thead>
+                    <tbody><tr><td><strong>Champions</strong></td><td>149</td><td>43.1 d</td><td>13.49</td><td>€972,273.80</td><td>71.70%</td></tr>
+<tr><td><strong>At Risk</strong></td><td>97</td><td>169.6 d</td><td>3.87</td><td>€175,011.93</td><td>12.91%</td></tr>
+<tr><td><strong>Hibernating</strong></td><td>153</td><td>354.1 d</td><td>1.66</td><td>€118,231.92</td><td>8.72%</td></tr>
+<tr><td><strong>Loyal</strong></td><td>73</td><td>59.9 d</td><td>2.84</td><td>€75,220.94</td><td>5.55%</td></tr>
+<tr><td><strong>Potential Loyalist</strong></td><td>28</td><td>64.0 d</td><td>1.0</td><td>€15,264.00</td><td>1.13%</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>3. Retención de Cohortes de Adquisición (M0–M6)</h2>
+            <p class="sub">Resultados de <code>sql/03_cohort_retention.sql</code> para cohortes elegibles.</p>
+            <img class="chart-img" src="../figures/cohort_retention.svg" alt="Curva de retención de cohortes">
+        </section>
+
+        <section class="card">
+            <h2>4. Aserciones Automáticas de Calidad de Datos</h2>
+            <p class="sub">Ejecutadas mediante <code>sql/05_data_quality_checks.sql</code> tras la capa de limpieza.</p>
+            <table>
+                <thead><tr><th>Aserción SQL</th><th>Incidencias</th><th>Estado</th></tr></thead>
+                <tbody><tr><td><code>duplicate_clean_order_ids</code></td><td>0</td><td><span class='badge-ok'>PASS</span></td></tr>
+<tr><td><code>null_or_blank_clean_regions</code></td><td>0</td><td><span class='badge-ok'>PASS</span></td></tr>
+<tr><td><code>non_positive_fact_line_revenue</code></td><td>0</td><td><span class='badge-ok'>PASS</span></td></tr>
+<tr><td><code>orphan_fact_customers</code></td><td>0</td><td><span class='badge-ok'>PASS</span></td></tr>
+<tr><td><code>orphan_fact_products</code></td><td>0</td><td><span class='badge-ok'>PASS</span></td></tr></tbody>
+            </table>
+        </section>
+
+        <section class="card">
+            <h2>5. Módulos SQL Ejecutados</h2>
+            <p class="sub">Código SQL estándar auditable directamente desde este informe.</p>
+            <details class='sql-box'><summary>01_clean_views.sql</summary><pre><code>-- 01_clean_views.sql
+-- Staging &amp; Star Schema Cleaning Layer:
+-- 1. Deduplicates raw orders keeping the most recent updated_at per order_id.
+-- 2. Normalizes missing customer regions via COALESCE.
+-- 3. Filters completed orders and valid positive line items into v_fact_order_items.
+
+DROP VIEW IF EXISTS v_fact_order_items;
+DROP VIEW IF EXISTS v_clean_orders;
+DROP VIEW IF EXISTS v_clean_customers;
+
+CREATE VIEW v_clean_customers AS
+SELECT
+    customer_id,
+    customer_name,
+    COALESCE(NULLIF(TRIM(segment), &#x27;&#x27;), &#x27;Consumer&#x27;) AS segment,
+    COALESCE(NULLIF(TRIM(region), &#x27;&#x27;), &#x27;Sin Asignar&#x27;) AS region,
+    signup_date
+FROM raw_customers;
+
+CREATE VIEW v_clean_orders AS
+WITH ranked_orders AS (
+    SELECT
+        order_id,
+        customer_id,
+        order_date,
+        LOWER(TRIM(status)) AS status,
+        channel,
+        updated_at,
+        ROW_NUMBER() OVER (
+            PARTITION BY order_id
+            ORDER BY updated_at DESC
+        ) AS rn
+    FROM raw_orders
+)
+SELECT
+    order_id,
+    customer_id,
+    order_date,
+    strftime(&#x27;%Y-%m&#x27;, order_date) AS order_month,
+    strftime(&#x27;%Y&#x27;, order_date) AS order_year,
+    status,
+    channel,
+    updated_at
+FROM ranked_orders
+WHERE rn = 1
+  AND status = &#x27;completed&#x27;;
+
+CREATE VIEW v_fact_order_items AS
+SELECT
+    oi.order_item_id,
+    o.order_id,
+    o.customer_id,
+    c.region,
+    c.segment,
+    o.order_date,
+    o.order_month,
+    o.order_year,
+    o.channel,
+    oi.product_id,
+    p.product_name,
+    p.category,
+    oi.quantity,
+    oi.unit_price,
+    ROUND(oi.quantity * oi.unit_price, 2) AS line_revenue,
+    ROUND(oi.quantity * p.unit_cost, 2) AS line_cost,
+    ROUND((oi.quantity * oi.unit_price) - (oi.quantity * p.unit_cost), 2) AS line_margin
+FROM raw_order_items oi
+INNER JOIN v_clean_orders o
+    ON oi.order_id = o.order_id
+INNER JOIN v_clean_customers c
+    ON o.customer_id = c.customer_id
+INNER JOIN raw_products p
+    ON oi.product_id = p.product_id
+WHERE oi.quantity &gt; 0
+  AND oi.unit_price &gt; 0;
+</code></pre></details>
+<details class='sql-box'><summary>02_revenue_window_kpis.sql</summary><pre><code>-- 02_revenue_window_kpis.sql
+-- Monthly revenue KPIs using Window Functions:
+-- MoM Growth (LAG), Cumulative YTD Revenue, and 3-Month Rolling Average.
+
+WITH monthly_agg AS (
+    SELECT
+        order_month,
+        order_year,
+        COUNT(DISTINCT order_id) AS orders_count,
+        COUNT(DISTINCT customer_id) AS active_customers,
+        ROUND(SUM(line_revenue), 2) AS revenue_eur,
+        ROUND(SUM(line_margin), 2) AS margin_eur
+    FROM v_fact_order_items
+    GROUP BY order_month, order_year
+)
+SELECT
+    order_month,
+    order_year,
+    orders_count,
+    active_customers,
+    revenue_eur,
+    margin_eur,
+    ROUND(revenue_eur / NULLIF(orders_count, 0), 2) AS aov_eur,
+    ROUND(
+        (revenue_eur - LAG(revenue_eur) OVER (ORDER BY order_month)) * 100.0
+        / NULLIF(LAG(revenue_eur) OVER (ORDER BY order_month), 0),
+        2
+    ) AS mom_growth_pct,
+    ROUND(
+        SUM(revenue_eur) OVER (
+            PARTITION BY order_year
+            ORDER BY order_month
+            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        ),
+        2
+    ) AS ytd_revenue_eur,
+    ROUND(
+        AVG(revenue_eur) OVER (
+            ORDER BY order_month
+            ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+        ),
+        2
+    ) AS rolling_3m_avg_eur
+FROM monthly_agg
+ORDER BY order_month;
+</code></pre></details>
+<details class='sql-box'><summary>03_cohort_retention.sql</summary><pre><code>-- 03_cohort_retention.sql
+-- Monthly customer acquisition cohort retention (months 0 to 6).
+
+WITH customer_first_month AS (
+    SELECT
+        customer_id,
+        MIN(order_month) AS cohort_month
+    FROM v_clean_orders
+    GROUP BY customer_id
+),
+eligible_cohorts AS (
+    SELECT
+        customer_id,
+        cohort_month
+    FROM customer_first_month
+    WHERE cohort_month &lt;= &#x27;2025-06&#x27;
+),
+eligible_total AS (
+    SELECT COUNT(*) AS total_eligible_customers
+    FROM eligible_cohorts
+),
+customer_activity AS (
+    SELECT DISTINCT
+        o.customer_id,
+        ec.cohort_month,
+        ((CAST(strftime(&#x27;%Y&#x27;, o.order_date) AS INTEGER) - CAST(substr(ec.cohort_month, 1, 4) AS INTEGER)) * 12)
+        + (CAST(strftime(&#x27;%m&#x27;, o.order_date) AS INTEGER) - CAST(substr(ec.cohort_month, 6, 2) AS INTEGER)) AS month_index
+    FROM v_clean_orders o
+    INNER JOIN eligible_cohorts ec
+        ON o.customer_id = ec.customer_id
+)
+SELECT
+    ca.month_index,
+    COUNT(DISTINCT ca.customer_id) AS retained_customers,
+    (SELECT total_eligible_customers FROM eligible_total) AS eligible_customers,
+    ROUND(
+        COUNT(DISTINCT ca.customer_id) * 100.0 / NULLIF((SELECT total_eligible_customers FROM eligible_total), 0),
+        2
+    ) AS avg_retention_pct
+FROM customer_activity ca
+WHERE ca.month_index BETWEEN 0 AND 6
+GROUP BY ca.month_index
+ORDER BY ca.month_index;
+</code></pre></details>
+<details class='sql-box'><summary>04_rfm_segmentation.sql</summary><pre><code>-- 04_rfm_segmentation.sql
+-- RFM Customer Segmentation using NTILE(4) window functions.
+
+WITH ref_date AS (
+    SELECT MAX(order_date) AS max_date FROM v_clean_orders
+),
+rfm_base AS (
+    SELECT
+        f.customer_id,
+        CAST(julianday((SELECT max_date FROM ref_date)) - julianday(MAX(f.order_date)) AS INTEGER) AS recency_days,
+        COUNT(DISTINCT f.order_id) AS frequency,
+        ROUND(SUM(f.line_revenue), 2) AS monetary_eur
+    FROM v_fact_order_items f
+    GROUP BY f.customer_id
+),
+rfm_scores AS (
+    SELECT
+        customer_id,
+        recency_days,
+        frequency,
+        monetary_eur,
+        NTILE(4) OVER (ORDER BY recency_days DESC) AS r_score,
+        NTILE(4) OVER (ORDER BY frequency ASC) AS f_score,
+        NTILE(4) OVER (ORDER BY monetary_eur ASC) AS m_score
+    FROM rfm_base
+),
+rfm_labeled AS (
+    SELECT
+        *,
+        CASE
+            WHEN r_score &gt;= 3 AND f_score &gt;= 3 AND m_score &gt;= 3 THEN &#x27;Champions&#x27;
+            WHEN r_score &gt;= 3 AND f_score &gt;= 2 THEN &#x27;Loyal&#x27;
+            WHEN r_score &gt;= 3 AND f_score = 1 THEN &#x27;Potential Loyalist&#x27;
+            WHEN r_score = 2 AND (f_score &gt;= 2 OR m_score &gt;= 3) THEN &#x27;At Risk&#x27;
+            ELSE &#x27;Hibernating&#x27;
+        END AS rfm_segment
+    FROM rfm_scores
+)
+SELECT
+    rfm_segment,
+    COUNT(*) AS customers_count,
+    ROUND(AVG(recency_days), 1) AS avg_recency_days,
+    ROUND(AVG(frequency), 2) AS avg_frequency,
+    ROUND(SUM(monetary_eur), 2) AS total_revenue_eur,
+    ROUND(SUM(monetary_eur) * 100.0 / SUM(SUM(monetary_eur)) OVER (), 2) AS revenue_share_pct
+FROM rfm_labeled
+GROUP BY rfm_segment
+ORDER BY total_revenue_eur DESC;
+</code></pre></details>
+<details class='sql-box'><summary>05_data_quality_checks.sql</summary><pre><code>-- 05_data_quality_checks.sql
+-- Automated Data Quality Assertions on cleaned analytical views.
+-- Every violation_count MUST equal 0 in a healthy pipeline.
+
+SELECT &#x27;duplicate_clean_order_ids&#x27; AS check_name, COUNT(*) AS violation_count
+FROM (
+    SELECT order_id
+    FROM v_clean_orders
+    GROUP BY order_id
+    HAVING COUNT(*) &gt; 1
+)
+UNION ALL
+SELECT &#x27;null_or_blank_clean_regions&#x27; AS check_name, COUNT(*) AS violation_count
+FROM v_clean_customers
+WHERE region IS NULL OR TRIM(region) = &#x27;&#x27;
+UNION ALL
+SELECT &#x27;non_positive_fact_line_revenue&#x27; AS check_name, COUNT(*) AS violation_count
+FROM v_fact_order_items
+WHERE line_revenue &lt;= 0 OR quantity &lt;= 0
+UNION ALL
+SELECT &#x27;orphan_fact_customers&#x27; AS check_name, COUNT(*) AS violation_count
+FROM v_fact_order_items f
+LEFT JOIN v_clean_customers c ON f.customer_id = c.customer_id
+WHERE c.customer_id IS NULL
+UNION ALL
+SELECT &#x27;orphan_fact_products&#x27; AS check_name, COUNT(*) AS violation_count
+FROM v_fact_order_items f
+LEFT JOIN raw_products p ON f.product_id = p.product_id
+WHERE p.product_id IS NULL;
+</code></pre></details>
+        </section>
+    </main>
+</body>
+</html>

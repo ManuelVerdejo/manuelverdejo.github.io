@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Coste-Beneficio y Comparador de Rutas Logísticas</title>
+    <style>
+        :root {
+            --bg: #0f131a; --surface: #171c26; --raised: #1f2533; --border: #262e3d;
+            --text: #f8fafc; --sec: #cbd5e1; --muted: #8b98ad;
+            --accent: #ea580c; --ok: #10b981; --warn: #f59e0b; --bad: #ef4444;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+        a { color: inherit; text-decoration: none; }
+        .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 20; }
+        .topbar-inner { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .btn { background: var(--raised); border: 1px solid var(--border); color: var(--text); padding: 0.48rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .btn:hover { border-color: var(--accent); }
+        .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+        .container { max-width: 1180px; margin: 0 auto; padding: 1.75rem 1.5rem 3rem; }
+        .presets { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.5rem; align-items: center; }
+        .banner {
+            background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4);
+            border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
+        }
+        .routes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.35rem; }
+        .card h2 { font-size: 1.05rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+        .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.25rem; font-weight: 600; }
+        .field input {
+            width: 100%; background: var(--raised); border: 1px solid var(--border); color: var(--text);
+            padding: 0.5rem 0.7rem; border-radius: 8px; font-size: 0.9rem; font-family: inherit;
+        }
+        .field input:focus { outline: none; border-color: var(--accent); }
+        .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+        .metric-box { background: var(--raised); border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.8rem; }
+        .metric-box span { display: block; font-size: 0.74rem; color: var(--muted); }
+        .metric-box strong { font-size: 1.08rem; font-family: monospace; }
+        .pill { padding: 0.16rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+        .pill-ok { background: rgba(16,185,129,0.16); color: #34d399; }
+        .pill-warn { background: rgba(245,158,11,0.16); color: #fbbf24; }
+        .pill-bad { background: rgba(239,68,68,0.16); color: #f87171; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div>
+                <h1 style="font-size:1.15rem;font-weight:800;">Comparador Coste-Beneficio de Rutas Logísticas</h1>
+                <p style="font-size:0.84rem;color:var(--muted);">Evaluación de margen neto, coste/km, emisiones CO₂ y alerta de sobreconsumo de combustible</p>
+            </div>
+            <a href="../../../index.html" class="btn">Volver al Portfolio</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="presets">
+            <span style="font-size:0.82rem;color:var(--muted);font-weight:700;text-transform:uppercase;">Escenarios tipo:</span>
+            <button type="button" class="btn" id="preset-highway">Autopista rápida vs. Nacional sin peaje</button>
+            <button type="button" class="btn" id="preset-heavy">Carga pesada vs. Ruta eco-eficiente</button>
+            <button type="button" class="btn" id="preset-intl">Corredor Internacional (Valencia–Lyon)</button>
+        </div>
+
+        <section class="banner" id="recommendation-banner">
+            <div>
+                <div style="font-size:0.78rem;text-transform:uppercase;color:#34d399;font-weight:700;">Recomendación Operativa</div>
+                <div style="font-size:1.05rem;font-weight:700;" id="rec-title">Calculando mejor alternativa...</div>
+            </div>
+            <div style="font-family:monospace;font-size:1.1rem;font-weight:800;color:#34d399;" id="rec-savings"></div>
+        </section>
+
+        <section class="routes-grid">
+            <div class="card">
+                <h2><span>Ruta A (Principal)</span><span class="pill" id="a-alert">—</span></h2>
+                <div class="form-grid">
+                    <div class="field"><label for="a-dist">Distancia (km)</label><input type="number" id="a-dist" value="625" min="1"></div>
+                    <div class="field"><label for="a-cons">Consumo (L/100km)</label><input type="number" id="a-cons" value="31.5" step="0.1" min="5"></div>
+                    <div class="field"><label for="a-price">Precio Diésel (€/L)</label><input type="number" id="a-price" value="1.58" step="0.01" min="0.5"></div>
+                    <div class="field"><label for="a-toll">Peajes (€)</label><input type="number" id="a-toll" value="72" step="1" min="0"></div>
+                    <div class="field"><label for="a-hours">Horas Conductor</label><input type="number" id="a-hours" value="7.8" step="0.1" min="0.5"></div>
+                    <div class="field"><label for="a-rate">Coste Conductor (€/h)</label><input type="number" id="a-rate" value="31.5" step="0.5" min="10"></div>
+                    <div class="field"><label for="a-ins">Seguro &amp; Mant. (€)</label><input type="number" id="a-ins" value="105" step="1" min="0"></div>
+                    <div class="field"><label for="a-rev">Ingreso Porte (€)</label><input type="number" id="a-rev" value="910" step="5" min="0"></div>
+                </div>
+                <div class="metrics">
+                    <div class="metric-box"><span>Coste Total</span><strong id="a-cost">—</strong></div>
+                    <div class="metric-box"><span>Coste / km</span><strong id="a-cpk">—</strong></div>
+                    <div class="metric-box"><span>Margen Neto</span><strong id="a-margin">—</strong></div>
+                    <div class="metric-box"><span>Emisiones CO₂</span><strong id="a-co2">—</strong></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2><span>Ruta B (Alternativa)</span><span class="pill" id="b-alert">—</span></h2>
+                <div class="form-grid">
+                    <div class="field"><label for="b-dist">Distancia (km)</label><input type="number" id="b-dist" value="668" min="1"></div>
+                    <div class="field"><label for="b-cons">Consumo (L/100km)</label><input type="number" id="b-cons" value="33.2" step="0.1" min="5"></div>
+                    <div class="field"><label for="b-price">Precio Diésel (€/L)</label><input type="number" id="b-price" value="1.58" step="0.01" min="0.5"></div>
+                    <div class="field"><label for="b-toll">Peajes (€)</label><input type="number" id="b-toll" value="14" step="1" min="0"></div>
+                    <div class="field"><label for="b-hours">Horas Conductor</label><input type="number" id="b-hours" value="9.1" step="0.1" min="0.5"></div>
+                    <div class="field"><label for="b-rate">Coste Conductor (€/h)</label><input type="number" id="b-rate" value="31.5" step="0.5" min="10"></div>
+                    <div class="field"><label for="b-ins">Seguro &amp; Mant. (€)</label><input type="number" id="b-ins" value="112" step="1" min="0"></div>
+                    <div class="field"><label for="b-rev">Ingreso Porte (€)</label><input type="number" id="b-rev" value="910" step="5" min="0"></div>
+                </div>
+                <div class="metrics">
+                    <div class="metric-box"><span>Coste Total</span><strong id="b-cost">—</strong></div>
+                    <div class="metric-box"><span>Coste / km</span><strong id="b-cpk">—</strong></div>
+                    <div class="metric-box"><span>Margen Neto</span><strong id="b-margin">—</strong></div>
+                    <div class="metric-box"><span>Emisiones CO₂</span><strong id="b-co2">—</strong></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            function calcRoute(prefix) {
+                var dist = Math.max(1, Number(document.getElementById(prefix + '-dist').value) || 0);
+                var cons = Math.max(0, Number(document.getElementById(prefix + '-cons').value) || 0);
+                var price = Math.max(0, Number(document.getElementById(prefix + '-price').value) || 0);
+                var toll = Math.max(0, Number(document.getElementById(prefix + '-toll').value) || 0);
+                var hours = Math.max(0, Number(document.getElementById(prefix + '-hours').value) || 0);
+                var rate = Math.max(0, Number(document.getElementById(prefix + '-rate').value) || 0);
+                var ins = Math.max(0, Number(document.getElementById(prefix + '-ins').value) || 0);
+                var rev = Math.max(0, Number(document.getElementById(prefix + '-rev').value) || 0);
+
+                var liters = dist * (cons / 100);
+                var fuelCost = liters * price;
+                var totalCost = fuelCost + toll + (hours * rate) + ins;
+                var margin = rev - totalCost;
+                var marginPct = rev > 0 ? (margin / rev) * 100 : 0;
+                var co2Kg = liters * 2.68;
+
+                document.getElementById(prefix + '-cost').textContent = '€' + totalCost.toFixed(2);
+                document.getElementById(prefix + '-cpk').textContent = '€' + (totalCost / dist).toFixed(3) + '/km';
+                document.getElementById(prefix + '-margin').textContent = '€' + margin.toFixed(2) + ' (' + marginPct.toFixed(1) + '%)';
+                document.getElementById(prefix + '-co2').textContent = co2Kg.toFixed(0) + ' kg';
+
+                var alertEl = document.getElementById(prefix + '-alert');
+                if (cons >= 38) {
+                    alertEl.textContent = 'Alerta Consumo (+20%)';
+                    alertEl.className = 'pill pill-bad';
+                } else if (cons >= 34) {
+                    alertEl.textContent = 'Consumo Moderado-Alto';
+                    alertEl.className = 'pill pill-warn';
+                } else {
+                    alertEl.textContent = 'Consumo Óptimo';
+                    alertEl.className = 'pill pill-ok';
+                }
+
+                return { totalCost: totalCost, margin: margin, co2Kg: co2Kg };
+            }
+
+            function updateAll() {
+                var a = calcRoute('a');
+                var b = calcRoute('b');
+                var diff = a.margin - b.margin;
+                var titleEl = document.getElementById('rec-title');
+                var savEl = document.getElementById('rec-savings');
+
+                if (Math.abs(diff) < 1) {
+                    titleEl.textContent = 'Ambas rutas ofrecen rentabilidad equivalente';
+                    savEl.textContent = 'Diferencia < €1.00';
+                } else if (diff > 0) {
+                    titleEl.textContent = 'Ruta A (Principal) maximiza el margen neto del servicio';
+                    savEl.textContent = '+€' + diff.toFixed(2) + ' ahorro/beneficio vs. B';
+                } else {
+                    titleEl.textContent = 'Ruta B (Alternativa) maximiza el margen neto del servicio';
+                    savEl.textContent = '+€' + Math.abs(diff).toFixed(2) + ' ahorro/beneficio vs. A';
+                }
+            }
+
+            function applyPreset(cfg) {
+                Object.keys(cfg).forEach(function (id) {
+                    var el = document.getElementById(id);
+                    if (el) el.value = cfg[id];
+                });
+                updateAll();
+            }
+
+            document.getElementById('preset-highway').addEventListener('click', function () {
+                applyPreset({
+                    'a-dist': 625, 'a-cons': 31.5, 'a-price': 1.58, 'a-toll': 72, 'a-hours': 7.8, 'a-rate': 31.5, 'a-ins': 105, 'a-rev': 910,
+                    'b-dist': 668, 'b-cons': 33.2, 'b-price': 1.58, 'b-toll': 14, 'b-hours': 9.1, 'b-rate': 31.5, 'b-ins': 112, 'b-rev': 910
+                });
+            });
+            document.getElementById('preset-heavy').addEventListener('click', function () {
+                applyPreset({
+                    'a-dist': 455, 'a-cons': 39.2, 'a-price': 1.54, 'a-toll': 24, 'a-hours': 6.2, 'a-rate': 31.5, 'a-ins': 88, 'a-rev': 720,
+                    'b-dist': 470, 'b-cons': 32.0, 'b-price': 1.54, 'b-toll': 24, 'b-hours': 6.3, 'b-rate': 31.5, 'b-ins': 88, 'b-rev': 720
+                });
+            });
+            document.getElementById('preset-intl').addEventListener('click', function () {
+                applyPreset({
+                    'a-dist': 1040, 'a-cons': 32.5, 'a-price': 1.62, 'a-toll': 118, 'a-hours': 13.0, 'a-rate': 33.0, 'a-ins': 168, 'a-rev': 1560,
+                    'b-dist': 1110, 'b-cons': 31.0, 'b-price': 1.62, 'b-toll': 55, 'b-hours': 14.5, 'b-rate': 33.0, 'b-ins': 175, 'b-rev': 1560
+                });
+            });
+
+            document.querySelectorAll('input').forEach(function (inp) {
+                inp.addEventListener('input', updateAll);
+            });
+            updateAll();
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 340" role="img" aria-label="Monthly Revenue Trend">
+<rect width="100%" height="100%" rx="12" fill="#171c26"/>
+<text x="72" y="26" fill="#f8fafc" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="700">Ingresos Mensuales y Media Móvil 3M (EUR)</text>
+<line x1="72" y1="284.0" x2="792" y2="284.0" stroke="#262e3d" stroke-width="1"/>
+<text x="64" y="288.0" text-anchor="end" fill="#8b98ad" font-family="monospace" font-size="10">0.0k</text>
+<line x1="72" y1="223.5" x2="792" y2="223.5" stroke="#262e3d" stroke-width="1"/>
+<text x="64" y="227.5" text-anchor="end" fill="#8b98ad" font-family="monospace" font-size="10">25.4k</text>
+<line x1="72" y1="163.0" x2="792" y2="163.0" stroke="#262e3d" stroke-width="1"/>
+<text x="64" y="167.0" text-anchor="end" fill="#8b98ad" font-family="monospace" font-size="10">50.9k</text>
+<line x1="72" y1="102.5" x2="792" y2="102.5" stroke="#262e3d" stroke-width="1"/>
+<text x="64" y="106.5" text-anchor="end" fill="#8b98ad" font-family="monospace" font-size="10">76.3k</text>
+<line x1="72" y1="42.0" x2="792" y2="42.0" stroke="#262e3d" stroke-width="1"/>
+<text x="64" y="46.0" text-anchor="end" fill="#8b98ad" font-family="monospace" font-size="10">101.8k</text>
+<rect x="77.7" y="231.5" width="18.6" height="52.5" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-01: €22,067.69</title></rect>
+<text x="87.0" y="316" text-anchor="middle" fill="#8b98ad" font-family="monospace" font-size="10">24-01</text>
+<rect x="107.7" y="216.2" width="18.6" height="67.8" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-02: €28,520.15</title></rect>
+<rect x="137.7" y="163.0" width="18.6" height="121.0" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-03: €50,881.53</title></rect>
+<rect x="167.7" y="186.3" width="18.6" height="97.7" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-04: €41,085.84</title></rect>
+<text x="177.0" y="316" text-anchor="middle" fill="#8b98ad" font-family="monospace" font-size="10">24-04</text>
+<rect x="197.7" y="182.8" width="18.6" height="101.2" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-05: €42,549.94</title></rect>
+<rect x="227.7" y="185.5" width="18.6" height="98.5" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-06: €41,448.40</title></rect>
+<rect x="257.7" y="190.4" width="18.6" height="93.6" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-07: €39,346.27</title></rect>
+<text x="267.0" y="316" text-anchor="middle" fill="#8b98ad" font-family="monospace" font-size="10">24-07</text>
+<rect x="287.7" y="145.1" width="18.6" height="138.9" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-08: €58,418.93</title></rect>
+<rect x="317.7" y="153.4" width="18.6" height="130.6" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-09: €54,934.07</title></rect>
+<rect x="347.7" y="137.2" width="18.6" height="146.8" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-10: €61,739.66</title></rect>
+<text x="357.0" y="316" text-anchor="middle" fill="#8b98ad" font-family="monospace" font-size="10">24-10</text>
+<rect x="377.7" y="198.9" width="18.6" height="85.1" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-11: €35,780.99</title></rect>
+<rect x="407.7" y="129.6" width="18.6" height="154.4" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2024-12: €64,942.27</title></rect>
+<rect x="437.7" y="136.2" width="18.6" height="147.8" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-01: €62,147.52</title></rect>
+<text x="447.0" y="316" text-anchor="middle" fill="#8b98ad" font-family="monospace" font-size="10">25-01</text>
+<rect x="467.7" y="142.6" width="18.6" height="141.4" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-02: €59,455.44</title></rect>
+<rect x="497.7" y="152.7" width="18.6" height="131.3" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-03: €55,212.31</title></rect>
+<rect x="527.7" y="138.5" width="18.6" height="145.5" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-04: €61,196.75</title></rect>
+<text x="537.0" y="316" text-anchor="middle" fill="#8b98ad" font-family="monospace" font-size="10">25-04</text>
+<rect x="557.7" y="139.0" width="18.6" height="145.0" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-05: €60,990.18</title></rect>
+<rect x="587.7" y="113.9" width="18.6" height="170.1" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-06: €71,521.09</title></rect>
+<rect x="617.7" y="102.7" width="18.6" height="181.3" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-07: €76,249.31</title></rect>
+<text x="627.0" y="316" text-anchor="middle" fill="#8b98ad" font-family="monospace" font-size="10">25-07</text>
+<rect x="647.7" y="67.9" width="18.6" height="216.1" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-08: €90,877.16</title></rect>
+<rect x="677.7" y="119.3" width="18.6" height="164.7" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-09: €69,285.70</title></rect>
+<rect x="707.7" y="97.0" width="18.6" height="187.0" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-10: €78,649.75</title></rect>
+<text x="717.0" y="316" text-anchor="middle" fill="#8b98ad" font-family="monospace" font-size="10">25-10</text>
+<rect x="737.7" y="127.9" width="18.6" height="156.1" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-11: €65,659.17</title></rect>
+<rect x="767.7" y="134.1" width="18.6" height="149.9" rx="3" fill="#ea580c" fill-opacity="0.78"><title>2025-12: €63,042.47</title></rect>
+<text x="777.0" y="316" text-anchor="middle" fill="#8b98ad" font-family="monospace" font-size="10">25-12</text>
+<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="87.0,231.5 117.0,223.9 147.0,203.6 177.0,188.5 207.0,177.4 237.0,184.9 267.0,186.2 297.0,173.7 327.0,163.0 357.0,145.2 387.0,163.2 417.0,155.2 447.0,154.9 477.0,136.2 507.0,143.9 537.0,144.6 567.0,143.4 597.0,130.5 627.0,118.5 657.0,94.9 687.0,96.6 717.0,94.7 747.0,114.7 777.0,119.7"/>
+<rect x="540" y="14" width="12" height="12" rx="2" fill="#ea580c"/>
+<text x="558" y="24" fill="#cbd5e1" font-family="Inter,sans-serif" font-size="11">Ingreso Mensual</text>
+<line x1="665" y1="20" x2="685" y2="20" stroke="#38bdf8" stroke-width="2.5"/>
+<text x="692" y="24" fill="#cbd5e1" font-family="Inter,sans-serif" font-size="11">Media 3M</text>
+</svg>

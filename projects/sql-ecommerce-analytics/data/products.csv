@@ -1,0 +1,41 @@
+product_id,product_name,category,unit_price,unit_cost
+1,Electronics_SKU_001,Electronics,192.1,99.89
+2,Office_SKU_002,Office & Ergonomics,81.24,42.24
+3,Home_SKU_003,Home & Smart,73.74,44.98
+4,Accessories_SKU_004,Accessories,30.49,15.24
+5,Software_SKU_005,Software & Licenses,173.29,105.71
+6,Electronics_SKU_006,Electronics,541.15,297.63
+7,Office_SKU_007,Office & Ergonomics,89.53,40.29
+8,Home_SKU_008,Home & Smart,88.39,62.76
+9,Accessories_SKU_009,Accessories,38.21,25.98
+10,Software_SKU_010,Software & Licenses,110.58,55.29
+11,Electronics_SKU_011,Electronics,154.95,74.38
+12,Office_SKU_012,Office & Ergonomics,273.91,147.91
+13,Home_SKU_013,Home & Smart,156.42,79.77
+14,Accessories_SKU_014,Accessories,64.62,40.06
+15,Software_SKU_015,Software & Licenses,89.79,50.28
+16,Electronics_SKU_016,Electronics,370.29,248.09
+17,Office_SKU_017,Office & Ergonomics,191.34,137.76
+18,Home_SKU_018,Home & Smart,196.62,125.84
+19,Accessories_SKU_019,Accessories,14.1,9.73
+20,Software_SKU_020,Software & Licenses,111.07,71.08
+21,Electronics_SKU_021,Electronics,102.55,65.63
+22,Office_SKU_022,Office & Ergonomics,84.2,51.36
+23,Home_SKU_023,Home & Smart,96.26,59.68
+24,Accessories_SKU_024,Accessories,29.38,20.27
+25,Software_SKU_025,Software & Licenses,51.93,34.27
+26,Electronics_SKU_026,Electronics,489.81,205.72
+27,Office_SKU_027,Office & Ergonomics,271.77,154.91
+28,Home_SKU_028,Home & Smart,123.39,77.74
+29,Accessories_SKU_029,Accessories,53.02,25.98
+30,Software_SKU_030,Software & Licenses,277.17,124.73
+31,Electronics_SKU_031,Electronics,317.38,155.52
+32,Office_SKU_032,Office & Ergonomics,240.63,151.6
+33,Home_SKU_033,Home & Smart,196.91,135.87
+34,Accessories_SKU_034,Accessories,64.7,31.7
+35,Software_SKU_035,Software & Licenses,70.65,36.74
+36,Electronics_SKU_036,Electronics,103.29,50.61
+37,Office_SKU_037,Office & Ergonomics,238.8,128.95
+38,Home_SKU_038,Home & Smart,183.52,126.63
+39,Accessories_SKU_039,Accessories,26.62,15.97
+40,Software_SKU_040,Software & Licenses,56.68,33.44

@@ -1,0 +1,28 @@
+---
+title: "Reporte Técnico: Predicción de Felicidad Global"
+subtitle: "Sistema MLOps con R + targets + tidymodels"
+author: "Equipo de Data Science"
+date: today
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    code-fold: true
+    code-tools: true
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r setup}
+library(targets)
+library(tidyverse)
+library(gt)
+library(plotly)
+
+# Cargar datos del pipeline
+# NOTA: Estos objetos deben haber sido generados por tu archivo _targets.R
+tar_load(c(accuracy_metrics, forecast_future, var_importance, fairness_audit))

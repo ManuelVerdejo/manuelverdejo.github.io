@@ -1,0 +1,25 @@
+* text=auto eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.md text eol=lf
+*.py text eol=lf
+*.R text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Binary assets
+*.pdf binary
+*.pbix binary
+*.png binary
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.rds binary
+*.h5 binary
+*.pkl binary
+*.npz binary
+*.zip binary
+
+# Keep GitHub language bar focused on authored project code
+projects/eda-master-pro/index.html linguist-vendored
