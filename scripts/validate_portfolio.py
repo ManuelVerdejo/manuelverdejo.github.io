@@ -101,7 +101,8 @@ def check_html_pages():
             val = m.group(1)
             if val.startswith(("http://", "https://", "data:", "mailto:", "#")):
                 continue
-            target = (fpath.parent / val).resolve()
+            clean_val = val.split("?", 1)[0].split("#", 1)[0]
+            target = (fpath.parent / clean_val).resolve()
             assert target.exists(), f"Broken relative link in {fpath.relative_to(ROOT)}: {val}"
     print(f"[PASS] Validated {len(html_targets)} HTML pages (UTF-8, tag balance, relative links)")
 

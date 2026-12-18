@@ -113,18 +113,18 @@ def _render_fuel_anomalies_svg(df: pd.DataFrame, out_path: Path) -> None:
 
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="Detección de anomalías de consumo de combustible">',
-        '<rect width="100%" height="100%" rx="12" fill="#171c26"/>',
-        '<text x="70" y="26" fill="#f8fafc" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="700">Detección de Anomalías de Consumo (Isolation Forest + GBR)</text>',
+        '<rect width="100%" height="100%" fill="#ffffff"/>',
+        '<text x="70" y="26" fill="#111827" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="700">Detección de Anomalías de Consumo (Isolation Forest + GBR)</text>',
     ]
     for i in range(5):
         y = pad_t + plot_h * (1 - i / 4)
         val = max_y * i / 4
-        parts.append(f'<line x1="{pad_l}" y1="{y:.1f}" x2="{w - pad_r}" y2="{y:.1f}" stroke="#262e3d" stroke-width="1"/>')
-        parts.append(f'<text x="{pad_l - 8}" y="{y + 4:.1f}" text-anchor="end" fill="#8b98ad" font-family="monospace" font-size="10">{val:.0f} L</text>')
+        parts.append(f'<line x1="{pad_l}" y1="{y:.1f}" x2="{w - pad_r}" y2="{y:.1f}" stroke="#e5e7eb" stroke-width="1"/>')
+        parts.append(f'<text x="{pad_l - 8}" y="{y + 4:.1f}" text-anchor="end" fill="#6b7280" font-family="monospace" font-size="10">{val:.0f} L</text>')
 
         tx = pad_l + plot_w * (i / 4)
         tval = min_x + (max_x - min_x) * (i / 4)
-        parts.append(f'<text x="{tx:.1f}" y="{pad_t + plot_h + 16:.1f}" text-anchor="middle" fill="#8b98ad" font-family="monospace" font-size="10">{tval:.0f}</text>')
+        parts.append(f'<text x="{tx:.1f}" y="{pad_t + plot_h + 16:.1f}" text-anchor="middle" fill="#6b7280" font-family="monospace" font-size="10">{tval:.0f}</text>')
 
     # Sample up to 360 normal points + all flagged anomalies for crisp SVG rendering
     normal_sample = df[df["predicted_anomaly"] == 0].iloc[::4]
@@ -133,19 +133,19 @@ def _render_fuel_anomalies_svg(df: pd.DataFrame, out_path: Path) -> None:
     for _, row in normal_sample.iterrows():
         cx = pad_l + ((row["distance_km"] - min_x) / (max_x - min_x)) * plot_w
         cy = pad_t + plot_h - (row["actual_fuel_l"] / max_y) * plot_h
-        parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="2.6" fill="#38bdf8" fill-opacity="0.48"/>')
+        parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="2.6" fill="#1d4ed8" fill-opacity="0.52"/>')
 
     for _, row in anoms.iterrows():
         cx = pad_l + ((row["distance_km"] - min_x) / (max_x - min_x)) * plot_w
         cy = pad_t + plot_h - (row["actual_fuel_l"] / max_y) * plot_h
         parts.append(
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4.4" fill="#ef4444" fill-opacity="0.88" stroke="#0f131a" stroke-width="1">'
+            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="4.4" fill="#dc2626" fill-opacity="0.9" stroke="#ffffff" stroke-width="1">'
             f'<title>{html.escape(str(row["trip_id"]))}: {row["actual_fuel_l"]:.1f}L vs pred {row["pred_fuel_l"]:.1f}L</title></circle>'
         )
 
-    parts.append(f'<text x="{pad_l + plot_w/2:.1f}" y="{h - 10}" text-anchor="middle" fill="#8b98ad" font-family="Inter,sans-serif" font-size="11">Distancia del Trayecto (km)</text>')
-    parts.append('<circle cx="545" cy="21" r="4" fill="#38bdf8"/><text x="555" y="25" fill="#cbd5e1" font-family="Inter,sans-serif" font-size="11">Viaje Normal</text>')
-    parts.append('<circle cx="655" cy="21" r="4.5" fill="#ef4444"/><text x="665" y="25" fill="#cbd5e1" font-family="Inter,sans-serif" font-size="11">Anomalía Detectada</text>')
+    parts.append(f'<text x="{pad_l + plot_w/2:.1f}" y="{h - 10}" text-anchor="middle" fill="#374151" font-family="Inter,sans-serif" font-size="11">Distancia del Trayecto (km)</text>')
+    parts.append('<circle cx="545" cy="21" r="4" fill="#1d4ed8"/><text x="555" y="25" fill="#374151" font-family="Inter,sans-serif" font-size="11">Viaje Normal</text>')
+    parts.append('<circle cx="655" cy="21" r="4.5" fill="#dc2626"/><text x="665" y="25" fill="#374151" font-family="Inter,sans-serif" font-size="11">Anomalía Detectada</text>')
     parts.append("</svg>")
     out_path.write_text("\n".join(parts), encoding="utf-8")
 
@@ -159,8 +159,8 @@ def _render_corridor_margin_svg(corridor_stats: list[dict], out_path: Path) -> N
 
     parts = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" role="img" aria-label="Rentabilidad neta y coste por kilómetro por corredor">',
-        '<rect width="100%" height="100%" rx="12" fill="#171c26"/>',
-        '<text x="28" y="26" fill="#f8fafc" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="700">Margen Neto (%) y Coste/km por Corredor Logístico</text>',
+        '<rect width="100%" height="100%" fill="#ffffff"/>',
+        '<text x="28" y="26" fill="#111827" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="700">Margen Neto (%) y Coste/km por Corredor Logístico</text>',
     ]
     slot = plot_h / max(len(corridor_stats), 1)
     bar_h = min(30.0, slot * 0.62)
@@ -168,11 +168,11 @@ def _render_corridor_margin_svg(corridor_stats: list[dict], out_path: Path) -> N
     for idx, c in enumerate(corridor_stats):
         cy = pad_t + idx * slot + (slot - bar_h) / 2
         bw = max(0.0, (c["net_margin_pct"] / max_m) * plot_w)
-        bar_color = "#10b981" if c["net_margin_pct"] >= 0 else "#ef4444"
-        parts.append(f'<text x="{pad_l - 12}" y="{cy + bar_h * 0.68:.1f}" text-anchor="end" fill="#cbd5e1" font-family="Inter,sans-serif" font-size="12" font-weight="600">{html.escape(c["route_corridor"])}</text>')
-        parts.append(f'<rect x="{pad_l}" y="{cy:.1f}" width="{bw:.1f}" height="{bar_h:.1f}" rx="5" fill="{bar_color}"/>')
+        bar_color = "#0f766e" if c["net_margin_pct"] >= 0 else "#dc2626"
+        parts.append(f'<text x="{pad_l - 12}" y="{cy + bar_h * 0.68:.1f}" text-anchor="end" fill="#111827" font-family="Inter,sans-serif" font-size="12" font-weight="600">{html.escape(c["route_corridor"])}</text>')
+        parts.append(f'<rect x="{pad_l}" y="{cy:.1f}" width="{bw:.1f}" height="{bar_h:.1f}" rx="4" fill="{bar_color}"/>')
         lbl = f'{c["net_margin_pct"]:.1f}% (€{c["cost_per_km"]:.2f}/km)'
-        parts.append(f'<text x="{pad_l + bw + 8:.1f}" y="{cy + bar_h * 0.68:.1f}" fill="#f8fafc" font-family="monospace" font-size="11">{html.escape(lbl)}</text>')
+        parts.append(f'<text x="{pad_l + bw + 8:.1f}" y="{cy + bar_h * 0.68:.1f}" fill="#374151" font-family="monospace" font-size="11">{html.escape(lbl)}</text>')
 
     parts.append("</svg>")
     out_path.write_text("\n".join(parts), encoding="utf-8")

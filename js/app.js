@@ -7,6 +7,14 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
+    var ASSET_VERSION = '20261218b';
+
+    function withAssetVersion(url) {
+        if (!url) return url;
+        if (/^(?:https?:|data:|mailto:|#)/i.test(url)) return url;
+        if (url.indexOf('?') !== -1) return url;
+        return url + '?v=' + ASSET_VERSION;
+    }
 
     var I18N = {
         es: {
@@ -295,7 +303,7 @@
 
             featuredList.forEach(function (project) {
                 var thumbHtml = project.thumbnail
-                    ? '<a href="' + escapeHtml(project.demoUrl || project.githubUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card-thumb"><img src="' + escapeHtml(project.thumbnail) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></a>'
+                    ? '<a href="' + escapeHtml(project.demoUrl || project.githubUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card-thumb"><img src="' + escapeHtml(withAssetVersion(project.thumbnail)) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></a>'
                     : '';
                 var techMeta = (project.technologies || []).slice(0, 4).join(', ');
 
@@ -369,7 +377,7 @@
 
             filteredProjects.forEach(function (project) {
                 var thumbHtml = project.thumbnail
-                    ? '<a href="' + escapeHtml(project.demoUrl || project.githubUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card-thumb"><img src="' + escapeHtml(project.thumbnail) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></a>'
+                    ? '<a href="' + escapeHtml(project.demoUrl || project.githubUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card-thumb"><img src="' + escapeHtml(withAssetVersion(project.thumbnail)) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></a>'
                     : '';
                 var techInline = (project.technologies || []).slice(0, 5).join(', ');
 
@@ -538,7 +546,7 @@
                     '<div class="modal-gallery">' +
                         galleryItems.map(function (item) {
                             return '<a class="modal-gallery-item" href="' + escapeHtml(item.src) + '" target="_blank" rel="noopener noreferrer">' +
-                                '<img src="' + escapeHtml(item.src) + '" alt="' + escapeHtml(item.caption) + '" loading="lazy">' +
+                                '<img src="' + escapeHtml(withAssetVersion(item.src)) + '" alt="' + escapeHtml(item.caption) + '" loading="lazy">' +
                                 '<div class="modal-gallery-caption">' + escapeHtml(item.caption) + '</div>' +
                             '</a>';
                         }).join('') +
