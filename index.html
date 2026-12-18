@@ -54,10 +54,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Styles & Deferred Scripts -->
-    <link rel="stylesheet" href="css/styles.css?v=20261218c">
-    <script src="js/data/projects.js?v=20261218c" defer></script>
-    <script src="js/data/certificates.js?v=20261218c" defer></script>
-    <script src="js/app.js?v=20261218c" defer></script>
+    <link rel="stylesheet" href="css/styles.css?v=20261218d">
+    <script src="js/data/projects.js?v=20261218d" defer></script>
+    <script src="js/data/certificates.js?v=20261218d" defer></script>
+    <script src="js/app.js?v=20261218d" defer></script>
 </head>
 <body>
     <!-- Skip Link for Accessibility -->
@@ -74,24 +74,22 @@
                 <span class="sr-only">Manuel Verdejo</span>
             </a>
 
-            <div class="nav-right">
-                <ul class="nav-links" id="nav-links">
-                    <li><a href="#sobre-mi">Sobre mí</a></li>
-                    <li><a href="#proyectos">Proyectos</a></li>
-                    <li><a href="#certificaciones">Certificaciones</a></li>
-                    <li><a href="#contacto" class="nav-cta">Contacto</a></li>
-                </ul>
-                <div class="controls">
-                    <button type="button" class="control-btn" id="theme-toggle" aria-label="Cambiar tema">
-                        <span class="theme-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
-                    </button>
-                    <a href="index_en.html" class="control-btn" id="lang-toggle" aria-label="Switch to English">
-                        <span>EN</span>
-                    </a>
-                    <button type="button" class="control-btn nav-toggle" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                    </button>
-                </div>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#sobre-mi">Sobre mí</a></li>
+                <li><a href="#proyectos">Proyectos</a></li>
+                <li><a href="#certificaciones">Certificaciones</a></li>
+                <li><a href="#contacto" class="nav-cta">Contacto</a></li>
+            </ul>
+            <div class="controls">
+                <button type="button" class="control-btn" id="theme-toggle" aria-label="Cambiar tema">
+                    <span class="theme-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+                </button>
+                <a href="index_en.html" class="control-btn" id="lang-toggle" aria-label="Switch to English">
+                    <span>EN</span>
+                </a>
+                <button type="button" class="control-btn nav-toggle" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false" aria-controls="nav-links">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
             </div>
         </div>
     </nav>
@@ -114,7 +112,6 @@
                     <hr class="hero-divider">
 
                     <div class="hero-headline-wrap">
-                        <span class="hero-greeting">Hola</span>
                         <h1 class="hero-title">Soy matemático y analista de datos.</h1>
                     </div>
 
@@ -167,28 +164,35 @@
 
                 <div class="about-grid">
                     <div class="about-panel">
-                        <h3 class="about-panel-title">Formación y experiencia</h3>
-                        <div class="education-badge">
-                            <div>
-                                <div class="education-degree">Grado en Matemáticas</div>
-                                <div class="education-school">Universidad de Sevilla · Huelva, España</div>
-                            </div>
+                        <div class="about-card">
+                            <span class="about-card-kicker">Formación</span>
+                            <div class="education-degree">Grado en Matemáticas</div>
+                            <div class="education-school">Universidad de Sevilla · Huelva, España</div>
                         </div>
 
-                        <div class="experience-timeline">
-                            <div class="experience-item">
-                                <div class="experience-role">Analista de Datos</div>
-                                <div class="experience-meta">Transmoro S.L · Septiembre 2025 – Presente</div>
-                                <p class="experience-desc">
-                                    Modelo en Python para consumo de combustible y detección de anomalías en ruta; cuadros de mando en Power BI para rentabilidad por ruta y auditoría de facturas y seguros; calculadora web en HTML y JS para comparar costes de viaje y desvíos.
-                                </p>
-                            </div>
-                            <div class="experience-item">
-                                <div class="experience-role">Analista de Datos</div>
-                                <div class="experience-meta">E-ASY · Octubre 2024 – Mayo 2025</div>
-                                <p class="experience-desc">
-                                    Regresión no lineal, PCA y clustering para segmentar clientes y productos; cuadros de mando en Power BI; procesos ETL en SQL e informes de análisis para clientes de consultoría.
-                                </p>
+                        <div class="about-card">
+                            <span class="about-card-kicker">Experiencia</span>
+                            <div class="experience-list">
+                                <div class="experience-item">
+                                    <div class="experience-head">
+                                        <span class="experience-role">Analista de Datos</span>
+                                        <span class="experience-dates">Sep 2025 – Presente</span>
+                                    </div>
+                                    <div class="experience-company">Transmoro S.L</div>
+                                    <p class="experience-desc">
+                                        Modelo en Python para consumo de combustible y detección de anomalías en ruta; cuadros de mando en Power BI para rentabilidad por ruta y auditoría de facturas y seguros; calculadora web en HTML y JS para comparar costes de viaje y desvíos.
+                                    </p>
+                                </div>
+                                <div class="experience-item">
+                                    <div class="experience-head">
+                                        <span class="experience-role">Analista de Datos</span>
+                                        <span class="experience-dates">Oct 2024 – May 2025</span>
+                                    </div>
+                                    <div class="experience-company">E-ASY</div>
+                                    <p class="experience-desc">
+                                        Regresión no lineal, PCA y clustering para segmentar clientes y productos; cuadros de mando en Power BI; procesos ETL en SQL e informes de análisis para clientes de consultoría.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>

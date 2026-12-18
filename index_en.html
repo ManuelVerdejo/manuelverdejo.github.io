@@ -54,10 +54,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Styles & Deferred Scripts -->
-    <link rel="stylesheet" href="css/styles.css?v=20261218c">
-    <script src="js/data/projects.js?v=20261218c" defer></script>
-    <script src="js/data/certificates.js?v=20261218c" defer></script>
-    <script src="js/app.js?v=20261218c" defer></script>
+    <link rel="stylesheet" href="css/styles.css?v=20261218d">
+    <script src="js/data/projects.js?v=20261218d" defer></script>
+    <script src="js/data/certificates.js?v=20261218d" defer></script>
+    <script src="js/app.js?v=20261218d" defer></script>
 </head>
 <body>
     <!-- Skip Link for Accessibility -->
@@ -74,24 +74,22 @@
                 <span class="sr-only">Manuel Verdejo</span>
             </a>
 
-            <div class="nav-right">
-                <ul class="nav-links" id="nav-links">
-                    <li><a href="#sobre-mi">About</a></li>
-                    <li><a href="#proyectos">Projects</a></li>
-                    <li><a href="#certificaciones">Certifications</a></li>
-                    <li><a href="#contacto" class="nav-cta">Contact</a></li>
-                </ul>
-                <div class="controls">
-                    <button type="button" class="control-btn" id="theme-toggle" aria-label="Toggle theme">
-                        <span class="theme-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
-                    </button>
-                    <a href="index.html" class="control-btn" id="lang-toggle" aria-label="Switch to Spanish">
-                        <span>ES</span>
-                    </a>
-                    <button type="button" class="control-btn nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                    </button>
-                </div>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="#sobre-mi">About</a></li>
+                <li><a href="#proyectos">Projects</a></li>
+                <li><a href="#certificaciones">Certifications</a></li>
+                <li><a href="#contacto" class="nav-cta">Contact</a></li>
+            </ul>
+            <div class="controls">
+                <button type="button" class="control-btn" id="theme-toggle" aria-label="Toggle theme">
+                    <span class="theme-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
+                </button>
+                <a href="index.html" class="control-btn" id="lang-toggle" aria-label="Switch to Spanish">
+                    <span>ES</span>
+                </a>
+                <button type="button" class="control-btn nav-toggle" id="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="nav-links">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
             </div>
         </div>
     </nav>
@@ -114,7 +112,6 @@
                     <hr class="hero-divider">
 
                     <div class="hero-headline-wrap">
-                        <span class="hero-greeting">Hello</span>
                         <h1 class="hero-title">I'm a mathematician &amp; data analyst.</h1>
                     </div>
 
@@ -167,28 +164,35 @@
 
                 <div class="about-grid">
                     <div class="about-panel">
-                        <h3 class="about-panel-title">Education &amp; experience</h3>
-                        <div class="education-badge">
-                            <div>
-                                <div class="education-degree">B.Sc. in Mathematics</div>
-                                <div class="education-school">University of Seville · Huelva, Spain</div>
-                            </div>
+                        <div class="about-card">
+                            <span class="about-card-kicker">Education</span>
+                            <div class="education-degree">B.Sc. in Mathematics</div>
+                            <div class="education-school">University of Seville · Huelva, Spain</div>
                         </div>
 
-                        <div class="experience-timeline">
-                            <div class="experience-item">
-                                <div class="experience-role">Data Analyst</div>
-                                <div class="experience-meta">Transmoro S.L · September 2025 – Present</div>
-                                <p class="experience-desc">
-                                    Python model for fleet fuel monitoring and anomaly alerts; Power BI reports for route profitability, invoice checks, and insurance audits; HTML/JS web calculator to compare trip costs and alternate routes.
-                                </p>
-                            </div>
-                            <div class="experience-item">
-                                <div class="experience-role">Data Analyst</div>
-                                <div class="experience-meta">E-ASY · October 2024 – May 2025</div>
-                                <p class="experience-desc">
-                                    Nonlinear regression, PCA, and clustering for customer and product segmentation; Power BI dashboards; SQL ETL workflows and reporting for digital consulting clients.
-                                </p>
+                        <div class="about-card">
+                            <span class="about-card-kicker">Experience</span>
+                            <div class="experience-list">
+                                <div class="experience-item">
+                                    <div class="experience-head">
+                                        <span class="experience-role">Data Analyst</span>
+                                        <span class="experience-dates">Sep 2025 – Present</span>
+                                    </div>
+                                    <div class="experience-company">Transmoro S.L</div>
+                                    <p class="experience-desc">
+                                        Python model for fleet fuel monitoring and anomaly alerts; Power BI reports for route profitability, invoice checks, and insurance audits; HTML/JS web calculator to compare trip costs and alternate routes.
+                                    </p>
+                                </div>
+                                <div class="experience-item">
+                                    <div class="experience-head">
+                                        <span class="experience-role">Data Analyst</span>
+                                        <span class="experience-dates">Oct 2024 – May 2025</span>
+                                    </div>
+                                    <div class="experience-company">E-ASY</div>
+                                    <p class="experience-desc">
+                                        Nonlinear regression, PCA, and clustering for customer and product segmentation; Power BI dashboards; SQL ETL workflows and reporting for digital consulting clients.
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
