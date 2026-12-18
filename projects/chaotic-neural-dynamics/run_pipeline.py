@@ -102,23 +102,34 @@ def train_autoencoder(config: TrainingConfig):
     data = np.load(data_path)
     trajectories = data['trajectories']
     
-    # Normalize
-    mean = trajectories.mean(axis=(0, 1))
-    std = trajectories.std(axis=(0, 1))
-    trajectories_norm = (trajectories - mean) / (std + 1e-8)
-    
-    # Prepare sequences
-    sequences = prepare_sequences(
-        trajectories_norm,
+    # Split trajectories BEFORE windowing so train and validation windows never overlap/leak
+    n_traj = len(trajectories)
+    indices = np.arange(n_traj)
+    train_idx, val_idx = train_test_split(
+        indices,
+        test_size=config.data.train_val_split,
+        random_state=config.data.random_seed,
+        shuffle=True,
+    )
+    train_traj = trajectories[train_idx]
+    val_traj = trajectories[val_idx]
+
+    # Fit normalization strictly on training trajectories
+    mean = train_traj.mean(axis=(0, 1))
+    std = train_traj.std(axis=(0, 1))
+    train_norm = (train_traj - mean) / (std + 1e-8)
+    val_norm = (val_traj - mean) / (std + 1e-8)
+
+    # Prepare sequences independently per split
+    X_train = prepare_sequences(
+        train_norm,
         seq_length=config.autoencoder.seq_length,
         stride=config.data.stride
     )
-    
-    # Split
-    X_train, X_val = train_test_split(
-        sequences,
-        test_size=config.data.train_val_split,
-        random_state=config.data.random_seed
+    X_val = prepare_sequences(
+        val_norm,
+        seq_length=config.autoencoder.seq_length,
+        stride=config.data.stride
     )
     
     print(f"Training set: {X_train.shape}")
@@ -197,73 +208,56 @@ def train_neural_ode(config: TrainingConfig):
         input_dim=config.autoencoder.input_dim,
         seq_length=config.autoencoder.seq_length,
         latent_dim=config.autoencoder.latent_dim,
-        encoder_type=config.autoencoder.encoder_type
+        encoder_type=config.autoencoder.encoder_type,
+        lstm_units=config.autoencoder.lstm_units,
+        conv_filters=config.autoencoder.conv_filters
     )
     
     autoencoder.load(
         os.path.join(config.autoencoder.model_dir, f'{config.autoencoder.save_name}_best.weights.h5')
     )
     
-    # Load data and encode to latent space
+    # Load data and encode to latent space per trajectory
     data_path = os.path.join(config.data.data_dir, config.data.train_file)
     data = np.load(data_path)
     trajectories = data['trajectories']
     
-    # Normalize and prepare sequences
     norm_data = np.load(
         os.path.join(config.autoencoder.model_dir, f'{config.autoencoder.save_name}_norm.npz')
     )
     mean, std = norm_data['mean'], norm_data['std']
     trajectories_norm = (trajectories - mean) / (std + 1e-8)
     
-    from models.autoencoder import prepare_sequences
-    sequences = prepare_sequences(
-        trajectories_norm,
-        seq_length=config.autoencoder.seq_length,
-        stride=config.data.stride
-    )
+    print("Creating latent sequences per trajectory...")
+    latent_per_traj = []
+    seq_len = config.autoencoder.seq_length
+    for traj in trajectories_norm[:min(500, len(trajectories_norm))]:
+        windows = [
+            traj[i:i + seq_len]
+            for i in range(0, len(traj) - seq_len + 1, seq_len)
+        ]
+        if len(windows) >= 30:
+            encoded = autoencoder.encode(np.asarray(windows))
+            latent_per_traj.append(encoded)
     
-    # Encode to latent space
-    print("Encoding trajectories to latent space...")
-    latent_trajectories = []
-    batch_size = 256
-    
-    for i in range(0, len(sequences), batch_size):
-        batch = sequences[i:i+batch_size]
-        latent_batch = autoencoder.encode(batch)
-        latent_trajectories.append(latent_batch)
-    
-    latent_trajectories = np.concatenate(latent_trajectories, axis=0)
-    print(f"Latent trajectories shape: {latent_trajectories.shape}")
-    
-    # For Neural ODE, we need sequential latent states
-    # Reshape: (n_samples, latent_dim) → need to create sequences
-    # Use sliding window on original trajectories
-    print("Creating latent sequences...")
-    latent_sequences = []
-    
-    for traj in trajectories_norm[:1000]:  # Use subset for speed
-        # Encode full trajectory in windows
-        for i in range(0, len(traj) - config.autoencoder.seq_length * 2, config.autoencoder.seq_length):
-            seq = traj[i:i+config.autoencoder.seq_length]
-            latent = autoencoder.encode(seq[np.newaxis, ...])[0]
-            latent_sequences.append(latent)
-    
-    latent_sequences = jnp.array(latent_sequences)
+    min_windows = min(len(seq) for seq in latent_per_traj)
+    latent_sequences = jnp.array(np.stack([seq[:min_windows] for seq in latent_per_traj], axis=0))
+    pred_horizon = min(20, max(2, min_windows - 11))
+    seq_in = min(10, min_windows - pred_horizon)
     
     # Create training data for NODE
     z_init, z_target = create_training_data_from_latent(
-        latent_sequences.reshape(-1, 50, config.neural_ode.latent_dim)[:500],
-        sequence_length=10,
-        prediction_horizon=20
+        latent_sequences,
+        sequence_length=seq_in,
+        prediction_horizon=pred_horizon
     )
     
     # Split train/val
-    n_train = int(len(z_init) * 0.8)
+    n_train = max(1, int(len(z_init) * 0.8))
     z_train_init = z_init[:n_train]
     z_train_target = z_target[:n_train]
-    z_val_init = z_init[n_train:]
-    z_val_target = z_target[n_train:]
+    z_val_init = z_init[n_train:] if n_train < len(z_init) else z_init[:1]
+    z_val_target = z_target[n_train:] if n_train < len(z_init) else z_target[:1]
     
     print(f"Neural ODE training data: {z_train_init.shape} → {z_train_target.shape}")
     
@@ -280,10 +274,11 @@ def train_neural_ode(config: TrainingConfig):
         learning_rate=config.neural_ode.learning_rate
     )
     
+    dt_window = float(pred_horizon * seq_len * config.system.dt)
     trainer.train(
         z_train_init, z_train_target,
         z_val_init, z_val_target,
-        t_span=(0, 2.0),
+        t_span=(0.0, dt_window),
         epochs=config.neural_ode.epochs,
         batch_size=config.neural_ode.batch_size
     )
@@ -301,13 +296,9 @@ def evaluate_model(config: TrainingConfig):
     print("\n" + "="*60)
     print("STEP 4: EVALUATION")
     print("="*60 + "\n")
-    
-    print("✓ Evaluation would run here")
-    print("  - Load test data")
-    print("  - Generate predictions")
-    print("  - Compute all metrics")
-    print("  - Create visualizations")
-    print("\nSee notebooks/04_evaluation_metrics.ipynb for detailed evaluation")
+
+    from evaluate_model import main as run_evaluation
+    run_evaluation()
 
 
 def main():

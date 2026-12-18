@@ -6,7 +6,7 @@ system:
   a: 0.2
   b: 0.2
   c: 5.7
-  t_span: !!python/tuple
+  t_span:
   - 0.0
   - 50.0
   n_steps: 5000
@@ -14,7 +14,7 @@ system:
 data:
   n_trajectories_train: 100
   n_trajectories_val: 20
-  n_trajectories_test: 1000
+  n_trajectories_test: 20
   seq_length: 100
   stride: 20
   normalize: true

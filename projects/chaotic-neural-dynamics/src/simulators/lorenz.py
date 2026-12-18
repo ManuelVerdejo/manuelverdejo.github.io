@@ -164,7 +164,13 @@ class LorenzSystem:
         # Compute divergence
         distances = jnp.linalg.norm(trajectory - perturbed_traj, axis=1)
         
-        # Lyapunov exponent is log of exponential growth rate
+        # Lyapunov exponent is exponential growth rate prior to attractor saturation
+        pre_sat = (distances > epsilon) & (distances < 1.0)
+        if jnp.sum(pre_sat) > 10:
+            ts = jnp.linspace(0.0, t_span[1] - t_span[0], len(distances))
+            dt_valid = jnp.maximum(ts[pre_sat], dt)
+            lyapunov = jnp.mean(jnp.log(distances[pre_sat] / epsilon) / dt_valid)
+            return float(lyapunov)
         valid_distances = distances[distances > epsilon]
         if len(valid_distances) > 10:
             lyapunov = jnp.mean(jnp.log(valid_distances / epsilon)) / (t_span[1] - t_span[0])
@@ -254,7 +260,7 @@ def main():
     
     # Save data
     import os
-    os.makedirs(os.path.dirname(args.output), exist_ok=True)
+    os.makedirs(os.path.dirname(args.output) or '.', exist_ok=True)
     
     np.savez_compressed(
         args.output,

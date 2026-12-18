@@ -25,4 +25,5 @@ library(plotly)
 
 # Cargar datos del pipeline
 # NOTA: Estos objetos deben haber sido generados por tu archivo _targets.R
-tar_load(c(accuracy_metrics, forecast_future, var_importance, fairness_audit))
+tar_load(c(metrics, predictions, var_importance, engineered_data))
+```

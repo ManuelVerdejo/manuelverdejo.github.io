@@ -37,10 +37,11 @@ setup(
         "diffrax>=0.4.1",
         "equinox>=0.11.2",
         "optax>=0.1.7",
-        "tensorflow>=2.15.0",
-        "keras>=3.0.0",
+        "tensorflow>=2.16.0",
         "matplotlib>=3.8.0",
         "plotly>=5.18.0",
+        "Pillow>=10.0.0",
+        "pyyaml>=6.0.1",
         "tqdm>=4.66.0",
         "scikit-learn>=1.3.0",
     ],
@@ -53,7 +54,7 @@ setup(
             "mypy>=1.7.0",
         ],
         "gpu": [
-            "jax[cuda12_pip]>=0.4.20",
+            "jax[cuda12]>=0.4.20",
         ],
     },
     entry_points={

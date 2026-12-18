@@ -76,12 +76,20 @@ def check_html_pages():
         ROOT / "projects" / "explainable-ai-audit" / "output" / "dashboard" / "xai_dashboard.html",
         ROOT / "projects" / "sql-ecommerce-analytics" / "reports" / "sql_analytics_report.html",
         ROOT / "projects" / "logistics-fleet-analytics" / "calculator" / "index.html",
-    ]
+        ROOT / "projects" / "bmw-sales-analysis" / "reports" / "BMW_Sales_Report.html",
+    ] + sorted((ROOT / "projects").glob("*/demo.html"))
     for fpath in html_targets:
         assert fpath.exists(), f"Missing HTML file: {fpath}"
         text = fpath.read_text(encoding="utf-8")
         assert "\ufffd" not in text, f"Replacement character found in {fpath}"
-        for bad in ("Ã©", "Ã­", "Ã³", "Ãº", "Ã±", "Ã¡"):
+        for bad in (
+            "\u00c3\u00a9",
+            "\u00c3\u00ad",
+            "\u00c3\u00b3",
+            "\u00c3\u00ba",
+            "\u00c3\u00b1",
+            "\u00c3\u00a1",
+        ):
             assert bad not in text, f"Possible mojibake '{bad}' in {fpath}"
 
         parser = TagBalanceChecker()
@@ -130,11 +138,52 @@ def check_js():
         assert js_path.exists(), f"Missing {js_rel}"
         subprocess.run(["node", "--check", str(js_path)], capture_output=True, text=True, check=True)
 
+    inline_html_targets = (
+        ROOT / "projects" / "eda-master-pro" / "index.html",
+        ROOT / "projects" / "credit-scoring-system" / "credit_scoring_system.html",
+        ROOT / "projects" / "explainable-ai-audit" / "output" / "dashboard" / "xai_dashboard.html",
+        ROOT / "projects" / "sql-ecommerce-analytics" / "reports" / "sql_analytics_report.html",
+        ROOT / "projects" / "logistics-fleet-analytics" / "calculator" / "index.html",
+        ROOT / "projects" / "bmw-sales-analysis" / "reports" / "BMW_Sales_Report.html",
+        *sorted((ROOT / "projects").glob("*/demo.html")),
+    )
+    checked_inline_scripts = 0
+    script_re = re.compile(r"<script(?:\s+([^>]*))?>(.*?)</script>", re.I | re.S)
+    for html_path in inline_html_targets:
+        assert html_path.exists(), f"Missing HTML app file: {html_path}"
+        html_text = html_path.read_text(encoding="utf-8")
+        for idx, m in enumerate(script_re.finditer(html_text), start=1):
+            attrs, body = m.group(1) or "", m.group(2)
+            if re.search(r"\bsrc\s*=", attrs, re.I):
+                continue
+            if not body.strip():
+                continue
+            res = subprocess.run(
+                [
+                    "node",
+                    "-e",
+                    (
+                        "const fs=require('fs'), vm=require('vm');"
+                        f"new vm.Script(fs.readFileSync(0,'utf8'), {{filename: {json.dumps(f'{html_path.name}#script{idx}')}}});"
+                    ),
+                ],
+                input=body,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+            )
+            assert res.returncode == 0, (
+                f"Inline script syntax error in {html_path.relative_to(ROOT)} (block {idx}): {res.stderr}"
+            )
+            checked_inline_scripts += 1
+
     proj_data = load_window_var(ROOT / "js/data/projects.js", "PORTFOLIO_PROJECTS")
     assert len(proj_data["es"]) == 27 and len(proj_data["en"]) == 27
     repo_prefix = "https://github.com/ManuelVerdejo/manuelverdejo.github.io/"
     for lang in ("es", "en"):
         for p in proj_data[lang]:
+            assert p.get("thumbnail"), f"Missing thumbnail in project {p['id']} ({lang})"
+            assert p.get("gallery"), f"Empty gallery in project {p['id']} ({lang})"
             for field in ("demoUrl", "docsUrl", "downloadUrl", "thumbnail"):
                 val = p.get(field, "")
                 if val:
@@ -165,7 +214,10 @@ def check_js():
         assert not orphans, f"Orphan certificates not in {lang}: {orphans}"
         assert len(referenced) == 63, f"Expected 63 certificates in {lang}, got {len(referenced)}"
 
-    print("[PASS] JS syntax, 27 projects (ES/EN + galleries), and 63 certificates verified")
+    print(
+        f"[PASS] JS syntax ({checked_inline_scripts} inline scripts), "
+        "27 projects (ES/EN + galleries), and 63 certificates verified"
+    )
 
 
 def check_seo_and_meta():
@@ -191,12 +243,27 @@ def check_seo_and_meta():
 
 
 def check_python_code_quality():
+    mojibake_markers = (
+        "\ufffd",
+        "\u00c3\u00a9",
+        "\u00c3\u00ad",
+        "\u00c3\u00b3",
+        "\u00c3\u00ba",
+        "\u00c3\u00b1",
+        "\u00c3\u00a1",
+        "\u00c2\u00b0",
+        "\u00e2\u20ac\u2122",
+        "\u00e2\u20ac\u201d",
+        "\u00c5\u2019",
+    )
     py_files = sorted(
         list((ROOT / "projects").rglob("*.py")) + list((ROOT / "scripts").rglob("*.py"))
     )
     for py_path in py_files:
         rel = py_path.relative_to(ROOT)
         txt = py_path.read_text(encoding="utf-8")
+        for bad in mojibake_markers:
+            assert bad not in txt, f"Possible encoding/mojibake artifact {bad!r} in {rel}"
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always", SyntaxWarning)
             tree = ast.parse(txt, filename=str(rel))

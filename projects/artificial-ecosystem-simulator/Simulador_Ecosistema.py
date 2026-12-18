@@ -1,17 +1,24 @@
+from __future__ import annotations
+
 """
 Motor de Simulación de Ecosistemas Avanzado 2.1
 Versión mejorada con costo de movimiento dinámico basado en el terreno, animaciones, 
 especies diversas y efectos visuales.
 """
 
-import pygame
+import argparse
+try:
+    import pygame
+    PYGAME_AVAILABLE = True
+except ImportError:
+    pygame = None
+    PYGAME_AVAILABLE = False
 import random
 import math
 from dataclasses import dataclass, field
 from typing import List, Dict, Tuple, Optional, Set
 from collections import defaultdict
 from enum import Enum
-from collections import deque
 import heapq
 
 # Configuración del ecosistema
@@ -81,9 +88,15 @@ class PathfindingCache:
         self.max_cache_size = max_cache_size
         self.cache_duration = cache_duration  # Turnos antes de invalidar
     
-    def get_path(self, start: Tuple[int, int], goal: Tuple[int, int], current_turn: int) -> Optional[List[Tuple[int, int]]]:
+    def get_path(
+        self,
+        start: Tuple[int, int],
+        goal: Tuple[int, int],
+        current_turn: int,
+        is_herbivore: bool = True,
+    ) -> Optional[List[Tuple[int, int]]]:
         """Obtiene ruta cacheada si es válida"""
-        key = (start, goal)
+        key = (start, goal, is_herbivore)
         if key in self.cache:
             path, cached_turn = self.cache[key]
             if current_turn - cached_turn < self.cache_duration:
@@ -92,22 +105,28 @@ class PathfindingCache:
                 del self.cache[key]
         return None
     
-    def set_path(self, start: Tuple[int, int], goal: Tuple[int, int], path: List[Tuple[int, int]], current_turn: int) -> None:
+    def set_path(
+        self,
+        start: Tuple[int, int],
+        goal: Tuple[int, int],
+        path: List[Tuple[int, int]],
+        current_turn: int,
+        is_herbivore: bool = True,
+    ) -> None:
         """Guarda ruta en cache"""
         if len(self.cache) >= self.max_cache_size:
-            # Eliminar entrada más antigua
             oldest = min(self.cache.items(), key=lambda x: x[1][1])
             del self.cache[oldest[0]]
         
-        self.cache[(start, goal)] = (path, current_turn)
+        self.cache[(start, goal, is_herbivore)] = (path, current_turn)
     
     def invalidate_around(self, pos: Tuple[int, int], radius: int = 3) -> None:
         """Invalida rutas cercanas a una posición (útil cuando cambia el terreno)"""
         to_remove = []
-        for (start, goal) in self.cache.keys():
+        for (start, goal, is_herb) in self.cache.keys():
             if (abs(start[0] - pos[0]) <= radius and abs(start[1] - pos[1]) <= radius) or \
                (abs(goal[0] - pos[0]) <= radius and abs(goal[1] - pos[1]) <= radius):
-                to_remove.append((start, goal))
+                to_remove.append((start, goal, is_herb))
         
         for key in to_remove:
             del self.cache[key]
@@ -118,8 +137,10 @@ class Pathfinder:
     
     @staticmethod
     def heuristic(a: Tuple[int, int], b: Tuple[int, int]) -> float:
-        """Distancia Manhattan (más rápida que Euclidiana)"""
-        return abs(a[0] - b[0]) + abs(a[1] - b[1])
+        """Distancia octile admisible para movimiento en 8 direcciones (D=1, D2=sqrt(2))."""
+        dx = abs(a[0] - b[0])
+        dy = abs(a[1] - b[1])
+        return (dx + dy) + (1.41421356237 - 2.0) * min(dx, dy)
     
     @staticmethod
     def get_terrain_cost(terrain: TerrainType, is_herbivore: bool) -> float:
@@ -145,56 +166,48 @@ class Pathfinder:
                   terrain_map: Dict, width: int, height: int, 
                   is_herbivore: bool, max_iterations: int = 150) -> Optional[List[Tuple[int, int]]]:
         """
-        A* pathfinding optimizado
-        max_iterations limita el coste computacional
+        A* pathfinding optimizado con came_from (O(1) por nodo expandido).
         """
         if start == goal:
             return [start]
         
-        # Priority queue: (f_score, counter, pos, path)
         counter = 0
-        heap = [(0, counter, start, [start])]
-        visited = {start: 0}  # pos -> g_score
-        
+        heap = [(0.0, counter, start)]
+        visited = {start: 0.0}
+        came_from: Dict[Tuple[int, int], Tuple[int, int]] = {}
         iterations = 0
         
         while heap and iterations < max_iterations:
             iterations += 1
-            f_score, _, current, path = heapq.heappop(heap)
+            _, _, current = heapq.heappop(heap)
             
             if current == goal:
+                path = [current]
+                while current in came_from:
+                    current = came_from[current]
+                    path.append(current)
+                path.reverse()
                 return path
             
             current_g = visited[current]
             
-            # Explorar vecinos (8 direcciones)
             for dx, dy in [(-1,0), (1,0), (0,-1), (0,1), (-1,-1), (-1,1), (1,-1), (1,1)]:
                 neighbor = (current[0] + dx, current[1] + dy)
-                
-                # Límites del mapa
                 if not (0 <= neighbor[0] < width and 0 <= neighbor[1] < height):
                     continue
                 
-                # Coste de movimiento diagonal
                 move_cost = 1.414 if abs(dx) + abs(dy) == 2 else 1.0
-                
-                # Coste de terreno
                 terrain = terrain_map.get(neighbor, TerrainType.GRASSLAND)
                 terrain_cost = Pathfinder.get_terrain_cost(terrain, is_herbivore)
-                
-                # g_score = coste acumulado
                 tentative_g = current_g + move_cost * terrain_cost
                 
-                # Si encontramos mejor camino o es nuevo
                 if neighbor not in visited or tentative_g < visited[neighbor]:
                     visited[neighbor] = tentative_g
-                    h_score = Pathfinder.heuristic(neighbor, goal)
-                    f_score = tentative_g + h_score
-                    
+                    came_from[neighbor] = current
+                    f_score = tentative_g + Pathfinder.heuristic(neighbor, goal)
                     counter += 1
-                    heapq.heappush(heap, (f_score, counter, neighbor, path + [neighbor]))
+                    heapq.heappush(heap, (f_score, counter, neighbor))
         
-        # No se encontró camino o se agotaron iteraciones
         return None
     
     @staticmethod
@@ -243,30 +256,7 @@ class Plant:
             if random.random() < season_mult * terrain_bonus * 0.35:
                 self.growth_stage += 1
 
-# En Ecosystem._spawn_plants modificar para asignar plant_type según terreno
-def _spawn_plants(self, count: int) -> None:
-    spawned = 0
-    attempts = 0
-    while spawned < count and attempts < count * 3:
-        x = random.randint(0, self.width - 1)
-        y = random.randint(0, self.height - 1)
-        terrain = self.terrain_map.get((x, y))
-        if terrain in [TerrainType.GRASSLAND, TerrainType.FOREST] and (x, y) not in self.plant_map:
-            if terrain == TerrainType.FOREST:
-                plant_type = random.choices(
-                    [PlantType.BUSH, PlantType.TREE], weights=[0.6, 0.4])[0]
-                max_growth = 8 if plant_type == PlantType.TREE else 6
-                energy_value = 30 if plant_type == PlantType.TREE else 20
-            else:
-                plant_type = PlantType.GRASS
-                max_growth = 6
-                energy_value = 15
-            plant = Plant(x=x, y=y, plant_type=plant_type, growth_stage=random.randint(0, max_growth),
-                          max_growth=max_growth, energy_value=energy_value)
-            self.plants.append(plant)
-            self.plant_map[(x, y)] = plant
-            spawned += 1
-        attempts += 1
+
 @dataclass
 class Allele:
     value: float
@@ -320,7 +310,9 @@ class Genetics:
             speed_alleles=(mutate_allele(self.speed_alleles[0]), mutate_allele(self.speed_alleles[1])),
             efficiency_alleles=(mutate_allele(self.efficiency_alleles[0]), mutate_allele(self.efficiency_alleles[1])),
             reproduction_rate_alleles=(mutate_allele(self.reproduction_rate_alleles[0]), mutate_allele(self.reproduction_rate_alleles[1])),
-            vision_range_alleles=(mutate_allele(self.vision_range_alleles[0]), mutate_allele(self.vision_range_alleles[1]))
+            vision_range_alleles=(mutate_allele(self.vision_range_alleles[0]), mutate_allele(self.vision_range_alleles[1])),
+            preferred_plant_type=self.preferred_plant_type,
+            drought_susceptibility=self.drought_susceptibility,
         )
 @dataclass
 class Animal:
@@ -442,24 +434,20 @@ class Animal:
         if target and needs_new_path:
             # Intentar obtener ruta del cache
             start = (self.target_x, self.target_y)
-            cached_path = pathfinder_cache.get_path(start, target, current_turn)
+            cached_path = pathfinder_cache.get_path(start, target, current_turn, self.is_herbivore)
             
             if cached_path:
                 self.current_path = cached_path
             else:
-                # Calcular nueva ruta (limitada para no sobrecargar)
-                # Solo calcular si el objetivo está razonablemente cerca
                 dist = abs(target[0] - self.target_x) + abs(target[1] - self.target_y)
-                
-                if dist < 20:  # Solo pathfinding para objetivos cercanos
+                if dist < 20:
                     new_path = Pathfinder.find_path(
                         start, target, terrain_map, width, height, 
                         self.is_herbivore, max_iterations=100
                     )
-                    
                     if new_path:
                         self.current_path = new_path
-                        pathfinder_cache.set_path(start, target, new_path, current_turn)
+                        pathfinder_cache.set_path(start, target, new_path, current_turn, self.is_herbivore)
                     else:
                         # Fallback: movimiento directo
                         self.current_path = None
@@ -529,12 +517,14 @@ class Animal:
     def eat(self, energy_gain: int) -> None:
         self.energy = min(self.genetics.expressed().max_energy, self.energy + energy_gain)
     
-    def can_reproduce(self) -> bool:
+    def is_ready_to_reproduce(self) -> bool:
+        """Comprobación determinista (sin RNG) para saber si cumple edad/energía/cooldown."""
         threshold = 40 if self.is_herbivore else 55
+        return self.energy >= threshold and self.reproduction_cooldown <= 0
+
+    def can_reproduce(self) -> bool:
         prob = 0.12 if self.is_herbivore else 0.08
-        
-        return (self.energy >= threshold and 
-                self.reproduction_cooldown <= 0 and
+        return (self.is_ready_to_reproduce() and
                 random.random() < prob * self.genetics.expressed().reproduction_rate)
     
     def reproduce(self, partner: Optional['Animal'] = None, on_mutation_callback=None) -> Optional['Animal']:
@@ -561,19 +551,18 @@ class Animal:
                 speed_alleles=speed_alleles,
                 efficiency_alleles=efficiency_alleles,
                 reproduction_rate_alleles=reproduction_rate_alleles,
-                vision_range_alleles=vision_range_alleles
+                vision_range_alleles=vision_range_alleles,
+                preferred_plant_type=self.genetics.preferred_plant_type,
+                drought_susceptibility=self.genetics.drought_susceptibility,
             )
         else:
             new_genetics = self.genetics
 
-# Mutar genética
         if random.random() < 0.12:
             new_genetics = new_genetics.mutate()
             if on_mutation_callback:
                 on_mutation_callback()
                 
-# Obtener valores expresados para inicializar energía y edad
-        expressed = new_genetics.expressed()
         initial_energy = 28 if self.is_herbivore else 45
         max_age = 140 if self.is_herbivore else 180
 
@@ -588,11 +577,11 @@ class Animal:
             species=self.species,
             genetics=new_genetics,
             generation=self.generation + 1,
-            health=100  # AÑADIR esta línea si no está
+            health=100
         )
     
     def is_alive(self) -> bool:
-        return self.energy > 0 and self.age < self.max_age
+        return self.energy > 0 and self.health > 0 and self.age < self.max_age
     
     
     def distance_squared_to(self, x: float, y: float) -> float:
@@ -658,6 +647,11 @@ class Ecosystem:
             'total_climate_duration': defaultdict(int),
         }
         
+        self.fertility_map: Dict[Tuple[int, int], float] = {(x, y): 1.0 for x in range(width) for y in range(height)}
+        self.plant_spatial_grid: Dict[Tuple[int, int], List[Plant]] = defaultdict(list)
+        self.corpses: List[Corpse] = []
+        self.corpse_map: Dict[Tuple[int, int], Corpse] = {}
+
         # Generar terreno
         self._generate_terrain()
         
@@ -665,18 +659,14 @@ class Ecosystem:
         self._spawn_animals(SpeciesType.RABBIT, 30)
         self._spawn_animals(SpeciesType.DEER, 20)
         self._spawn_animals(SpeciesType.BUFFALO, 18)
-        self._spawn_animals(SpeciesType.SHEEP, 26)    # NUEVO
-        self._spawn_animals(SpeciesType.BOAR, 6)      # NUEVO
+        self._spawn_animals(SpeciesType.SHEEP, 26)
+        self._spawn_animals(SpeciesType.BOAR, 6)
         self._spawn_animals(SpeciesType.WOLF, 5)
         self._spawn_animals(SpeciesType.BEAR, 3)
-        self._spawn_animals(SpeciesType.FOX, 5)       # NUEVO
-        self._spawn_animals(SpeciesType.EAGLE, 3)     # NUEVO
+        self._spawn_animals(SpeciesType.FOX, 5)
+        self._spawn_animals(SpeciesType.EAGLE, 3)
         
         self._spawn_plants(250)
-        self.fertility_map: Dict[Tuple[int, int], float] = {(x, y): 1.0 for x in range(width) for y in range(height)}
-        self.plant_spatial_grid: Dict[Tuple[int, int], List[Plant]] = defaultdict(list)
-        self.corpses: List[Corpse] = []
-        self.corpse_map: Dict[Tuple[int, int], Corpse] = {}
         
     
  # Tamaño de celda para particionado espacial
@@ -815,33 +805,35 @@ class Ecosystem:
             x = random.randint(0, self.width - 1)
             y = random.randint(0, self.height - 1)
         
-        # Trade-off velocidad vs energía
-            speed = random.uniform(0.5, 2.0)
-            max_energy = max(15, int(100 - speed * 30 + random.randint(-5, 5)))
+            # Usar configuración específica por especie + variación genética individual
+            speed = max(0.3, cfg['speed'] * random.uniform(0.9, 1.1))
+            max_energy = max(15, int(cfg['max_e'] * random.uniform(0.9, 1.1)))
+            eff = max(0.3, cfg['eff'] * random.uniform(0.9, 1.1))
+            repr_rate = max(0.3, cfg['repr'] * random.uniform(0.9, 1.1))
+            vision = max(2.0, cfg['vision'] * random.uniform(0.9, 1.1))
+            pref_plant = PlantType.BUSH if species == SpeciesType.DEER else PlantType.GRASS
         
-        # Crear alelos para speed y max_energy (simplificado)
             speed_alleles = (Allele(value=speed, dominant=True), Allele(value=speed, dominant=False))
-            max_energy_alleles = (Allele(value=max_energy, dominant=True), Allele(value=max_energy, dominant=False))
-        
-        # Crear alelos para otros rasgos con valores base o aleatorios
-            efficiency_alleles = (Allele(value=1.0, dominant=True), Allele(value=1.0, dominant=False))
-            reproduction_rate_alleles = (Allele(value=1.0, dominant=True), Allele(value=1.0, dominant=False))
-            vision_range_alleles = (Allele(value=5.0, dominant=True), Allele(value=5.0, dominant=False))
+            max_energy_alleles = (Allele(value=float(max_energy), dominant=True), Allele(value=float(max_energy), dominant=False))
+            efficiency_alleles = (Allele(value=eff, dominant=True), Allele(value=eff, dominant=False))
+            reproduction_rate_alleles = (Allele(value=repr_rate, dominant=True), Allele(value=repr_rate, dominant=False))
+            vision_range_alleles = (Allele(value=vision, dominant=True), Allele(value=vision, dominant=False))
         
             genetics = Genetics(
                 max_energy_alleles=max_energy_alleles,
                 speed_alleles=speed_alleles,
                 efficiency_alleles=efficiency_alleles,
                 reproduction_rate_alleles=reproduction_rate_alleles,
-                vision_range_alleles=vision_range_alleles
-                )
+                vision_range_alleles=vision_range_alleles,
+                preferred_plant_type=pref_plant,
+            )
         
             animal = Animal(
                 x=float(x), y=float(y),
                 target_x=x, target_y=y,
-                energy=max_energy,
-                age=random.randint(0, 25),
-                max_age=130 + random.randint(-20, 20),  # Ajustar según especie
+                energy=cfg['energy'],
+                age=random.randint(0, max(5, cfg['max_age'] // 5)),
+                max_age=cfg['max_age'] + random.randint(-15, 15),
                 species=species,
                 genetics=genetics
             )
@@ -996,13 +988,13 @@ class Ecosystem:
                     self.stats['distances_traveled'].append(dist)                
                 # Comer planta
                 plant = self.plant_map.get((animal.target_x, animal.target_y))
-                self.fertility_map[(animal.target_x, animal.target_y)] = max(
-                    0.1, self.fertility_map[(animal.target_x, animal.target_y)] - 0.3
-                )
                 if plant and plant.is_mature():
                     animal.eat(plant.energy_value)
                     self.plants.remove(plant)
                     del self.plant_map[(animal.target_x, animal.target_y)]
+                    self.fertility_map[(animal.target_x, animal.target_y)] = max(
+                        0.1, self.fertility_map.get((animal.target_x, animal.target_y), 1.0) - 0.1
+                    )
                     self.stats['plants_eaten'] += 1
             
             else:  # Depredador
@@ -1054,10 +1046,12 @@ class Ecosystem:
                         corpse.energy_remaining -= eaten
                         self.stats['carrion_consumed'] += 1
                         
-              # Reproducción
-            if animal.can_reproduce():
+            # Reproducción y contagio de plaga dentro del bucle de animales
+            if animal.is_alive():
+                def _on_mutation():
+                    self.stats['mutations'] += 1
                 partner = self._find_mate(animal)
-                offspring = animal.reproduce(partner)
+                offspring = animal.reproduce(partner, on_mutation_callback=_on_mutation)
                 if offspring:
                     offspring.target_x = max(0, min(self.width - 1, offspring.target_x))
                     offspring.target_y = max(0, min(self.height - 1, offspring.target_y))
@@ -1066,14 +1060,36 @@ class Ecosystem:
                     if offspring.generation > self.stats['max_generation'][offspring.species.value]:
                         self.stats['max_generation'][offspring.species.value] = offspring.generation
 
+                if animal.disease == DiseaseType.PLAGUE:
+                    nearby_cells = self._get_nearby_cells(animal.target_x, animal.target_y, 2)
+                    for cell in nearby_cells:
+                        for other in self.spatial_grid.get(cell, []):
+                            if other is not animal and other.disease == DiseaseType.NONE and random.random() < 0.05:
+                                other.disease = DiseaseType.PLAGUE
+                                other.disease_duration = random.randint(20, 40)
+
             if not animal.is_alive():
                 dead_animals.append(animal)
-                self.stats['deaths'] += 1
-                self.stats['deaths_by_species'][animal.species.value] += 1
-                self.stats['age_at_death'][animal.species.value].append(animal.age)
         
-        # Remover muertos
-        self.animals = [a for a in self.animals if a not in dead_animals]
+        # Remover muertos sin duplicados y crear cadáveres
+        dead_set = set(id(a) for a in dead_animals)
+        surviving = []
+        for a in self.animals:
+            if id(a) in dead_set:
+                corpse = Corpse(
+                    x=a.target_x,
+                    y=a.target_y,
+                    energy_remaining=max(5, max(0, a.energy) // 2 + 10),
+                    species=a.species
+                )
+                self.corpses.append(corpse)
+                self.corpse_map[(corpse.x, corpse.y)] = corpse
+                self.stats['deaths'] += 1
+                self.stats['deaths_by_species'][a.species.value] += 1
+                self.stats['age_at_death'][a.species.value].append(a.age)
+            else:
+                surviving.append(a)
+        self.animals = surviving
         self.animals.extend(new_animals)
  
         # TRACKING: Picos de población y extinciones
@@ -1083,16 +1099,21 @@ class Ecosystem:
         for species in SpeciesType:
             species_name = species.value
             current_count = species_counts.get(species_name, 0)
+            peak = self.stats['population_peaks'][species_name]
+            if current_count > peak['max']:
+                peak['max'] = current_count
+                peak['turn_max'] = self.turn
+            if current_count < peak['min']:
+                peak['min'] = current_count
+                peak['turn_min'] = self.turn
             
-            # Buscar si hay extinción previa sin reaparición
             for ext_data in self.stats['extinctions']:
                 if ext_data[0] == species_name and ext_data[2] is None:
                     if current_count > 0:
-                        ext_data[2] = self.turn  # Reaparición
+                        ext_data[2] = self.turn
                     break
             else:
-                # No hay extinción previa
-                if current_count == 0 and self.stats['population_peaks'][species_name]['max'] > 0:
+                if current_count == 0 and peak['max'] > 0:
                     self.stats['extinctions'].append([species_name, self.turn, None])
         
         if self.turn % 2 == 0:
@@ -1102,11 +1123,10 @@ class Ecosystem:
                 fertility = self.fertility_map.get((plant.x, plant.y), 1.0)
                 plant.grow(season_mult * weather_plant_mult, terrain_bonus * fertility)
             
-            # Recuperar fertilidad
-            if self.turn % 10 == 0:  # Cada 10 turnos
-                for pos in list(self.fertility_map.keys())[:1000]:  # Limitar actualizaciones
+            if self.turn % 10 == 0:
+                for pos in list(self.fertility_map.keys())[:1000]:
                     self.fertility_map[pos] = min(1.0, self.fertility_map[pos] + 0.01)
-        if self.turn % 10 == 0:  # Cada 10 turnos
+        if self.turn % 10 == 0:
             for species in SpeciesType:
                 animals_of_species = [a for a in self.animals if a.species == species]
                 if animals_of_species:
@@ -1124,21 +1144,16 @@ class Ecosystem:
                     if 0 <= nx < self.width and 0 <= ny < self.height:
                         terrain = self.terrain_map.get((nx, ny))
                         if terrain in [TerrainType.GRASSLAND, TerrainType.FOREST] and (nx, ny) not in self.plant_map:
-                            
-                            # 🟢 NEW LOGIC: Determine plant type and energy based on terrain
                             if terrain == TerrainType.FOREST:
-                                # A propagating plant in a forest becomes a Bush or Tree
                                 new_plant_type = random.choices(
                                     [PlantType.BUSH, PlantType.TREE], weights=[0.6, 0.4])[0]
                                 max_growth = 8 if new_plant_type == PlantType.TREE else 6
                                 energy_value = 30 if new_plant_type == PlantType.TREE else 20
-                            else: # GRASSLAND
-                                # A propagating plant in grassland becomes Grass
+                            else:
                                 new_plant_type = PlantType.GRASS
                                 max_growth = 6
                                 energy_value = 15
                             
-                            # 🟢 CORRECTION: Pass the required 'plant_type' and 'energy_value'
                             new_plant = Plant(
                                 x=nx, 
                                 y=ny, 
@@ -1147,30 +1162,8 @@ class Ecosystem:
                                 max_growth=max_growth, 
                                 energy_value=energy_value
                             )
-                            
                             self.plants.append(new_plant)
                             self.plant_map[(nx, ny)] = new_plant
-        if not animal.is_alive():
-            # Crear cadáver
-            corpse = Corpse(
-                x=animal.target_x,
-                y=animal.target_y,
-                energy_remaining=animal.energy // 2 + 10,
-                species=animal.species
-            )
-            self.corpses.append(corpse)
-            self.corpse_map[(corpse.x, corpse.y)] = corpse
-            
-            dead_animals.append(animal)
-            self.stats['deaths'] += 1
-        
-        # Depredadores pueden comer cadáveres (más fácil que cazar)
-        if not animal.is_herbivore:
-            corpse = self.corpse_map.get((animal.target_x, animal.target_y))
-            if corpse and corpse.energy_remaining > 0:
-                eaten = min(20, corpse.energy_remaining)
-                animal.eat(eaten)
-                corpse.energy_remaining -= eaten
         
         # Actualizar cadáveres
         for corpse in list(self.corpses):
@@ -1178,22 +1171,16 @@ class Ecosystem:
             if corpse.decay_timer <= 0 or corpse.energy_remaining <= 0:
                 self.corpses.remove(corpse)
                 if (corpse.x, corpse.y) in self.corpse_map:
-                    del self.corpse_map[(corpse.x, corpse.y)]                    
-        if animal.disease == DiseaseType.PLAGUE:
-            nearby_cells = self._get_nearby_cells(animal.target_x, animal.target_y, 2)
-            for cell in nearby_cells:
-                for other in self.spatial_grid.get(cell, []):
-                    if other.disease == DiseaseType.NONE and random.random() < 0.05:
-                        other.disease = DiseaseType.PLAGUE
-                        other.disease_duration = random.randint(20, 40)
+                    del self.corpse_map[(corpse.x, corpse.y)]
         
-        # Evento aleatorio: Brote de enfermedad
-        if random.random() < 0.002:  # 0.2% por turno
-            infected_count = min(len(self.animals) // 10, 5)
-            for animal in random.sample(self.animals, infected_count):
-                animal.disease = random.choice([DiseaseType.PARASITES, DiseaseType.INFECTION, DiseaseType.PLAGUE])
-                animal.disease_duration = random.randint(15, 50)
-            self.stats['events'].append((self.turn, f"Brote de {animal.disease.value}"))
+        # Evento aleatorio: Brote de enfermedad (protegido contra lista vacía)
+        if self.animals and random.random() < 0.002:
+            infected_count = min(len(self.animals), max(1, len(self.animals) // 10), 5)
+            outbreak_disease = random.choice([DiseaseType.PARASITES, DiseaseType.INFECTION, DiseaseType.PLAGUE])
+            for victim in random.sample(self.animals, infected_count):
+                victim.disease = outbreak_disease
+                victim.disease_duration = random.randint(15, 50)
+            self.stats['events'].append((self.turn, f"Brote de {outbreak_disease.value}"))
         
         # Estadísticas
         herbivore_count = sum(1 for a in self.animals if a.is_herbivore)
@@ -1223,6 +1210,8 @@ class Renderer:
     """Renderizado avanzado con efectos visuales"""
     
     def __init__(self, ecosystem: Ecosystem):
+        if not PYGAME_AVAILABLE:
+            raise ImportError("pygame es requerido para Renderer.")
         pygame.init()
         self.ecosystem = ecosystem
         self.screen_width = ecosystem.width * CELL_SIZE + 280
@@ -1233,9 +1222,25 @@ class Renderer:
         self.title_font = pygame.font.Font(None, 24)
         self.small_font = pygame.font.Font(None, 18)
         self.clock = pygame.time.Clock()
-        
-        # Partículas para efectos
         self.particles = []
+        self._terrain_surface = self._build_terrain_surface()
+
+    def _build_terrain_surface(self):
+        """Pre-renderiza terreno estático una vez para mantener FPS fluidos."""
+        surf = pygame.Surface((self.ecosystem.width * CELL_SIZE, self.ecosystem.height * CELL_SIZE))
+        for (x, y), terrain in self.ecosystem.terrain_map.items():
+            base_rect = (x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
+            if terrain == TerrainType.GRASSLAND:
+                variation = (x + y) % 3
+                colors = [(180, 230, 180), (170, 225, 170), (190, 235, 190)]
+                pygame.draw.rect(surf, colors[variation], base_rect)
+            elif terrain == TerrainType.FOREST:
+                pygame.draw.rect(surf, (40, 100, 40), base_rect)
+            elif terrain == TerrainType.WATER:
+                pygame.draw.rect(surf, (115, 180, 255), base_rect)
+            elif terrain == TerrainType.MOUNTAIN:
+                pygame.draw.rect(surf, (120, 120, 120), base_rect)
+        return surf
     
     def add_particles(self, x: int, y: int, color: Tuple[int, int, int], count: int = 5):
         """Añade partículas para efectos visuales"""
@@ -1275,52 +1280,8 @@ class Renderer:
                          (0, 0, self.ecosystem.width * CELL_SIZE, self.ecosystem.height * CELL_SIZE))
         
 
-        # Dibujar terreno con texturas visuales mejoradas
-        for (x, y), terrain in self.ecosystem.terrain_map.items():
-            base_rect = (x * CELL_SIZE, y * CELL_SIZE, CELL_SIZE, CELL_SIZE)
-            
-            if terrain == TerrainType.GRASSLAND:
-                # Pradera con variación de verde
-                variation = (x + y) % 3
-                colors = [(180, 230, 180), (170, 225, 170), (190, 235, 190)]
-                pygame.draw.rect(self.screen, colors[variation], base_rect)
-                # Pequeñas líneas de hierba
-                if (x * y) % 5 == 0:
-                    pygame.draw.line(self.screen, (150, 200, 150), 
-                                   (x * CELL_SIZE + 2, y * CELL_SIZE + CELL_SIZE - 2),
-                                   (x * CELL_SIZE + 2, y * CELL_SIZE + CELL_SIZE - 5), 1)
-            
-            elif terrain == TerrainType.FOREST:
-                # Bosque con textura de troncos
-                pygame.draw.rect(self.screen, (40, 100, 40), base_rect)
-                # Troncos aleatorios
-                if (x + y * 7) % 4 == 0:
-                    pygame.draw.circle(self.screen, (80, 60, 40), 
-                                     (x * CELL_SIZE + CELL_SIZE//2, y * CELL_SIZE + CELL_SIZE//2), 2)
-            
-            elif terrain == TerrainType.WATER:
-                # Agua con efecto de ondas
-                base_blue = 100 + (self.ecosystem.turn + x + y) % 30
-                pygame.draw.rect(self.screen, (base_blue, 180, 255), base_rect)
-                # Ondas sutiles
-                if (self.ecosystem.turn + x) % 8 == 0:
-                    pygame.draw.circle(self.screen, (120, 200, 255), 
-                                     (x * CELL_SIZE + CELL_SIZE//2, y * CELL_SIZE + CELL_SIZE//2), 
-                                     CELL_SIZE//3, 1)
-            
-            elif terrain == TerrainType.MOUNTAIN:
-                # Montaña con textura rocosa
-                pygame.draw.rect(self.screen, (120, 120, 120), base_rect)
-                # Detalles de rocas
-                if (x * 3 + y * 5) % 3 == 0:
-                    pygame.draw.rect(self.screen, (100, 100, 100),
-                                   (x * CELL_SIZE + 1, y * CELL_SIZE + 1, 
-                                    CELL_SIZE - 4, CELL_SIZE - 4))
-                # Nieve en cumbres (parte superior)
-                if (x + y) % 7 == 0:
-                    pygame.draw.line(self.screen, (240, 240, 240),
-                                   (x * CELL_SIZE, y * CELL_SIZE + 1),
-                                   (x * CELL_SIZE + CELL_SIZE, y * CELL_SIZE + 1), 2)
+        # Terreno cacheado + efecto climático
+        self.screen.blit(self._terrain_surface, (0, 0))
         
         # Efecto climático
         if self.ecosystem.weather_event == WeatherEvent.RAIN:
@@ -1523,13 +1484,17 @@ class Renderer:
                 pygame.draw.line(self.screen, (60, 40, 20), (px - 5, py), (px - 6, py + 1), 1)
                 pygame.draw.line(self.screen, (60, 40, 20), (px + 5, py), (px + 6, py + 1), 1)
             
+            elif animal.species == SpeciesType.BOAR:
+                color = (95, 70, 55)
+                pygame.draw.circle(self.screen, color, (px, py), max(2, CELL_SIZE // 2))
+
             # Indicador de selección
             if animal == self.ecosystem.selected_animal:
                 pygame.draw.circle(self.screen, YELLOW, (px, py), 
                                  CELL_SIZE // 2 + 3, 2)
             
-            # Indicador de reproducción (brillo)
-            if animal.can_reproduce():
+            # Indicador determinista de reproducción (sin consumir RNG en render)
+            if animal.is_ready_to_reproduce():
                 pygame.draw.circle(self.screen, PINK, (px, py), 
                                  CELL_SIZE // 2 + 2, 1)
         
@@ -1550,29 +1515,20 @@ class Renderer:
                         (panel_x - 5, 0, panel_width + 5, self.screen_height))
         
         # Título
-        title = self.title_font.render("📊 ECOSISTEMA 2.0", True, YELLOW)
+        title = self.title_font.render("📊 ECOSISTEMA 2.1", True, YELLOW)
         self.screen.blit(title, (panel_x + 15, 10))
         
         y = 45
         
         # Información básica
         info = [
-            f"Turno: {self.ecosystem.turn}",
-            f"Estación: {self.ecosystem.get_current_season()}",
-            "",
-            "POBLACIÓN:",
-            f"🐰 Herbívoros: {sum(1 for a in self.ecosystem.animals if a.is_herbivore)}",
-            f"  • Conejos: {sum(1 for a in self.ecosystem.animals if a.species == SpeciesType.RABBIT)}",
-            f"  • Ciervos: {sum(1 for a in self.ecosystem.animals if a.species == SpeciesType.DEER)}",
-            f"  • Búfalos: {sum(1 for a in self.ecosystem.animals if a.species == SpeciesType.BUFFALO)}",
-            f"🦁 Depredadores: {sum(1 for a in self.ecosystem.animals if not a.is_herbivore)}",
-            f"  • Lobos: {sum(1 for a in self.ecosystem.animals if a.species == SpeciesType.WOLF)}",
-            f"  • Osos: {sum(1 for a in self.ecosystem.animals if a.species == SpeciesType.BEAR)}",
-            f"🌿 Plantas: {len(self.ecosystem.plants)}",
-            "",
-            f"⚔️ Cacerías: {self.ecosystem.stats['hunts']}",
-            f"📈 Nacimientos: {self.ecosystem.stats['births']}",
-            f"💀 Muertes: {self.ecosystem.stats['deaths']}"
+            f"Turno: {self.ecosystem.turn} ({self.ecosystem.get_current_season()})",
+            f"Herbívoros: {sum(1 for a in self.ecosystem.animals if a.is_herbivore)} | Depredadores: {sum(1 for a in self.ecosystem.animals if not a.is_herbivore)}",
+            f"Conejo/Oveja/Ciervo: {sum(1 for a in self.ecosystem.animals if a.species==SpeciesType.RABBIT)}/{sum(1 for a in self.ecosystem.animals if a.species==SpeciesType.SHEEP)}/{sum(1 for a in self.ecosystem.animals if a.species==SpeciesType.DEER)}",
+            f"Búfalo/Jabalí: {sum(1 for a in self.ecosystem.animals if a.species==SpeciesType.BUFFALO)}/{sum(1 for a in self.ecosystem.animals if a.species==SpeciesType.BOAR)}",
+            f"Lobo/Zorro/Oso/Águila: {sum(1 for a in self.ecosystem.animals if a.species==SpeciesType.WOLF)}/{sum(1 for a in self.ecosystem.animals if a.species==SpeciesType.FOX)}/{sum(1 for a in self.ecosystem.animals if a.species==SpeciesType.BEAR)}/{sum(1 for a in self.ecosystem.animals if a.species==SpeciesType.EAGLE)}",
+            f"Plantas: {len(self.ecosystem.plants)}",
+            f"Cacerías: {self.ecosystem.stats['hunts']} | Nacimientos: {self.ecosystem.stats['births']} | Muertes: {self.ecosystem.stats['deaths']}"
         ]
         
         for line in info:
@@ -1625,12 +1581,12 @@ class Renderer:
                 self.screen.blit(text, (panel_x, y))
                 y += 18
         
-        # Gráfico de población (parte inferior)
-        graph_y = self.screen_height - 180
+        # Gráfico de población sin solapamiento con controles
+        graph_y = self.screen_height - 215
         self._draw_population_graph(panel_x, graph_y, panel_width - 20)
         
-        # Controles
-        y = self.screen_height - 120
+        # Controles debajo del gráfico
+        y = self.screen_height - 110
         controls_title = self.small_font.render("CONTROLES:", True, YELLOW)
         self.screen.blit(controls_title, (panel_x, y))
         y += 20
@@ -1712,8 +1668,23 @@ class Renderer:
             self.ecosystem.selected_animal = selected
 
 
-def run_simulation(turns: int = 15000, fps: int = FPS_INITIAL) -> None:
-    """Ejecuta la simulación mejorada"""
+def run_headless_simulation(turns: int = 200, seed: int = 42, width: int = GRID_WIDTH, height: int = GRID_HEIGHT) -> Ecosystem:
+    """Ejecuta la simulación sin ventana gráfica (reproducible con seed)."""
+    random.seed(seed)
+    ecosystem = Ecosystem(width, height)
+    for _ in range(turns):
+        ecosystem.update()
+        if len(ecosystem.animals) == 0:
+            break
+    print(f"Simulación headless completada: turno {ecosystem.turn}, vivos={len(ecosystem.animals)}, plantas={len(ecosystem.plants)}")
+    return ecosystem
+
+
+def run_simulation(turns: int = 15000, fps: int = FPS_INITIAL, seed: int = 42) -> Ecosystem:
+    """Ejecuta la simulación gráfica con pygame."""
+    if not PYGAME_AVAILABLE:
+        return run_headless_simulation(turns=turns, seed=seed)
+    random.seed(seed)
     ecosystem = Ecosystem(GRID_WIDTH, GRID_HEIGHT)
     renderer = Renderer(ecosystem)
     
@@ -1722,10 +1693,10 @@ def run_simulation(turns: int = 15000, fps: int = FPS_INITIAL) -> None:
     turn_count = 0
     
     print("=" * 60)
-    print("🌍 SIMULADOR DE ECOSISTEMA AVANZADO 2.0 🌍")
+    print("🌍 SIMULADOR DE ECOSISTEMA AVANZADO 2.1 🌍")
     print("=" * 60)
     print("\n✨ CARACTERÍSTICAS:")
-    print("  • 5 especies diferentes (3 herbívoros, 2 depredadores)")
+    print("  • 9 especies diferentes (5 herbívoros/omnívoros, 4 depredadores)")
     print("  • Sistema genético con herencia y mutaciones")
     print("  • Terrenos variados: praderas, bosques, agua, montañas")
     print("  • Sistema de estaciones con efectos climáticos")
@@ -1937,8 +1908,20 @@ def run_simulation(turns: int = 15000, fps: int = FPS_INITIAL) -> None:
     print("✨ Simulación completada")
     print("=" * 70)
     
-    pygame.quit()
+    if PYGAME_AVAILABLE:
+        pygame.quit()
+    return ecosystem
 
 
 if __name__ == "__main__":
-    run_simulation(turns=15000, fps=FPS_INITIAL)
+    parser = argparse.ArgumentParser(description="Artificial Ecosystem Simulator 2.1")
+    parser.add_argument("--headless", action="store_true", help="Ejecutar sin ventana Pygame")
+    parser.add_argument("--turns", type=int, default=15000, help="Número de turnos")
+    parser.add_argument("--fps", type=int, default=FPS_INITIAL, help="FPS en modo gráfico")
+    parser.add_argument("--seed", type=int, default=42, help="Semilla aleatoria")
+    args = parser.parse_args()
+
+    if args.headless:
+        run_headless_simulation(turns=args.turns, seed=args.seed)
+    else:
+        run_simulation(turns=args.turns, fps=args.fps, seed=args.seed)

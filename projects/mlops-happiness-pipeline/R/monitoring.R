@@ -58,6 +58,48 @@ update_model_metrics <- function(model_metrics) {
   log_info(glue("MÉTRICAS MODELO: RMSE actualizado a {model_metrics$rmse}"))
 }
 
+#' Detectar data drift simple entre datos de referencia y actuales (KS test)
+#' @param reference_data Data frame de referencia
+#' @param current_data Data frame actual
+#' @param p_threshold Umbral de significancia estadística
+#' @return Lista con drift_summary, drift_count y severe_drift
+detect_data_drift <- function(reference_data, current_data, p_threshold = 0.05) {
+  num_cols <- intersect(
+    names(reference_data)[vapply(reference_data, is.numeric, logical(1))],
+    names(current_data)[vapply(current_data, is.numeric, logical(1))]
+  )
+  num_cols <- setdiff(num_cols, c("year"))
+
+  if (length(num_cols) == 0) {
+    empty_df <- data.frame(variable = character(0), statistic = numeric(0), p_value = numeric(0), drift = logical(0))
+    return(list(drift_summary = empty_df, drift_count = 0L, severe_drift = empty_df))
+  }
+
+  rows <- lapply(num_cols, function(col_name) {
+    x_ref <- stats::na.omit(reference_data[[col_name]])
+    x_cur <- stats::na.omit(current_data[[col_name]])
+    if (length(x_ref) < 2 || length(x_cur) < 2) {
+      return(data.frame(variable = col_name, statistic = 0, p_value = 1, drift = FALSE))
+    }
+    res <- suppressWarnings(stats::ks.test(x_ref, x_cur))
+    p_val <- ifelse(is.na(res$p.value), 1, as.numeric(res$p.value))
+    data.frame(
+      variable = col_name,
+      statistic = as.numeric(res$statistic),
+      p_value = p_val,
+      drift = p_val < p_threshold
+    )
+  })
+
+  drift_summary <- do.call(rbind, rows)
+  severe_drift <- drift_summary[drift_summary$p_value < 0.01, , drop = FALSE]
+  list(
+    drift_summary = drift_summary,
+    drift_count = sum(drift_summary$drift, na.rm = TRUE),
+    severe_drift = severe_drift
+  )
+}
+
 #' Calcular y actualizar drift score (Sustituido por Logging de Valor y Alertas)
 #' @param reference_data Datos de referencia
 #' @param current_data Datos actuales
@@ -67,7 +109,11 @@ update_drift_metrics <- function(reference_data, current_data) {
   drift_result <- detect_data_drift(reference_data, current_data)
   
   # Calcular score agregado (proporción de variables con drift)
-  drift_score <- drift_result$drift_count / nrow(drift_result$drift_summary)
+  drift_score <- if (nrow(drift_result$drift_summary) > 0) {
+    drift_result$drift_count / nrow(drift_result$drift_summary)
+  } else {
+    0
+  }
   
   # Antes: data_drift_score$set(drift_score)
   
@@ -90,7 +136,10 @@ Se recomienda reentrenar el modelo.
 
 **Timestamp**: {Sys.time()}
       "),
-      recipients = c(Sys.getenv("ALERT_EMAIL", "manuelverdejo2000@gmail.com"))
+      recipients = {
+        email <- Sys.getenv("ALERT_EMAIL", "")
+        if (nzchar(email)) c(email) else character(0)
+      }
     )
   }
   

@@ -1,11 +1,19 @@
 -- 03_cohort_retention.sql
 -- Monthly customer acquisition cohort retention (months 0 to 6).
 
-WITH customer_first_month AS (
+WITH valid_orders AS (
+    SELECT DISTINCT
+        order_id,
+        customer_id,
+        order_date,
+        order_month
+    FROM v_fact_order_items
+),
+customer_first_month AS (
     SELECT
         customer_id,
         MIN(order_month) AS cohort_month
-    FROM v_clean_orders
+    FROM valid_orders
     GROUP BY customer_id
 ),
 eligible_cohorts AS (
@@ -13,7 +21,10 @@ eligible_cohorts AS (
         customer_id,
         cohort_month
     FROM customer_first_month
-    WHERE cohort_month <= '2025-06'
+    WHERE cohort_month <= strftime(
+        '%Y-%m',
+        date((SELECT MAX(order_date) FROM valid_orders), '-6 months')
+    )
 ),
 eligible_total AS (
     SELECT COUNT(*) AS total_eligible_customers
@@ -25,7 +36,7 @@ customer_activity AS (
         ec.cohort_month,
         ((CAST(strftime('%Y', o.order_date) AS INTEGER) - CAST(substr(ec.cohort_month, 1, 4) AS INTEGER)) * 12)
         + (CAST(strftime('%m', o.order_date) AS INTEGER) - CAST(substr(ec.cohort_month, 6, 2) AS INTEGER)) AS month_index
-    FROM v_clean_orders o
+    FROM valid_orders o
     INNER JOIN eligible_cohorts ec
         ON o.customer_id = ec.customer_id
 )

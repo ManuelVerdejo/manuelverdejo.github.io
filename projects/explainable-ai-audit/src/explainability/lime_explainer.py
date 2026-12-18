@@ -3,13 +3,19 @@ Explicador LIME (Local Interpretable Model-agnostic Explanations)
 Implementación con evaluación de estabilidad y fidelidad
 """
 
+from __future__ import annotations
+
 import numpy as np
 import pandas as pd
-from lime import lime_tabular
+try:
+    from lime import lime_tabular
+    LIME_AVAILABLE = True
+except ImportError:
+    lime_tabular = None
+    LIME_AVAILABLE = False
+
 import logging
 from typing import Dict, List, Optional, Tuple
-import warnings
-warnings.filterwarnings('ignore')
 
 logger = logging.getLogger(__name__)
 
@@ -49,8 +55,11 @@ class LIMEExplainer:
                 feature_names = [f'feature_{i}' for i in range(X_train.shape[1])]
         
         self.feature_names = feature_names
+        if not LIME_AVAILABLE:
+            self.explainer = None
+            logger.warning("lime no disponible; usando fallback de perturbación lineal local.")
+            return
         
-        # Crear explicador LIME
         self.explainer = lime_tabular.LimeTabularExplainer(
             training_data=X_train.values if isinstance(X_train, pd.DataFrame) else X_train,
             mode=mode,
@@ -94,6 +103,23 @@ class LIMEExplainer:
         else:
             predict_fn = self.model.predict
         
+        if not LIME_AVAILABLE or self.explainer is None:
+            from sklearn.linear_model import Ridge
+            samples = self._generate_neighborhood_samples(X_instance, n_samples=min(200, num_samples))
+            y_local = (
+                self.model.predict_proba(samples)
+                if self.mode == 'classification'
+                else self.model.predict(samples)
+            )
+            reg = Ridge(alpha=1.0).fit(samples, y_local)
+            top_idx = np.argsort(np.abs(reg.coef_))[::-1][:min(num_features, len(self.feature_names))]
+            contribs = [(self.feature_names[i], float(reg.coef_[i])) for i in top_idx]
+            score = float(reg.score(samples, y_local))
+            return type('FallbackLimeExp', (), {
+                'as_list': lambda _self, label=1: contribs,
+                'local_pred': [float(reg.predict(X_instance_np.reshape(1, -1))[0])],
+                'score': score,
+            })()
         # Generar explicación
         explanation = self.explainer.explain_instance(
             data_row=X_instance_np,
@@ -222,10 +248,11 @@ class LIMEExplainer:
         Returns:
             Array de muestras
         """
-        X_np = X_instance.values
-        std = np.std(X_np) * 0.1  # 10% de desviación estándar
+        rng = np.random.default_rng(42)
+        X_np = X_instance.values if isinstance(X_instance, pd.Series) else np.asarray(X_instance)
+        std = max(float(np.std(X_np)) * 0.1, 1e-4)
         
-        samples = np.random.normal(
+        samples = rng.normal(
             loc=X_np,
             scale=std,
             size=(n_samples, len(X_np))

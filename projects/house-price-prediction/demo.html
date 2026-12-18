@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estimador California Housing — Benchmark Ridge/GBR/XGBoost</title>
+<style>
+:root{--bg:#ffffff;--surface:#ffffff;--ink:#111827;--muted:#6b7280;--border:#e5e7eb;--accent:#1d4ed8;--blue:#1d4ed8;--ok:#158034;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.55;}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 22px 56px;}
+.back{font-family:Consolas,monospace;font-size:0.82rem;color:var(--accent);text-decoration:none;}
+.back:hover{text-decoration:underline;}
+header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:24px;}
+h1{font-family:system-ui,-apple-system,sans-serif;font-size:1.8rem;margin:8px 0 6px;font-weight:700;letter-spacing:-0.015em;}
+.sub{color:var(--muted);font-size:0.95rem;margin:0;}
+.grid{display:grid;grid-template-columns:1.05fr 1.2fr;gap:24px;align-items:start;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:20px 22px;margin-bottom:22px;}
+.panel h2{font-family:system-ui,-apple-system,sans-serif;font-size:1.08rem;margin:0 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.ctrl{margin-bottom:13px;}
+.ctrl label{display:flex;justify-content:space-between;font-size:0.86rem;font-weight:600;color:var(--muted);margin-bottom:4px;}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent);}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.presets button{border:1px solid var(--border);background:#f6f7f9;color:var(--ink);padding:5px 10px;font-size:0.8rem;cursor:pointer;border-radius:4px;}
+.presets button:hover{border-color:var(--accent);color:var(--accent);}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.kpi{border:1px solid var(--border);border-radius:5px;padding:12px 14px;background:#f9fafb;}
+.kpi .lbl{font-size:0.74rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);}
+.kpi .val{font-family:Consolas,monospace;font-size:1.35rem;font-weight:700;margin-top:4px;}
+.cap-alert{display:none;background:#fef3c7;border-left:3px solid #b45309;padding:10px 12px;font-size:0.84rem;color:#78350f;margin-bottom:14px;}
+.cap-alert.show{display:block;}
+table{width:100%;border-collapse:collapse;font-size:0.87rem;}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;}
+th{font-size:0.75rem;text-transform:uppercase;letter-spacing:0.04em;color:var(--muted);font-weight:600;}
+td.num,th.num{text-align:right;font-family:Consolas,monospace;}
+.bar-wrap{height:8px;background:#ece8e0;width:120px;display:inline-block;vertical-align:middle;margin-right:8px;}
+.bar-fill{height:100%;background:var(--accent);}
+.note{font-size:0.8rem;color:var(--muted);border-top:1px solid var(--border);padding-top:10px;margin-top:14px;}
+@media(max-width:860px){.grid{grid-template-columns:1fr;}.kpi-row{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../../index.html">&larr; Volver al portfolio</a>
+    <h1>Predicci&oacute;n de Precios Inmobiliarios (California Housing)</h1>
+    <p class="sub">Simulador interactivo con ingenier&iacute;a geoespacial (costa, distancia a hubs y ratios por hogar) &middot; Escenario ilustrativo calibrado sobre scikit-learn / GBR</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Par&aacute;metros del distrito censal</h2>
+      <div class="presets">
+        <button type="button" data-preset="bay">Bay Area (San Francisco)</button>
+        <button type="button" data-preset="la">Los &Aacute;ngeles Costa</button>
+        <button type="button" data-preset="valley">Central Valley (Interior)</button>
+        <button type="button" data-preset="cap">Distrito Censurado ($500k)</button>
+      </div>
+
+      <div class="ctrl"><label><span>MedInc (Ingreso medio &times; $10k)</span><span id="v-inc">4.2</span></label><input type="range" id="inc" min="1.2" max="12.0" step="0.1" value="4.2"></div>
+      <div class="ctrl"><label><span>HouseAge (Edad mediana edificio)</span><span id="v-age">28 a&ntilde;os</span></label><input type="range" id="age" min="2" max="52" step="1" value="28"></div>
+      <div class="ctrl"><label><span>AveRooms (Habitaciones / hogar)</span><span id="v-rooms">5.6</span></label><input type="range" id="rooms" min="2.5" max="9.5" step="0.1" value="5.6"></div>
+      <div class="ctrl"><label><span>AveOccup (Ocupantes / hogar)</span><span id="v-occ">2.8</span></label><input type="range" id="occ" min="1.5" max="5.5" step="0.1" value="2.8"></div>
+      <div class="ctrl"><label><span>Latitud (Norte &ndash; Sur CA)</span><span id="v-lat">37.4&deg; N</span></label><input type="range" id="lat" min="32.6" max="41.5" step="0.1" value="37.4"></div>
+      <div class="ctrl"><label><span>Longitud (Proximidad al Pac&iacute;fico)</span><span id="v-lon">-122.2&deg; W</span></label><input type="range" id="lon" min="-124.2" max="-114.5" step="0.1" value="-122.2"></div>
+
+      <p class="note">El modelo original integra ratios <code>rooms_per_household</code>, <code>bedrooms_ratio</code> y distancia geod&eacute;sica Haversine a la l&iacute;nea de costa y centros econ&oacute;micos (SF / LA / SD).</p>
+    </section>
+
+    <section>
+      <div class="panel">
+        <h2>Estimaci&oacute;n y descomposici&oacute;n geoespacial</h2>
+        <div id="cap-alert" class="cap-alert">
+          <strong>Censura superior detectada ($500,001 cap):</strong> El dataset censal de 1990 trunca los valores superiores a $500k. El ensamblado linealiza menos que GBR en la cola alta.
+        </div>
+        <div class="kpi-row">
+          <div class="kpi"><div class="lbl">Predicci&oacute;n GBR / XGB</div><div class="val" id="out-gbr">$274,000</div></div>
+          <div class="kpi"><div class="lbl">Dist. m&iacute;n. SF / LA</div><div class="val" id="out-dist">34 km</div></div>
+          <div class="kpi"><div class="lbl">Delta vs. Ridge Baseline</div><div class="val" id="out-delta">+$28,400</div></div>
+        </div>
+        <svg id="contrib-svg" viewBox="0 0 540 205" style="width:100%;height:auto;display:block;" role="img" aria-label="Contribución de variables a la predicción"></svg>
+      </div>
+
+      <div class="panel">
+        <h2>Benchmark comparativo de modelos (Validaci&oacute;n Cruzada 5-Fold)</h2>
+        <table>
+          <thead><tr><th>Modelo evaluado</th><th class="num">R&sup2; Test</th><th class="num">RMSE ($100k)</th><th>Desempe&ntilde;o relativo</th></tr></thead>
+          <tbody id="bench-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  const MODELS = [
+    { name: 'Stacked / Tuned XGBoost', r2: 0.854, rmse: 0.441 },
+    { name: 'Gradient Boosting (GBR)', r2: 0.838, rmse: 0.464 },
+    { name: 'Random Forest Regressor', r2: 0.812, rmse: 0.499 },
+    { name: 'MLP Regressor (Scaled)', r2: 0.785, rmse: 0.534 },
+    { name: 'Support Vector (RBF)', r2: 0.742, rmse: 0.585 },
+    { name: 'Ridge / Lasso (Lineal)', r2: 0.614, rmse: 0.716 }
+  ];
+
+  const PRESETS = {
+    bay: { inc: 6.8, age: 36, rooms: 5.9, occ: 2.5, lat: 37.75, lon: -122.42 },
+    la: { inc: 5.5, age: 34, rooms: 5.4, occ: 2.9, lat: 34.02, lon: -118.48 },
+    valley: { inc: 2.7, age: 21, rooms: 5.1, occ: 3.3, lat: 36.75, lon: -119.77 },
+    cap: { inc: 10.2, age: 41, rooms: 7.4, occ: 2.4, lat: 37.44, lon: -122.14 }
+  };
+
+  function haversineKm(lat1, lon1, lat2, lon2) {
+    const r = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    return 2 * r * Math.asin(Math.sqrt(a));
+  }
+
+  function renderBench() {
+    const tbody = document.getElementById('bench-body');
+    tbody.innerHTML = MODELS.map(m => {
+      const pct = Math.round(((m.r2 - 0.55) / 0.35) * 100);
+      return `<tr>
+        <td>${m.name}</td>
+        <td class="num">${m.r2.toFixed(3)}</td>
+        <td class="num">${m.rmse.toFixed(3)}</td>
+        <td><span class="bar-wrap"><span class="bar-fill" style="width:${Math.max(10, Math.min(100, pct))}%"></span></span><span style="font-family:Consolas,monospace;font-size:0.78rem;">${(m.r2 * 100).toFixed(1)}%</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderContribSvg(items) {
+    const svg = document.getElementById('contrib-svg');
+    const zeroX = 285;
+    const scale = 115 / 1.8;
+    let html = `<line x1="${zeroX}" y1="14" x2="${zeroX}" y2="188" stroke="#a1a1aa" stroke-width="1" stroke-dasharray="3,3"/>`;
+    html += `<text x="${zeroX}" y="199" text-anchor="middle" font-size="10" fill="#52525b" font-family="Consolas,monospace">Impacto ($100k vs. media base $207k)</text>`;
+    items.forEach((it, idx) => {
+      const y = 26 + idx * 32;
+      const w = Math.min(195, Math.abs(it.val) * scale);
+      const x = it.val >= 0 ? zeroX : zeroX - w;
+      const col = it.val >= 0 ? '#1d4ed8' : '#0f766e';
+      const sign = it.val >= 0 ? '+' : '';
+      html += `<text x="6" y="${y + 13}" font-size="11.5" fill="#18181b">${it.label}</text>`;
+      html += `<rect x="${x.toFixed(1)}" y="${y}" width="${Math.max(3, w).toFixed(1)}" height="17" fill="${col}" opacity="0.88"/>`;
+      html += `<text x="${(it.val >= 0 ? x + w + 6 : x - 6).toFixed(1)}" y="${y + 13}" text-anchor="${it.val >= 0 ? 'start' : 'end'}" font-size="10.5" fill="${col}" font-family="Consolas,monospace">${sign}${(it.val * 100).toFixed(0)}k</text>`;
+    });
+    svg.innerHTML = html;
+  }
+
+  function update() {
+    const inc = Number(document.getElementById('inc').value);
+    const age = Number(document.getElementById('age').value);
+    const rooms = Number(document.getElementById('rooms').value);
+    const occ = Number(document.getElementById('occ').value);
+    const lat = Number(document.getElementById('lat').value);
+    const lon = Number(document.getElementById('lon').value);
+
+    document.getElementById('v-inc').textContent = inc.toFixed(1);
+    document.getElementById('v-age').textContent = age + ' años';
+    document.getElementById('v-rooms').textContent = rooms.toFixed(1);
+    document.getElementById('v-occ').textContent = occ.toFixed(1);
+    document.getElementById('v-lat').textContent = lat.toFixed(1) + '° N';
+    document.getElementById('v-lon').textContent = lon.toFixed(1) + '° W';
+
+    const distSF = haversineKm(lat, lon, 37.77, -122.42);
+    const distLA = haversineKm(lat, lon, 34.05, -118.24);
+    const minDist = Math.min(distSF, distLA);
+
+    const cInc = (inc - 3.87) * 0.42;
+    const cGeo = Math.max(-0.85, 0.92 * Math.exp(-minDist / 95) - 0.35);
+    const cRooms = (rooms - 5.4) * 0.08;
+    const cOcc = -(occ - 2.9) * 0.14;
+    const cAge = (age - 28.6) * 0.011;
+
+    const rawGbr = 2.07 + cInc + cGeo + cRooms + cOcc + cAge;
+    const gbrCapped = Math.min(5.00001, Math.max(0.45, rawGbr));
+    const ridgeVal = Math.min(5.0, Math.max(0.45, 2.07 + (inc - 3.87) * 0.39 - (minDist - 120) * 0.002 + cAge));
+
+    const capEl = document.getElementById('cap-alert');
+    capEl.classList.toggle('show', rawGbr >= 4.95);
+
+    document.getElementById('out-gbr').textContent = '$' + Math.round(gbrCapped * 100000).toLocaleString('en-US');
+    document.getElementById('out-dist').textContent = Math.round(minDist) + ' km';
+    const delta = Math.round((gbrCapped - ridgeVal) * 100000);
+    document.getElementById('out-delta').textContent = (delta >= 0 ? '+$' : '-$') + Math.abs(delta).toLocaleString('en-US');
+
+    renderContribSvg([
+      { label: 'Ingreso medio (MedInc)', val: cInc },
+      { label: 'Proximidad costa / hubs', val: cGeo },
+      { label: 'Densidad (AveOccup)', val: cOcc },
+      { label: 'Amplitud (AveRooms)', val: cRooms },
+      { label: 'Antigüedad (HouseAge)', val: cAge }
+    ]);
+  }
+
+  document.querySelectorAll('.presets button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PRESETS[btn.dataset.preset];
+      Object.keys(p).forEach(k => { document.getElementById(k).value = p[k]; });
+      update();
+    });
+  });
+
+  ['inc', 'age', 'rooms', 'occ', 'lat', 'lon'].forEach(id => {
+    document.getElementById(id).addEventListener('input', update);
+  });
+
+  renderBench();
+  update();
+})();
+</script>
+</body>
+</html>

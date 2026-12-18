@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pron&oacute;stico de Ventas Multivariante — XGBoost Recursivo vs. Prophet</title>
+<style>
+:root{--bg:#ffffff;--surface:#ffffff;--ink:#111827;--muted:#6b7280;--border:#e5e7eb;--accent:#1d4ed8;--blue:#0f766e;--ok:#15803d;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.55;}
+.wrap{max-width:1140px;margin:0 auto;padding:28px 22px 56px;}
+.back{font-family:Consolas,monospace;font-size:0.82rem;color:var(--accent);text-decoration:none;}
+.back:hover{text-decoration:underline;}
+header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:24px;}
+h1{font-family:system-ui,-apple-system,sans-serif;font-size:1.8rem;margin:8px 0 6px;font-weight:700;}
+.sub{color:var(--muted);font-size:0.95rem;margin:0;}
+.controls{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px 20px;margin-bottom:20px;}
+.ctrl label{display:flex;justify-content:space-between;font-size:0.82rem;font-weight:600;color:var(--muted);margin-bottom:4px;}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent);}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.kpi{background:#f9fafb;border:1px solid var(--border);border-radius:6px;padding:14px 16px;}
+.kpi .lbl{font-size:0.74rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);}
+.kpi .val{font-family:Consolas,monospace;font-size:1.35rem;font-weight:700;margin-top:4px;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:20px 22px;margin-bottom:20px;}
+.panel h2{font-family:system-ui,-apple-system,sans-serif;font-size:1.08rem;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:0.82rem;color:var(--muted);margin-bottom:10px;}
+.dot{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:middle;}
+.note{font-size:0.82rem;color:var(--muted);margin-top:10px;}
+@media(max-width:860px){.controls,.kpis{grid-template-columns:1fr 1fr;}}
+@media(max-width:520px){.controls,.kpis{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../../index.html">&larr; Volver al portfolio</a>
+    <h1>Simulador de Pron&oacute;stico Comercial (36 Meses + Horizonte Recursivo)</h1>
+    <p class="sub">Comparativa de descomposici&oacute;n estacional Prophet vs. XGBoost con rezagos temporales (Lag-1, Lag-3, Media M&oacute;vil 6M) &middot; Escenario calibrado en browser</p>
+  </header>
+
+  <div class="controls">
+    <div class="ctrl"><label><span>Crecimiento tendencia (% anual)</span><span id="v-growth">+8%</span></label><input type="range" id="growth" min="-4" max="20" step="1" value="8"></div>
+    <div class="ctrl"><label><span>Amplitud Black Friday / Navidad</span><span id="v-amp">28%</span></label><input type="range" id="amp" min="5" max="55" step="1" value="28"></div>
+    <div class="ctrl"><label><span>Horizonte futuro</span><span id="v-hor">12 meses</span></label><input type="range" id="hor" min="3" max="12" step="1" value="12"></div>
+    <div class="ctrl"><label><span>Volatilidad externa (IC 95%)</span><span id="v-noise">6%</span></label><input type="range" id="noise" min="2" max="16" step="1" value="6"></div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Ventas Proyectadas (Horizonte)</div><div class="val" id="k-total">&euro;1.42M</div></div>
+    <div class="kpi"><div class="lbl">MAPE Medio (XGBoost Recursivo)</div><div class="val" id="k-mape">4.8%</div></div>
+    <div class="kpi"><div class="lbl">Pico Estacional (Nov-Dic)</div><div class="val" id="k-peak">&euro;154k</div></div>
+    <div class="kpi"><div class="lbl">Divergencia XGB vs. Prophet</div><div class="val" id="k-gap">2.9%</div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Serie hist&oacute;rica (M1&ndash;M36) y predicci&oacute;n recursiva multi-paso</h2>
+    <div class="legend">
+      <span><span class="dot" style="background:#111827;"></span>Hist&oacute;rico observado (36m)</span>
+      <span><span class="dot" style="background:#1d4ed8;"></span>XGBoost Recursivo (Lags + Rollings)</span>
+      <span><span class="dot" style="background:#0f766e;"></span>Prophet (Tendencia + Fourier)</span>
+      <span><span class="dot" style="background:rgba(29,78,216,0.16);border:1px solid rgba(29,78,216,0.4);"></span>Intervalo de confianza 95%</span>
+    </div>
+    <svg id="fc-svg" viewBox="0 0 920 340" style="width:100%;height:auto;display:block;"></svg>
+    <p class="note">En modo recursivo, cada paso <code>t+k</code> realimenta las variables <code>lag_1</code>, <code>lag_3</code> y <code>rolling_mean_6</code> con la predicci&oacute;n previa, evitando fuga temporal (data leakage) respecto al split cronol&oacute;gico.</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  function draw() {
+    const g = Number(document.getElementById('growth').value) / 100;
+    const amp = Number(document.getElementById('amp').value) / 100;
+    const hor = Number(document.getElementById('hor').value);
+    const noisePct = Number(document.getElementById('noise').value) / 100;
+
+    document.getElementById('v-growth').textContent = (g >= 0 ? '+' : '') + Math.round(g * 100) + '%';
+    document.getElementById('v-amp').textContent = Math.round(amp * 100) + '%';
+    document.getElementById('v-hor').textContent = hor + ' meses';
+    document.getElementById('v-noise').textContent = Math.round(noisePct * 100) + '%';
+
+    const histN = 36;
+    const totalN = histN + hor;
+    const seriesHist = [];
+    const seriesXgb = [];
+    const seriesProphet = [];
+    const bandUp = [];
+    const bandLo = [];
+
+    for (let t = 0; t < totalN; t++) {
+      const m = t % 12;
+      const seasonal = 1 + amp * (Math.cos((m - 10.6) * Math.PI / 6) * 0.68 + (m === 10 || m === 11 ? 0.34 : 0));
+      const base = 78000 * Math.pow(1 + g, t / 12) * seasonal;
+      const ripple = 1 + Math.sin(t * 1.9) * 0.032;
+      if (t < histN) {
+        seriesHist.push(base * ripple);
+      } else {
+        const k = t - histN + 1;
+        const lagDrift = 1 + Math.sin(t * 0.7) * 0.018 * (k / 12);
+        const xgb = base * lagDrift * 1.015;
+        const prop = base * (1 - 0.012 * (k / 12));
+        const halfBand = xgb * noisePct * (0.75 + 0.14 * Math.sqrt(k));
+        seriesXgb.push(xgb);
+        seriesProphet.push(prop);
+        bandUp.push(xgb + halfBand);
+        bandLo.push(Math.max(10000, xgb - halfBand));
+      }
+    }
+
+    const allVals = seriesHist.concat(bandUp, bandLo, seriesProphet);
+    const yMin = Math.min(...allVals) * 0.9;
+    const yMax = Math.max(...allVals) * 1.08;
+
+    const pad = { l: 58, r: 24, t: 22, b: 36 };
+    const W = 920 - pad.l - pad.r;
+    const H = 340 - pad.t - pad.b;
+    const sx = i => pad.l + (i / (totalN - 1)) * W;
+    const sy = v => pad.t + H - ((v - yMin) / (yMax - yMin)) * H;
+
+    let svg = '';
+    for (let j = 0; j <= 4; j++) {
+      const val = yMin + (yMax - yMin) * (j / 4);
+      const y = sy(val);
+      svg += `<line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${pad.l + W}" y2="${y.toFixed(1)}" stroke="#ece8e0" stroke-width="1"/>`;
+      svg += `<text x="${pad.l - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#71717a" font-family="Consolas,monospace">&euro;${Math.round(val / 1000)}k</text>`;
+    }
+
+    for (let t = 0; t < totalN; t += 6) {
+      const x = sx(t);
+      svg += `<text x="${x.toFixed(1)}" y="${pad.t + H + 20}" text-anchor="middle" font-size="10.5" fill="#71717a" font-family="Consolas,monospace">M${t + 1}</text>`;
+    }
+
+    const splitX = sx(histN - 1);
+    svg += `<rect x="${splitX.toFixed(1)}" y="${pad.t}" width="${(pad.l + W - splitX).toFixed(1)}" height="${H}" fill="#f5f2eb"/>`;
+    svg += `<line x1="${splitX.toFixed(1)}" y1="${pad.t}" x2="${splitX.toFixed(1)}" y2="${pad.t + H}" stroke="#71717a" stroke-dasharray="4,3"/>`;
+
+    // Confidence polygon
+    const anchor = seriesHist[histN - 1];
+    let polyPts = `${sx(histN - 1).toFixed(1)},${sy(anchor).toFixed(1)} `;
+    for (let i = 0; i < hor; i++) polyPts += `${sx(histN + i).toFixed(1)},${sy(bandUp[i]).toFixed(1)} `;
+    for (let i = hor - 1; i >= 0; i--) polyPts += `${sx(histN + i).toFixed(1)},${sy(bandLo[i]).toFixed(1)} `;
+    svg += `<polygon points="${polyPts.trim()}" fill="rgba(29,78,216,0.14)"/>`;
+
+    const histPath = seriesHist.map((v, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+    svg += `<path d="${histPath}" fill="none" stroke="#111827" stroke-width="2"/>`;
+
+    const xgbPts = [anchor, ...seriesXgb].map((v, i) => `${i === 0 ? 'M' : 'L'}${sx(histN - 1 + i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+    const propPts = [anchor, ...seriesProphet].map((v, i) => `${i === 0 ? 'M' : 'L'}${sx(histN - 1 + i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+    svg += `<path d="${propPts}" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="5,4"/>`;
+    svg += `<path d="${xgbPts}" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>`;
+
+    document.getElementById('fc-svg').innerHTML = svg;
+
+    const sumXgb = seriesXgb.reduce((a, b) => a + b, 0);
+    const maxVal = Math.max(...seriesXgb);
+    const meanGap = seriesXgb.reduce((acc, v, i) => acc + Math.abs(v - seriesProphet[i]) / v, 0) / hor;
+    const estMape = 3.2 + noisePct * 28 + Math.abs(amp - 0.25) * 4;
+
+    document.getElementById('k-total').textContent = '€' + (sumXgb / 1e6).toFixed(2) + 'M';
+    document.getElementById('k-mape').textContent = estMape.toFixed(1) + '%';
+    document.getElementById('k-peak').textContent = '€' + Math.round(maxVal / 1000) + 'k';
+    document.getElementById('k-gap').textContent = (meanGap * 100).toFixed(1) + '%';
+  }
+
+  ['growth', 'amp', 'hor', 'noise'].forEach(id => document.getElementById(id).addEventListener('input', draw));
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -2,388 +2,390 @@
   "summary": {
     "raw_orders_count": 3245,
     "clean_orders_count": 2874,
+    "fact_orders_count": 2874,
     "duplicates_removed": 45,
     "negative_items_filtered": 12,
+    "dq_violations_total": 0,
     "total_revenue_eur": 1356002.59,
     "total_margin_eur": 566994.23,
     "overall_aov_eur": 471.82,
     "active_customers": 500,
-    "m1_retention_pct": 15.25
+    "m1_retention_pct": 15.73
   },
   "monthly_kpis": [
     {
       "order_month": "2024-01",
       "order_year": "2024",
-      "orders_count": 52,
-      "active_customers": 38,
-      "revenue_eur": 22067.69,
-      "margin_eur": 8941.51,
-      "aov_eur": 424.38,
+      "orders_count": 20,
+      "active_customers": 18,
+      "revenue_eur": 8331.53,
+      "margin_eur": 3634.82,
+      "aov_eur": 416.58,
       "mom_growth_pct": null,
-      "ytd_revenue_eur": 22067.69,
-      "rolling_3m_avg_eur": 22067.69
+      "ytd_revenue_eur": 8331.53,
+      "rolling_3m_avg_eur": 8331.53
     },
     {
       "order_month": "2024-02",
       "order_year": "2024",
-      "orders_count": 69,
-      "active_customers": 53,
-      "revenue_eur": 28520.15,
-      "margin_eur": 11725.38,
-      "aov_eur": 413.34,
-      "mom_growth_pct": 29.24,
-      "ytd_revenue_eur": 50587.84,
-      "rolling_3m_avg_eur": 25293.92
+      "orders_count": 27,
+      "active_customers": 24,
+      "revenue_eur": 10441.88,
+      "margin_eur": 4328.8,
+      "aov_eur": 386.74,
+      "mom_growth_pct": 25.33,
+      "ytd_revenue_eur": 18773.41,
+      "rolling_3m_avg_eur": 9386.71
     },
     {
       "order_month": "2024-03",
       "order_year": "2024",
-      "orders_count": 88,
-      "active_customers": 67,
-      "revenue_eur": 50881.53,
-      "margin_eur": 21961.46,
-      "aov_eur": 578.2,
-      "mom_growth_pct": 78.41,
-      "ytd_revenue_eur": 101469.37,
-      "rolling_3m_avg_eur": 33823.12
+      "orders_count": 38,
+      "active_customers": 34,
+      "revenue_eur": 22688.64,
+      "margin_eur": 9299.67,
+      "aov_eur": 597.07,
+      "mom_growth_pct": 117.29,
+      "ytd_revenue_eur": 41462.05,
+      "rolling_3m_avg_eur": 13820.68
     },
     {
       "order_month": "2024-04",
       "order_year": "2024",
-      "orders_count": 91,
-      "active_customers": 67,
-      "revenue_eur": 41085.84,
-      "margin_eur": 17794.3,
-      "aov_eur": 451.49,
-      "mom_growth_pct": -19.25,
-      "ytd_revenue_eur": 142555.21,
-      "rolling_3m_avg_eur": 40162.51
+      "orders_count": 40,
+      "active_customers": 35,
+      "revenue_eur": 21499.93,
+      "margin_eur": 9417.63,
+      "aov_eur": 537.5,
+      "mom_growth_pct": -5.24,
+      "ytd_revenue_eur": 62961.98,
+      "rolling_3m_avg_eur": 18210.15
     },
     {
       "order_month": "2024-05",
       "order_year": "2024",
-      "orders_count": 91,
-      "active_customers": 72,
-      "revenue_eur": 42549.94,
-      "margin_eur": 17840.43,
-      "aov_eur": 467.58,
-      "mom_growth_pct": 3.56,
-      "ytd_revenue_eur": 185105.15,
-      "rolling_3m_avg_eur": 44839.1
+      "orders_count": 51,
+      "active_customers": 47,
+      "revenue_eur": 25860.98,
+      "margin_eur": 11138.67,
+      "aov_eur": 507.08,
+      "mom_growth_pct": 20.28,
+      "ytd_revenue_eur": 88822.96,
+      "rolling_3m_avg_eur": 23349.85
     },
     {
       "order_month": "2024-06",
       "order_year": "2024",
-      "orders_count": 98,
-      "active_customers": 69,
-      "revenue_eur": 41448.4,
-      "margin_eur": 17146.23,
-      "aov_eur": 422.94,
-      "mom_growth_pct": -2.59,
-      "ytd_revenue_eur": 226553.55,
-      "rolling_3m_avg_eur": 41694.73
+      "orders_count": 64,
+      "active_customers": 53,
+      "revenue_eur": 30180.76,
+      "margin_eur": 12552.93,
+      "aov_eur": 471.57,
+      "mom_growth_pct": 16.7,
+      "ytd_revenue_eur": 119003.72,
+      "rolling_3m_avg_eur": 25847.22
     },
     {
       "order_month": "2024-07",
       "order_year": "2024",
-      "orders_count": 91,
-      "active_customers": 52,
-      "revenue_eur": 39346.27,
-      "margin_eur": 16675.78,
-      "aov_eur": 432.38,
-      "mom_growth_pct": -5.07,
-      "ytd_revenue_eur": 265899.82,
-      "rolling_3m_avg_eur": 41114.87
+      "orders_count": 51,
+      "active_customers": 43,
+      "revenue_eur": 25291.77,
+      "margin_eur": 10777.1,
+      "aov_eur": 495.92,
+      "mom_growth_pct": -16.2,
+      "ytd_revenue_eur": 144295.49,
+      "rolling_3m_avg_eur": 27111.17
     },
     {
       "order_month": "2024-08",
       "order_year": "2024",
-      "orders_count": 121,
-      "active_customers": 78,
-      "revenue_eur": 58418.93,
-      "margin_eur": 24151.3,
-      "aov_eur": 482.8,
-      "mom_growth_pct": 48.47,
-      "ytd_revenue_eur": 324318.75,
-      "rolling_3m_avg_eur": 46404.53
+      "orders_count": 77,
+      "active_customers": 60,
+      "revenue_eur": 28534.45,
+      "margin_eur": 12009.04,
+      "aov_eur": 370.58,
+      "mom_growth_pct": 12.82,
+      "ytd_revenue_eur": 172829.94,
+      "rolling_3m_avg_eur": 28002.33
     },
     {
       "order_month": "2024-09",
       "order_year": "2024",
-      "orders_count": 115,
-      "active_customers": 81,
-      "revenue_eur": 54934.07,
-      "margin_eur": 21989.78,
-      "aov_eur": 477.69,
-      "mom_growth_pct": -5.97,
-      "ytd_revenue_eur": 379252.82,
-      "rolling_3m_avg_eur": 50899.76
+      "orders_count": 74,
+      "active_customers": 61,
+      "revenue_eur": 38717.99,
+      "margin_eur": 15427.21,
+      "aov_eur": 523.22,
+      "mom_growth_pct": 35.69,
+      "ytd_revenue_eur": 211547.93,
+      "rolling_3m_avg_eur": 30848.07
     },
     {
       "order_month": "2024-10",
       "order_year": "2024",
-      "orders_count": 141,
-      "active_customers": 88,
-      "revenue_eur": 61739.66,
-      "margin_eur": 24950.16,
-      "aov_eur": 437.87,
-      "mom_growth_pct": 12.39,
-      "ytd_revenue_eur": 440992.48,
-      "rolling_3m_avg_eur": 58364.22
+      "orders_count": 98,
+      "active_customers": 77,
+      "revenue_eur": 36885.3,
+      "margin_eur": 15092.33,
+      "aov_eur": 376.38,
+      "mom_growth_pct": -4.73,
+      "ytd_revenue_eur": 248433.23,
+      "rolling_3m_avg_eur": 34712.58
     },
     {
       "order_month": "2024-11",
       "order_year": "2024",
-      "orders_count": 97,
-      "active_customers": 62,
-      "revenue_eur": 35780.99,
-      "margin_eur": 14135.51,
-      "aov_eur": 368.88,
-      "mom_growth_pct": -42.05,
-      "ytd_revenue_eur": 476773.47,
-      "rolling_3m_avg_eur": 50818.24
+      "orders_count": 115,
+      "active_customers": 79,
+      "revenue_eur": 50999.63,
+      "margin_eur": 21485.46,
+      "aov_eur": 443.48,
+      "mom_growth_pct": 38.27,
+      "ytd_revenue_eur": 299432.86,
+      "rolling_3m_avg_eur": 42200.97
     },
     {
       "order_month": "2024-12",
       "order_year": "2024",
-      "orders_count": 139,
-      "active_customers": 87,
-      "revenue_eur": 64942.27,
-      "margin_eur": 27921.58,
-      "aov_eur": 467.21,
-      "mom_growth_pct": 81.5,
-      "ytd_revenue_eur": 541715.74,
-      "rolling_3m_avg_eur": 54154.31
+      "orders_count": 110,
+      "active_customers": 73,
+      "revenue_eur": 53188.1,
+      "margin_eur": 22978.93,
+      "aov_eur": 483.53,
+      "mom_growth_pct": 4.29,
+      "ytd_revenue_eur": 352620.96,
+      "rolling_3m_avg_eur": 47024.34
     },
     {
       "order_month": "2025-01",
       "order_year": "2025",
-      "orders_count": 133,
-      "active_customers": 87,
-      "revenue_eur": 62147.52,
-      "margin_eur": 25344.39,
-      "aov_eur": 467.27,
-      "mom_growth_pct": -4.3,
-      "ytd_revenue_eur": 62147.52,
-      "rolling_3m_avg_eur": 54290.26
+      "orders_count": 180,
+      "active_customers": 110,
+      "revenue_eur": 84167.97,
+      "margin_eur": 34600.9,
+      "aov_eur": 467.6,
+      "mom_growth_pct": 58.25,
+      "ytd_revenue_eur": 84167.97,
+      "rolling_3m_avg_eur": 62785.23
     },
     {
       "order_month": "2025-02",
       "order_year": "2025",
-      "orders_count": 130,
-      "active_customers": 92,
-      "revenue_eur": 59455.44,
-      "margin_eur": 24304.87,
-      "aov_eur": 457.35,
-      "mom_growth_pct": -4.33,
-      "ytd_revenue_eur": 121602.96,
-      "rolling_3m_avg_eur": 62181.74
+      "orders_count": 131,
+      "active_customers": 91,
+      "revenue_eur": 59668.47,
+      "margin_eur": 23634.02,
+      "aov_eur": 455.48,
+      "mom_growth_pct": -29.11,
+      "ytd_revenue_eur": 143836.44,
+      "rolling_3m_avg_eur": 65674.85
     },
     {
       "order_month": "2025-03",
       "order_year": "2025",
-      "orders_count": 143,
-      "active_customers": 100,
-      "revenue_eur": 55212.31,
-      "margin_eur": 23010.56,
-      "aov_eur": 386.1,
-      "mom_growth_pct": -7.14,
-      "ytd_revenue_eur": 176815.27,
-      "rolling_3m_avg_eur": 58938.42
+      "orders_count": 169,
+      "active_customers": 107,
+      "revenue_eur": 71551.59,
+      "margin_eur": 29847.07,
+      "aov_eur": 423.38,
+      "mom_growth_pct": 19.92,
+      "ytd_revenue_eur": 215388.03,
+      "rolling_3m_avg_eur": 71796.01
     },
     {
       "order_month": "2025-04",
       "order_year": "2025",
-      "orders_count": 129,
-      "active_customers": 90,
-      "revenue_eur": 61196.75,
-      "margin_eur": 26368.08,
-      "aov_eur": 474.39,
-      "mom_growth_pct": 10.84,
-      "ytd_revenue_eur": 238012.02,
-      "rolling_3m_avg_eur": 58621.5
+      "orders_count": 172,
+      "active_customers": 97,
+      "revenue_eur": 83234.77,
+      "margin_eur": 35150.71,
+      "aov_eur": 483.92,
+      "mom_growth_pct": 16.33,
+      "ytd_revenue_eur": 298622.8,
+      "rolling_3m_avg_eur": 71484.94
     },
     {
       "order_month": "2025-05",
       "order_year": "2025",
-      "orders_count": 128,
-      "active_customers": 85,
-      "revenue_eur": 60990.18,
-      "margin_eur": 25410.29,
-      "aov_eur": 476.49,
-      "mom_growth_pct": -0.34,
-      "ytd_revenue_eur": 299002.2,
-      "rolling_3m_avg_eur": 59133.08
+      "orders_count": 166,
+      "active_customers": 95,
+      "revenue_eur": 65487.29,
+      "margin_eur": 26268.99,
+      "aov_eur": 394.5,
+      "mom_growth_pct": -21.32,
+      "ytd_revenue_eur": 364110.09,
+      "rolling_3m_avg_eur": 73424.55
     },
     {
       "order_month": "2025-06",
       "order_year": "2025",
-      "orders_count": 148,
-      "active_customers": 96,
-      "revenue_eur": 71521.09,
-      "margin_eur": 30491.4,
-      "aov_eur": 483.25,
-      "mom_growth_pct": 17.27,
-      "ytd_revenue_eur": 370523.29,
-      "rolling_3m_avg_eur": 64569.34
+      "orders_count": 183,
+      "active_customers": 98,
+      "revenue_eur": 81823.19,
+      "margin_eur": 34628.9,
+      "aov_eur": 447.12,
+      "mom_growth_pct": 24.95,
+      "ytd_revenue_eur": 445933.28,
+      "rolling_3m_avg_eur": 76848.42
     },
     {
       "order_month": "2025-07",
       "order_year": "2025",
-      "orders_count": 144,
-      "active_customers": 91,
-      "revenue_eur": 76249.31,
-      "margin_eur": 32443.81,
-      "aov_eur": 529.51,
-      "mom_growth_pct": 6.61,
-      "ytd_revenue_eur": 446772.6,
-      "rolling_3m_avg_eur": 69586.86
+      "orders_count": 185,
+      "active_customers": 109,
+      "revenue_eur": 86203.68,
+      "margin_eur": 36801.52,
+      "aov_eur": 465.97,
+      "mom_growth_pct": 5.35,
+      "ytd_revenue_eur": 532136.96,
+      "rolling_3m_avg_eur": 77838.05
     },
     {
       "order_month": "2025-08",
       "order_year": "2025",
-      "orders_count": 165,
-      "active_customers": 108,
-      "revenue_eur": 90877.16,
-      "margin_eur": 38431.22,
-      "aov_eur": 550.77,
-      "mom_growth_pct": 19.18,
-      "ytd_revenue_eur": 537649.76,
-      "rolling_3m_avg_eur": 79549.19
+      "orders_count": 188,
+      "active_customers": 111,
+      "revenue_eur": 103097.24,
+      "margin_eur": 43536.65,
+      "aov_eur": 548.39,
+      "mom_growth_pct": 19.6,
+      "ytd_revenue_eur": 635234.2,
+      "rolling_3m_avg_eur": 90374.7
     },
     {
       "order_month": "2025-09",
       "order_year": "2025",
-      "orders_count": 133,
-      "active_customers": 87,
-      "revenue_eur": 69285.7,
-      "margin_eur": 28619.22,
-      "aov_eur": 520.95,
-      "mom_growth_pct": -23.76,
-      "ytd_revenue_eur": 606935.46,
-      "rolling_3m_avg_eur": 78804.06
+      "orders_count": 186,
+      "active_customers": 113,
+      "revenue_eur": 97220.91,
+      "margin_eur": 40569.55,
+      "aov_eur": 522.69,
+      "mom_growth_pct": -5.7,
+      "ytd_revenue_eur": 732455.11,
+      "rolling_3m_avg_eur": 95507.28
     },
     {
       "order_month": "2025-10",
       "order_year": "2025",
-      "orders_count": 147,
-      "active_customers": 90,
-      "revenue_eur": 78649.75,
-      "margin_eur": 33864.86,
-      "aov_eur": 535.03,
-      "mom_growth_pct": 13.52,
-      "ytd_revenue_eur": 685585.21,
-      "rolling_3m_avg_eur": 79604.2
+      "orders_count": 181,
+      "active_customers": 110,
+      "revenue_eur": 96227.76,
+      "margin_eur": 41106.98,
+      "aov_eur": 531.65,
+      "mom_growth_pct": -1.02,
+      "ytd_revenue_eur": 828682.87,
+      "rolling_3m_avg_eur": 98848.64
     },
     {
       "order_month": "2025-11",
       "order_year": "2025",
-      "orders_count": 148,
-      "active_customers": 93,
-      "revenue_eur": 65659.17,
-      "margin_eur": 26908.08,
-      "aov_eur": 443.64,
-      "mom_growth_pct": -16.52,
-      "ytd_revenue_eur": 751244.38,
-      "rolling_3m_avg_eur": 71198.21
+      "orders_count": 192,
+      "active_customers": 100,
+      "revenue_eur": 94800.09,
+      "margin_eur": 39047.43,
+      "aov_eur": 493.75,
+      "mom_growth_pct": -1.48,
+      "ytd_revenue_eur": 923482.96,
+      "rolling_3m_avg_eur": 96082.92
     },
     {
       "order_month": "2025-12",
       "order_year": "2025",
-      "orders_count": 133,
-      "active_customers": 83,
-      "revenue_eur": 63042.47,
-      "margin_eur": 26564.03,
-      "aov_eur": 474.0,
-      "mom_growth_pct": -3.99,
-      "ytd_revenue_eur": 814286.85,
-      "rolling_3m_avg_eur": 69117.13
+      "orders_count": 176,
+      "active_customers": 98,
+      "revenue_eur": 79898.67,
+      "margin_eur": 33658.92,
+      "aov_eur": 453.97,
+      "mom_growth_pct": -15.72,
+      "ytd_revenue_eur": 1003381.63,
+      "rolling_3m_avg_eur": 90308.84
     }
   ],
   "cohort_retention": [
     {
       "month_index": 0,
-      "retained_customers": 446,
-      "eligible_customers": 446,
+      "retained_customers": 426,
+      "eligible_customers": 426,
       "avg_retention_pct": 100.0
     },
     {
       "month_index": 1,
-      "retained_customers": 68,
-      "eligible_customers": 446,
-      "avg_retention_pct": 15.25
+      "retained_customers": 67,
+      "eligible_customers": 426,
+      "avg_retention_pct": 15.73
     },
     {
       "month_index": 2,
-      "retained_customers": 70,
-      "eligible_customers": 446,
-      "avg_retention_pct": 15.7
+      "retained_customers": 82,
+      "eligible_customers": 426,
+      "avg_retention_pct": 19.25
     },
     {
       "month_index": 3,
-      "retained_customers": 68,
-      "eligible_customers": 446,
-      "avg_retention_pct": 15.25
+      "retained_customers": 75,
+      "eligible_customers": 426,
+      "avg_retention_pct": 17.61
     },
     {
       "month_index": 4,
-      "retained_customers": 63,
-      "eligible_customers": 446,
-      "avg_retention_pct": 14.13
+      "retained_customers": 80,
+      "eligible_customers": 426,
+      "avg_retention_pct": 18.78
     },
     {
       "month_index": 5,
-      "retained_customers": 81,
-      "eligible_customers": 446,
-      "avg_retention_pct": 18.16
+      "retained_customers": 79,
+      "eligible_customers": 426,
+      "avg_retention_pct": 18.54
     },
     {
       "month_index": 6,
-      "retained_customers": 68,
-      "eligible_customers": 446,
-      "avg_retention_pct": 15.25
+      "retained_customers": 83,
+      "eligible_customers": 426,
+      "avg_retention_pct": 19.48
     }
   ],
   "rfm_segments": [
     {
       "rfm_segment": "Champions",
-      "customers_count": 149,
-      "avg_recency_days": 43.1,
-      "avg_frequency": 13.49,
-      "total_revenue_eur": 972273.8,
-      "revenue_share_pct": 71.7
+      "customers_count": 141,
+      "avg_recency_days": 35.8,
+      "avg_frequency": 14.06,
+      "total_revenue_eur": 955897.5,
+      "revenue_share_pct": 70.49
     },
     {
       "rfm_segment": "At Risk",
-      "customers_count": 97,
-      "avg_recency_days": 169.6,
-      "avg_frequency": 3.87,
-      "total_revenue_eur": 175011.93,
-      "revenue_share_pct": 12.91
+      "customers_count": 99,
+      "avg_recency_days": 145.6,
+      "avg_frequency": 3.79,
+      "total_revenue_eur": 172926.73,
+      "revenue_share_pct": 12.75
     },
     {
       "rfm_segment": "Hibernating",
-      "customers_count": 153,
-      "avg_recency_days": 354.1,
-      "avg_frequency": 1.66,
-      "total_revenue_eur": 118231.92,
-      "revenue_share_pct": 8.72
+      "customers_count": 151,
+      "avg_recency_days": 309.5,
+      "avg_frequency": 1.72,
+      "total_revenue_eur": 121120.78,
+      "revenue_share_pct": 8.93
     },
     {
       "rfm_segment": "Loyal",
-      "customers_count": 73,
-      "avg_recency_days": 59.9,
-      "avg_frequency": 2.84,
-      "total_revenue_eur": 75220.94,
-      "revenue_share_pct": 5.55
+      "customers_count": 80,
+      "avg_recency_days": 47.8,
+      "avg_frequency": 2.85,
+      "total_revenue_eur": 90509.98,
+      "revenue_share_pct": 6.67
     },
     {
       "rfm_segment": "Potential Loyalist",
-      "customers_count": 28,
-      "avg_recency_days": 64.0,
+      "customers_count": 29,
+      "avg_recency_days": 56.3,
       "avg_frequency": 1.0,
-      "total_revenue_eur": 15264.0,
-      "revenue_share_pct": 1.13
+      "total_revenue_eur": 15547.6,
+      "revenue_share_pct": 1.15
     }
   ],
   "data_quality": [
@@ -400,11 +402,19 @@
       "violation_count": 0
     },
     {
-      "check_name": "orphan_fact_customers",
+      "check_name": "orphan_order_customers",
       "violation_count": 0
     },
     {
-      "check_name": "orphan_fact_products",
+      "check_name": "orphan_order_item_products",
+      "violation_count": 0
+    },
+    {
+      "check_name": "orphan_order_item_orders",
+      "violation_count": 0
+    },
+    {
+      "check_name": "orders_before_signup",
       "violation_count": 0
     }
   ]

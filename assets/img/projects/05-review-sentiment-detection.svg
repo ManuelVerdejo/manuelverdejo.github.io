@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-label="Sentiment Polarity Weights">
+<rect width="640" height="360" fill="#ffffff"/>
+<text x="64" y="28" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="600" fill="#111827">TF-IDF + Negation Token Polarity Weights (SVC + MNB)</text>
+<text x="336" y="346" text-anchor="middle" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#374151">Linear Weight Contribution</text>
+<line x1="381.0" y1="46" x2="381.0" y2="310" stroke="#374151" stroke-width="1.2"/>
+<line x1="152.0" y1="46" x2="152.0" y2="310" stroke="#e5e7eb" stroke-width="1"/>
+<text x="152.0" y="326" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#6b7280">-1.0</text>
+<line x1="266.5" y1="46" x2="266.5" y2="310" stroke="#e5e7eb" stroke-width="1"/>
+<text x="266.5" y="326" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#6b7280">-0.5</text>
+<line x1="381.0" y1="46" x2="381.0" y2="310" stroke="#e5e7eb" stroke-width="1"/>
+<text x="381.0" y="326" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#6b7280">+0.0</text>
+<line x1="495.5" y1="46" x2="495.5" y2="310" stroke="#e5e7eb" stroke-width="1"/>
+<text x="495.5" y="326" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#6b7280">+0.5</text>
+<line x1="610.0" y1="46" x2="610.0" y2="310" stroke="#e5e7eb" stroke-width="1"/>
+<text x="610.0" y="326" text-anchor="middle" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#6b7280">+1.0</text>
+<text x="142" y="67.0" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#111827">not_recommended</text>
+<rect x="184.1" y="58.0" width="196.9" height="14" rx="2" fill="#dc2626" opacity="0.88"/>
+<text x="142" y="91.5" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#111827">broken_quality</text>
+<rect x="211.5" y="82.5" width="169.5" height="14" rx="2" fill="#dc2626" opacity="0.88"/>
+<text x="142" y="116.0" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#111827">never_again</text>
+<rect x="236.7" y="107.0" width="144.3" height="14" rx="2" fill="#dc2626" opacity="0.88"/>
+<text x="142" y="140.5" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#111827">poor_support</text>
+<rect x="268.8" y="131.5" width="112.2" height="14" rx="2" fill="#dc2626" opacity="0.88"/>
+<text x="142" y="165.0" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#111827">slightly_slow</text>
+<rect x="316.9" y="156.0" width="64.1" height="14" rx="2" fill="#dc2626" opacity="0.88"/>
+<text x="142" y="189.5" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#111827">fast_delivery</text>
+<rect x="381.0" y="180.5" width="100.8" height="14" rx="2" fill="#0f766e" opacity="0.88"/>
+<text x="142" y="214.0" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#111827">not_bad</text>
+<rect x="381.0" y="205.0" width="119.1" height="14" rx="2" fill="#0f766e" opacity="0.88"/>
+<text x="142" y="238.5" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#111827">works_great</text>
+<rect x="381.0" y="229.5" width="158.0" height="14" rx="2" fill="#0f766e" opacity="0.88"/>
+<text x="142" y="263.0" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#111827">exceeded_expect</text>
+<rect x="381.0" y="254.0" width="185.5" height="14" rx="2" fill="#0f766e" opacity="0.88"/>
+<text x="142" y="287.5" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="10" fill="#111827">highly_recommend</text>
+<rect x="381.0" y="278.5" width="210.7" height="14" rx="2" fill="#0f766e" opacity="0.88"/>
+</svg>

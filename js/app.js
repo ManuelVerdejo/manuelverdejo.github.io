@@ -11,21 +11,24 @@
     var I18N = {
         es: {
             showing: function (visible, total) { return 'Mostrando ' + visible + ' de ' + total + ' proyectos'; },
-            viewDetails: 'Ver Detalles',
+            viewDetails: 'Detalles',
             details: 'Detalles',
-            liveDemo: 'Demo Live',
+            liveDemo: 'Ver demo',
             liveBadge: 'Demo',
-            viewReport: 'Ver Informe',
+            viewReport: 'Ver informe',
             downloadPbix: 'Descargar .pbix',
             github: 'GitHub',
             viewOnGithub: 'Ver en GitHub',
-            openDemo: 'Abrir Demo / Informe',
-            viewManualPdf: 'Ver Manual PDF',
+            openDemo: 'Abrir demo',
+            viewManualPdf: 'Manual PDF',
             copyLink: 'Copiar enlace',
             linkCopied: 'Enlace del proyecto copiado al portapapeles',
-            caseProblem: 'Problema de negocio',
-            caseSolution: 'Solución técnica',
-            caseImpact: 'Impacto y resultados',
+            overviewWhat: 'Resumen',
+            overviewHow: 'Cómo está hecho',
+            overviewStack: 'Herramientas',
+            caseProblem: 'Contexto',
+            caseSolution: 'Enfoque',
+            caseImpact: 'Resultados',
             emptyProjectsTitle: 'No se encontraron proyectos',
             emptyProjectsDesc: 'Prueba ajustando los filtros de dominio, tecnología o búsqueda.',
             resetFilters: 'Restablecer filtros',
@@ -33,26 +36,29 @@
             emptyCertsDesc: 'Prueba con otro término de búsqueda (ej. Python, Power BI, SQL, Google).',
             certsCount: function (n) { return n === 1 ? '1 certificación' : n + ' certificaciones'; },
             openNewTab: 'Abrir en pestaña nueva',
-            downloadPdf: 'Descargar PDF Oficial',
+            downloadPdf: 'Descargar PDF',
             emailCopied: 'Correo copiado al portapapeles: ' + EMAIL_ADDRESS
         },
         en: {
             showing: function (visible, total) { return 'Showing ' + visible + ' of ' + total + ' projects'; },
-            viewDetails: 'View Details',
+            viewDetails: 'Details',
             details: 'Details',
-            liveDemo: 'Live Demo',
-            liveBadge: 'Live',
-            viewReport: 'View Report',
+            liveDemo: 'Open demo',
+            liveBadge: 'Demo',
+            viewReport: 'View report',
             downloadPbix: 'Download .pbix',
             github: 'GitHub',
             viewOnGithub: 'View on GitHub',
-            openDemo: 'Open Demo / Report',
-            viewManualPdf: 'View Manual PDF',
+            openDemo: 'Open demo',
+            viewManualPdf: 'PDF manual',
             copyLink: 'Copy link',
             linkCopied: 'Project link copied to clipboard',
-            caseProblem: 'Business Problem',
-            caseSolution: 'Technical Solution',
-            caseImpact: 'Impact & Results',
+            overviewWhat: 'Overview',
+            overviewHow: 'Implementation',
+            overviewStack: 'Tools',
+            caseProblem: 'Context',
+            caseSolution: 'Approach',
+            caseImpact: 'Results',
             emptyProjectsTitle: 'No matching projects found',
             emptyProjectsDesc: 'Try adjusting the domain, tech stack, or search query.',
             resetFilters: 'Reset filters',
@@ -60,7 +66,7 @@
             emptyCertsDesc: 'Try another keyword (e.g., Python, Power BI, SQL, Google).',
             certsCount: function (n) { return n === 1 ? '1 certification' : n + ' certifications'; },
             openNewTab: 'Open in new tab',
-            downloadPdf: 'Download Official PDF',
+            downloadPdf: 'Download PDF',
             emailCopied: 'Email copied to clipboard: ' + EMAIL_ADDRESS
         }
     };
@@ -114,188 +120,26 @@
         }
     }
 
-    // 1. Vector Field & Gradient Flow Background Canvas
-    function initVectorField() {
-        var canvas = document.getElementById('vector-field-bg');
-        if (!canvas) return;
+    // 1. Theme & Language Preference Controllers
+    var MOON_ICON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    var SUN_ICON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>';
 
-        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var ctx = canvas.getContext('2d');
-        if (!ctx) return;
-
-        var width, height, cols, rows;
-        var animationFrameId = null;
-        var isPaused = false;
-        var spacing = 42;
-        var mouse = { x: -1000, y: -1000, targetX: -1000, targetY: -1000, active: false };
-        var particles = [];
-        var particleCount = 40;
-        var time = 0;
-
-        function resize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-            cols = Math.ceil(width / spacing) + 1;
-            rows = Math.ceil(height / spacing) + 1;
-
-            particles = [];
-            for (var i = 0; i < particleCount; i++) {
-                particles.push({
-                    x: Math.random() * width,
-                    y: Math.random() * height,
-                    vx: 0,
-                    vy: 0,
-                    speed: 0.8 + Math.random() * 0.9,
-                    life: Math.random() * 100,
-                    maxLife: 90 + Math.random() * 90
-                });
-            }
-        }
-
-        function drawFrame() {
-            ctx.clearRect(0, 0, width, height);
-
-            var isDark = document.documentElement.getAttribute('data-theme') !== 'light';
-            var baseColor = isDark ? 'rgba(234, 88, 12, ' : 'rgba(194, 65, 12, ';
-            var activeColor = isDark ? 'rgba(251, 146, 60, ' : 'rgba(154, 52, 18, ';
-
-            for (var i = 0; i < cols; i++) {
-                for (var j = 0; j < rows; j++) {
-                    var x = i * spacing;
-                    var y = j * spacing;
-                    var angle = Math.sin(x * 0.0032 + time * 0.35) * Math.cos(y * 0.0032 + time * 0.25) * Math.PI * 1.5;
-
-                    var dx = mouse.x - x;
-                    var dy = mouse.y - y;
-                    var dist = Math.sqrt(dx * dx + dy * dy);
-                    var influenceRadius = 240;
-
-                    var alpha = isDark ? 0.085 : 0.065;
-                    var strokeColor = baseColor + alpha + ')';
-                    var lineLength = 11;
-
-                    if (!reducedMotion && dist < influenceRadius && mouse.active) {
-                        var factor = 1 - dist / influenceRadius;
-                        var mouseAngle = Math.atan2(dy, dx) + Math.PI / 2;
-                        angle = angle * (1 - factor) + mouseAngle * factor;
-                        alpha = (isDark ? 0.09 : 0.07) + factor * (isDark ? 0.42 : 0.35);
-                        strokeColor = activeColor + alpha.toFixed(3) + ')';
-                        lineLength = 11 + factor * 7;
-                    }
-
-                    var vx = Math.cos(angle) * lineLength;
-                    var vy = Math.sin(angle) * lineLength;
-
-                    ctx.strokeStyle = strokeColor;
-                    ctx.lineWidth = 1;
-                    ctx.beginPath();
-                    ctx.moveTo(x - vx * 0.5, y - vy * 0.5);
-                    ctx.lineTo(x + vx * 0.5, y + vy * 0.5);
-                    ctx.stroke();
-                }
-            }
-
-            if (reducedMotion) return;
-
-            for (var k = 0; k < particles.length; k++) {
-                var p = particles[k];
-                p.life++;
-
-                if (p.life > p.maxLife || p.x < 0 || p.x > width || p.y < 0 || p.y > height) {
-                    p.x = Math.random() * width;
-                    p.y = Math.random() * height;
-                    p.life = 0;
-                    p.maxLife = 80 + Math.random() * 100;
-                }
-
-                var pAngle = Math.sin(p.x * 0.0032 + time * 0.35) * Math.cos(p.y * 0.0032 + time * 0.25) * Math.PI * 1.5;
-                var pdx = mouse.x - p.x;
-                var pdy = mouse.y - p.y;
-                var pDist = Math.sqrt(pdx * pdx + pdy * pdy);
-
-                if (pDist < 200 && mouse.active) {
-                    var pFactor = 1 - pDist / 200;
-                    var pMouseAngle = Math.atan2(pdy, pdx) + Math.PI / 2;
-                    pAngle = pAngle * (1 - pFactor) + pMouseAngle * pFactor;
-                }
-
-                p.vx = Math.cos(pAngle) * p.speed;
-                p.vy = Math.sin(pAngle) * p.speed;
-                p.x += p.vx;
-                p.y += p.vy;
-
-                var progress = p.life / p.maxLife;
-                var pAlpha = Math.sin(progress * Math.PI) * (isDark ? 0.35 : 0.28);
-
-                ctx.fillStyle = activeColor + pAlpha.toFixed(3) + ')';
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-
-        function animate() {
-            if (isPaused || reducedMotion) return;
-            time += 0.007;
-            mouse.x += (mouse.targetX - mouse.x) * 0.08;
-            mouse.y += (mouse.targetY - mouse.y) * 0.08;
-            drawFrame();
-            animationFrameId = requestAnimationFrame(animate);
-        }
-
-        window.addEventListener('resize', function () {
-            resize();
-            if (reducedMotion) drawFrame();
-        });
-        resize();
-
-        if (reducedMotion) {
-            drawFrame();
-            return;
-        }
-
-        window.addEventListener('mousemove', function (e) {
-            mouse.targetX = e.clientX;
-            mouse.targetY = e.clientY;
-            mouse.active = true;
-        });
-
-        window.addEventListener('mouseleave', function () {
-            mouse.active = false;
-            mouse.targetX = -1000;
-            mouse.targetY = -1000;
-        });
-
-        document.addEventListener('visibilitychange', function () {
-            if (document.hidden) {
-                isPaused = true;
-                if (animationFrameId) cancelAnimationFrame(animationFrameId);
-            } else {
-                isPaused = false;
-                animationFrameId = requestAnimationFrame(animate);
-            }
-        });
-
-        animationFrameId = requestAnimationFrame(animate);
-    }
-
-    // 2. Theme & Language Preference Controllers
     function initThemeAndLang(currentLang) {
         var themeToggle = document.getElementById('theme-toggle');
         if (themeToggle) {
             var themeIcon = themeToggle.querySelector('.theme-icon');
             var html = document.documentElement;
-            var savedTheme = localStorage.getItem('theme') || 'dark';
+            var savedTheme = localStorage.getItem('theme') || 'light';
 
             html.setAttribute('data-theme', savedTheme);
-            if (themeIcon) themeIcon.textContent = savedTheme === 'dark' ? '🌙' : '☀️';
+            if (themeIcon) themeIcon.innerHTML = savedTheme === 'dark' ? SUN_ICON_SVG : MOON_ICON_SVG;
 
             themeToggle.addEventListener('click', function () {
                 var currentTheme = html.getAttribute('data-theme');
                 var newTheme = currentTheme === 'dark' ? 'light' : 'dark';
                 html.setAttribute('data-theme', newTheme);
                 localStorage.setItem('theme', newTheme);
-                if (themeIcon) themeIcon.textContent = newTheme === 'dark' ? '🌙' : '☀️';
+                if (themeIcon) themeIcon.innerHTML = newTheme === 'dark' ? SUN_ICON_SVG : MOON_ICON_SVG;
             });
         }
 
@@ -425,28 +269,21 @@
 
         function buildPrimaryAction(project, extraClass, compactStyle) {
             var styleAttr = compactStyle ? ' style="' + compactStyle + '"' : '';
+            var cls = extraClass || 'inline-link';
             if (project.demoUrl) {
-                return '<a href="' + escapeHtml(project.demoUrl) + '" target="_blank" rel="noopener noreferrer" class="btn ' + extraClass + '"' + styleAttr + '>' +
-                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' +
-                    text.liveDemo +
-                '</a>';
+                return '<a href="' + escapeHtml(project.demoUrl) + '" target="_blank" rel="noopener noreferrer" class="' + cls + '"' + styleAttr + '>' +
+                    text.liveDemo + ' &#8599;</a>';
             }
             if (project.downloadUrl) {
-                return '<a href="' + escapeHtml(project.downloadUrl) + '" class="btn ' + extraClass + '"' + styleAttr + ' download>' +
-                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
-                    text.downloadPbix +
-                '</a>';
+                return '<a href="' + escapeHtml(project.downloadUrl) + '" class="' + cls + '"' + styleAttr + ' download>' +
+                    text.downloadPbix + '</a>';
             }
             if (project.docsUrl && project.githubUrl && project.githubUrl.slice(-4).toLowerCase() === '.pdf') {
-                return '<button type="button" class="btn ' + extraClass + '"' + styleAttr + ' data-action="open-pdf" data-pdf-url="' + escapeHtml(project.docsUrl) + '" data-pdf-title="' + escapeHtml(project.title) + '">' +
-                    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' +
-                    text.viewReport +
-                '</button>';
+                return '<button type="button" class="' + cls + '"' + styleAttr + ' data-action="open-pdf" data-pdf-url="' + escapeHtml(project.docsUrl) + '" data-pdf-title="' + escapeHtml(project.title) + '">' +
+                    text.viewReport + '</button>';
             }
-            return '<a href="' + escapeHtml(project.githubUrl) + '" target="_blank" rel="noopener noreferrer" class="btn ' + extraClass + '"' + styleAttr + '>' +
-                '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>' +
-                text.github +
-            '</a>';
+            return '<a href="' + escapeHtml(project.githubUrl) + '" target="_blank" rel="noopener noreferrer" class="' + cls + '"' + styleAttr + '>' +
+                text.github + ' &#8599;</a>';
         }
 
         function renderFeatured() {
@@ -458,13 +295,9 @@
 
             featuredList.forEach(function (project) {
                 var thumbHtml = project.thumbnail
-                    ? '<div class="project-card-thumb"><img src="' + escapeHtml(project.thumbnail) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></div>'
+                    ? '<a href="' + escapeHtml(project.demoUrl || project.githubUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card-thumb"><img src="' + escapeHtml(project.thumbnail) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></a>'
                     : '';
-                var highlightsHtml = (project.highlights && project.highlights.length)
-                    ? '<div class="featured-highlights">' + project.highlights.map(function (h) {
-                        return '<span class="highlight-pill">' + escapeHtml(h) + '</span>';
-                    }).join('') + '</div>'
-                    : '';
+                var techMeta = (project.technologies || []).slice(0, 4).join(', ');
 
                 var card = document.createElement('article');
                 card.className = 'featured-card';
@@ -472,14 +305,13 @@
                     thumbHtml +
                     '<div class="project-card-header">' +
                         '<div class="project-card-category">' + escapeHtml(project.category) + '</div>' +
-                        (project.demoUrl ? '<span class="badge-live">' + text.liveBadge + '</span>' : '') +
+                        '<span class="project-tech-meta">' + escapeHtml(techMeta) + '</span>' +
                     '</div>' +
                     '<h3 class="project-card-title">' + escapeHtml(project.title) + '</h3>' +
-                    highlightsHtml +
                     '<p class="project-card-desc">' + escapeHtml(project.description) + '</p>' +
                     '<div class="project-card-actions">' +
-                        '<button type="button" class="btn btn-primary" data-project-id="' + project.id + '">' + text.viewDetails + '</button>' +
-                        buildPrimaryAction(project, 'btn-secondary', '') +
+                        '<button type="button" class="inline-link inline-link-strong" data-project-id="' + project.id + '">' + text.viewDetails + '</button>' +
+                        buildPrimaryAction(project, 'inline-link', '') +
                     '</div>';
                 featuredGrid.appendChild(card);
             });
@@ -536,12 +368,10 @@
             if (tableBody) tableBody.innerHTML = '';
 
             filteredProjects.forEach(function (project) {
-                var liveBadgeHtml = project.demoUrl
-                    ? '<span class="badge-live">' + text.liveBadge + '</span>'
-                    : '';
                 var thumbHtml = project.thumbnail
-                    ? '<div class="project-card-thumb"><img src="' + escapeHtml(project.thumbnail) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></div>'
+                    ? '<a href="' + escapeHtml(project.demoUrl || project.githubUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card-thumb"><img src="' + escapeHtml(project.thumbnail) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></a>'
                     : '';
+                var techInline = (project.technologies || []).slice(0, 5).join(', ');
 
                 var card = document.createElement('article');
                 card.className = 'project-card';
@@ -549,20 +379,15 @@
                     thumbHtml +
                     '<div class="project-card-header">' +
                         '<div class="project-card-category">' + escapeHtml(project.category) + '</div>' +
-                        liveBadgeHtml +
                     '</div>' +
                     '<h3 class="project-card-title">' + escapeHtml(project.title) + '</h3>' +
+                    '<p class="project-tech-inline">' + escapeHtml(techInline) + '</p>' +
                     '<p class="project-card-desc">' + escapeHtml(project.description) + '</p>' +
-                    '<div class="project-tag-list">' +
-                        project.technologies.map(function (tech) {
-                            return '<span class="tag-item">' + escapeHtml(tech) + '</span>';
-                        }).join('') +
-                    '</div>' +
                     '<div class="project-card-actions">' +
-                        '<button type="button" class="btn btn-primary" data-project-id="' + project.id + '">' +
+                        '<button type="button" class="inline-link inline-link-strong" data-project-id="' + project.id + '">' +
                             text.viewDetails +
                         '</button>' +
-                        buildPrimaryAction(project, 'btn-secondary', '') +
+                        buildPrimaryAction(project, 'inline-link', '') +
                     '</div>';
                 projectGrid.appendChild(card);
 
@@ -571,26 +396,17 @@
                     tr.innerHTML =
                         '<td><span class="table-id-badge">#' + String(project.id).padStart(2, '0') + '</span></td>' +
                         '<td>' +
-                            '<div class="table-proj-title">' + escapeHtml(project.title) + liveBadgeHtml + '</div>' +
+                            '<div class="table-proj-title">' + escapeHtml(project.title) + '</div>' +
                             '<div class="table-proj-desc">' + escapeHtml(project.description) + '</div>' +
                         '</td>' +
                         '<td><span class="table-domain-tag">' + escapeHtml(project.category) + '</span></td>' +
-                        '<td>' +
-                            '<div style="display:flex;flex-wrap:wrap;gap:0.3rem;max-width:260px;">' +
-                                project.technologies.slice(0, 3).map(function (tech) {
-                                    return '<span class="tag-item" style="font-size:0.7rem;padding:0.1rem 0.4rem;">' + escapeHtml(tech) + '</span>';
-                                }).join('') +
-                                (project.technologies.length > 3
-                                    ? '<span class="tag-item" style="font-size:0.7rem;padding:0.1rem 0.4rem;">+' + (project.technologies.length - 3) + '</span>'
-                                    : '') +
-                            '</div>' +
-                        '</td>' +
+                        '<td><span class="table-tech-text">' + escapeHtml((project.technologies || []).slice(0, 4).join(', ')) + '</span></td>' +
                         '<td>' +
                             '<div class="table-actions">' +
-                                '<button type="button" class="btn btn-secondary" style="padding:0.35rem 0.65rem;font-size:0.78rem;" data-project-id="' + project.id + '">' +
+                                '<button type="button" class="inline-link inline-link-strong" data-project-id="' + project.id + '">' +
                                     text.details +
                                 '</button>' +
-                                buildPrimaryAction(project, 'btn-primary', 'padding:0.35rem 0.65rem;font-size:0.78rem;') +
+                                buildPrimaryAction(project, 'inline-link', '') +
                             '</div>' +
                         '</td>';
                     tableBody.appendChild(tr);
@@ -629,6 +445,11 @@
                     project.title.toLowerCase().indexOf(searchTerm) !== -1 ||
                     project.description.toLowerCase().indexOf(searchTerm) !== -1 ||
                     (project.details && project.details.toLowerCase().indexOf(searchTerm) !== -1) ||
+                    (project.overview && (
+                        (project.overview.what && project.overview.what.toLowerCase().indexOf(searchTerm) !== -1) ||
+                        (project.overview.how && project.overview.how.toLowerCase().indexOf(searchTerm) !== -1) ||
+                        (project.overview.stack && project.overview.stack.toLowerCase().indexOf(searchTerm) !== -1)
+                    )) ||
                     project.category.toLowerCase().indexOf(searchTerm) !== -1 ||
                     project.technologies.some(function (t) { return t.toLowerCase().indexOf(searchTerm) !== -1; });
 
@@ -708,11 +529,14 @@
                 '</button>'
             );
 
+            var galleryItems = (project.gallery && project.gallery.length)
+                ? project.gallery
+                : (project.thumbnail ? [{ src: project.thumbnail, caption: project.title }] : []);
             var galleryHtml = '';
-            if (project.gallery && project.gallery.length) {
+            if (galleryItems.length) {
                 galleryHtml =
                     '<div class="modal-gallery">' +
-                        project.gallery.map(function (item) {
+                        galleryItems.map(function (item) {
                             return '<a class="modal-gallery-item" href="' + escapeHtml(item.src) + '" target="_blank" rel="noopener noreferrer">' +
                                 '<img src="' + escapeHtml(item.src) + '" alt="' + escapeHtml(item.caption) + '" loading="lazy">' +
                                 '<div class="modal-gallery-caption">' + escapeHtml(item.caption) + '</div>' +
@@ -722,25 +546,39 @@
             }
 
             var caseStudyHtml = '';
-            if (project.caseStudy) {
+            if (project.caseStudy && project.caseStudy.impact) {
                 caseStudyHtml =
-                    '<div class="case-study-grid">' +
-                        '<div class="case-study-box"><div class="case-study-label">' + text.caseProblem + '</div><div class="case-study-text">' + escapeHtml(project.caseStudy.problem) + '</div></div>' +
-                        '<div class="case-study-box"><div class="case-study-label">' + text.caseSolution + '</div><div class="case-study-text">' + escapeHtml(project.caseStudy.solution) + '</div></div>' +
-                        '<div class="case-study-box"><div class="case-study-label">' + text.caseImpact + '</div><div class="case-study-text">' + escapeHtml(project.caseStudy.impact) + '</div></div>' +
+                    '<div class="project-breakdown-item" style="margin-top:0.65rem;">' +
+                        '<div class="project-breakdown-label">' + text.caseImpact + '</div>' +
+                        '<p class="project-breakdown-text">' + escapeHtml(project.caseStudy.impact) + '</p>' +
+                    '</div>';
+            }
+
+            var overviewHtml = '';
+            if (project.overview) {
+                overviewHtml =
+                    '<div class="project-breakdown">' +
+                        '<div class="project-breakdown-item">' +
+                            '<div class="project-breakdown-label">' + text.overviewWhat + '</div>' +
+                            '<p class="project-breakdown-text">' + escapeHtml(project.overview.what) + '</p>' +
+                        '</div>' +
+                        '<div class="project-breakdown-item">' +
+                            '<div class="project-breakdown-label">' + text.overviewHow + '</div>' +
+                            '<p class="project-breakdown-text">' + escapeHtml(project.overview.how) + '</p>' +
+                        '</div>' +
+                        '<div class="project-breakdown-item">' +
+                            '<div class="project-breakdown-label">' + text.overviewStack + '</div>' +
+                            '<p class="project-breakdown-text">' + escapeHtml(project.overview.stack) + '</p>' +
+                        '</div>' +
                     '</div>';
             }
 
             modalTitle.textContent = project.title;
             modalContent.innerHTML =
-                '<div class="project-card-category" style="margin-bottom:0.8rem;">' + escapeHtml(project.category) + '</div>' +
-                '<div class="project-tag-list">' +
-                    project.technologies.map(function (tech) {
-                        return '<span class="tag-item">' + escapeHtml(tech) + '</span>';
-                    }).join('') +
-                '</div>' +
+                '<div class="project-card-category" style="margin-bottom:0.35rem;">' + escapeHtml(project.category) + '</div>' +
+                '<p class="modal-tech-line">' + escapeHtml((project.technologies || []).join(', ')) + '</p>' +
+                (overviewHtml || ('<p class="modal-desc">' + escapeHtml(project.details || project.description) + '</p>')) +
                 caseStudyHtml +
-                '<p class="modal-desc">' + escapeHtml(project.details || project.description) + '</p>' +
                 galleryHtml +
                 '<div class="project-modal-actions">' + actions.join('') + '</div>';
 
@@ -892,7 +730,7 @@
             featuredHost.innerHTML = featuredItems.map(function (item) {
                 return '<a href="' + escapeHtml(item.url) + '" class="featured-cert-card" data-cert-title="' + escapeHtml(item.title) + '">' +
                     '<div class="featured-cert-top">' +
-                        '<span class="cert-issuer-tag">' + escapeHtml(item.issuer || 'Verified') + '</span>' +
+                        (item.issuer ? '<span class="cert-issuer-tag">' + escapeHtml(item.issuer) + '</span>' : '') +
                         '<svg class="cert-pdf-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>' +
                     '</div>' +
                     '<div class="featured-cert-title">' + escapeHtml(item.title) + '</div>' +
@@ -1030,7 +868,6 @@
         var projects = (window.PORTFOLIO_PROJECTS && window.PORTFOLIO_PROJECTS[lang]) || [];
         var certificates = (window.PORTFOLIO_CERTIFICATES && window.PORTFOLIO_CERTIFICATES[lang]) || [];
 
-        initVectorField();
         initThemeAndLang(lang);
         initNavigation();
         initProjects(projects, text);

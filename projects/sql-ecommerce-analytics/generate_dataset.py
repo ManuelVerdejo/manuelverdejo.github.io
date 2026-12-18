@@ -8,17 +8,20 @@ import pandas as pd
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
-def generate_datasets(seed: int = 42) -> dict[str, Path]:
+def generate_datasets(data_dir: Path | None = None, seed: int = 42) -> dict[str, Path]:
     rng = np.random.default_rng(seed)
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    target_dir = Path(data_dir) if data_dir is not None else DATA_DIR
+    target_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Customers (600 rows, ~4% missing region)
     regions = ["Madrid", "Cataluña", "Andalucía", "Valencia", "País Vasco", "Galicia"]
     segments = ["Consumer", "SMB", "Enterprise"]
     cust_rows = []
+    signup_map = {}
     base_signup = datetime(2023, 6, 1)
     for cid in range(1, 601):
         signup = base_signup + timedelta(days=int(rng.integers(0, 540)))
+        signup_map[cid] = signup
         reg = None if rng.random() < 0.04 else str(rng.choice(regions, p=[0.28, 0.24, 0.18, 0.14, 0.09, 0.07]))
         seg = str(rng.choice(segments, p=[0.62, 0.26, 0.12]))
         cust_rows.append({
@@ -56,6 +59,7 @@ def generate_datasets(seed: int = 42) -> dict[str, Path]:
 
     # 3. Orders (3,200 unique orders across 2024-01-01 to 2025-12-31 + ~45 duplicates)
     start_dt = datetime(2024, 1, 1)
+    end_dt = datetime(2025, 12, 31)
     # Give core customers higher repeat propensity for realistic RFM & cohorts
     cust_weights = rng.pareto(1.8, size=600) + 0.3
     cust_weights /= cust_weights.sum()
@@ -64,9 +68,11 @@ def generate_datasets(seed: int = 42) -> dict[str, Path]:
     valid_order_ids = []
     for oid in range(1, 3201):
         cid = int(rng.choice(np.arange(1, 601), p=cust_weights))
-        # Slight upward seasonal trend over 24 months
-        day_offset = int(np.clip(rng.beta(1.25, 1.0) * 729, 0, 729))
-        odate = start_dt + timedelta(days=day_offset)
+        min_order_dt = max(start_dt, signup_map[cid])
+        span_days = max(1, (end_dt - min_order_dt).days)
+        # Slight upward seasonal trend within valid post-signup window
+        day_offset = int(np.clip(rng.beta(1.25, 1.0) * span_days, 0, span_days))
+        odate = min_order_dt + timedelta(days=day_offset)
         status = str(rng.choice(["completed", "cancelled", "refunded"], p=[0.91, 0.06, 0.03]))
         updated = odate + timedelta(hours=int(rng.integers(1, 48)))
         row = {
@@ -128,10 +134,10 @@ def generate_datasets(seed: int = 42) -> dict[str, Path]:
     items_df = pd.DataFrame(item_rows)
 
     paths = {
-        "customers": DATA_DIR / "customers.csv",
-        "products": DATA_DIR / "products.csv",
-        "orders": DATA_DIR / "orders.csv",
-        "order_items": DATA_DIR / "order_items.csv",
+        "customers": target_dir / "customers.csv",
+        "products": target_dir / "products.csv",
+        "orders": target_dir / "orders.csv",
+        "order_items": target_dir / "order_items.csv",
     }
     customers_df.to_csv(paths["customers"], index=False)
     products_df.to_csv(paths["products"], index=False)

@@ -24,12 +24,12 @@ jobs:
           node-version: '20'
 
       - name: Install Python test dependencies
-        run: pip install numpy pandas scikit-learn pytest
+        run: pip install numpy pandas scikit-learn scipy pyyaml pytest
 
       - name: Run portfolio validation suite
         run: python scripts/validate_portfolio.py
 
-      - name: Run SQL & Logistics automated tests
+      - name: Run all project pytest suites
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-        run: pytest projects/sql-ecommerce-analytics/tests projects/logistics-fleet-analytics/tests -p no:cacheprovider -v
+        run: pytest projects -p no:cacheprovider -v

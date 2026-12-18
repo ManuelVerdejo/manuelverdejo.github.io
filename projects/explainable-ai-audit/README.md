@@ -23,6 +23,6 @@ Comprehensive Trustworthy AI (TAI) auditing system built around **TabNet** on a 
 
 ## Quick Start
 ```bash
-bash setup.sh
+pip install -r requirements.txt
 python run_main.py
 ```

@@ -3,11 +3,29 @@ Generador de Dashboard Interactivo
 Basado en Dash/Plotly
 """
 
+import html as html_lib
 import logging
 from pathlib import Path
 from typing import Dict, Optional
 
 logger = logging.getLogger(__name__)
+
+
+def extract_max_dp_diff(fairness_metrics: Dict) -> float:
+    """Extrae la máxima brecha absoluta de paridad demográfica en fairness_metrics anidado."""
+    diffs = []
+    for attr_metrics in (fairness_metrics or {}).values():
+        if not isinstance(attr_metrics, dict):
+            continue
+        if 'difference' in attr_metrics:
+            diffs.append(abs(float(attr_metrics['difference'])))
+            continue
+        for comp_values in attr_metrics.values():
+            if isinstance(comp_values, dict):
+                dp = comp_values.get('demographic_parity', {})
+                if isinstance(dp, dict) and 'difference' in dp:
+                    diffs.append(abs(float(dp['difference'])))
+    return max(diffs) if diffs else 0.0
 
 
 class DashboardGenerator:
@@ -60,7 +78,7 @@ class DashboardGenerator:
                     
                     html.Div([
                         html.H3("Sesgo Detectado"),
-                        html.P(f"Diferencia: {self.results.get('fairness', {}).get('fairness_metrics', {}).get('demographic_parity', {}).get('difference', 0):.3f}")
+                        html.P(f"Diferencia DP max: {extract_max_dp_diff(self.results.get('fairness', {}).get('fairness_metrics', {})):.3f}")
                     ], style={'width': '23%', 'display': 'inline-block', 'marginRight': '2%'}),
                     
                     html.Div([
@@ -108,68 +126,38 @@ class DashboardGenerator:
             return None
     
     def save_static_html(self, path: str):
-        """
-        Guarda el dashboard como HTML estático
-        
-        Args:
-            path: Ruta de salida
-        """
+        """Guarda el dashboard con las métricas reales del pipeline como HTML estático."""
         logger.info(f"Guardando dashboard en: {path}")
-        
         Path(path).parent.mkdir(parents=True, exist_ok=True)
+        auc_val = self.results.get('metrics', {}).get('auc', 0.0)
+        shap_fid = self.results.get('xai_quality', {}).get('fidelity', {}).get('shap', 0.0)
+        dp_diff = extract_max_dp_diff(self.results.get('fairness', {}).get('fairness_metrics', {}))
+        stab_val = self.results.get('xai_quality', {}).get('stability', {}).get('average_stability', 0.0)
         
-        # Crear HTML simple
-        html_content = """
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>Dashboard XAI</title>
-            <style>
-                body { font-family: Arial; margin: 20px; }
-                h1 { color: #333; }
-                .metric { 
-                    display: inline-block; 
-                    width: 23%; 
-                    margin: 1%; 
-                    padding: 15px; 
-                    background: #f0f0f0; 
-                    border-radius: 5px;
-                }
-            </style>
-        </head>
-        <body>
-            <h1>📊 Dashboard XAI - Auditoría de Modelos</h1>
-            
-            <div class="metric">
-                <h3>Métricas del Modelo</h3>
-                <p>AUC: 0.89</p>
-            </div>
-            
-            <div class="metric">
-                <h3>Fidelidad SHAP</h3>
-                <p>Score: 0.92</p>
-            </div>
-            
-            <div class="metric">
-                <h3>Sesgo Detectado</h3>
-                <p>Diferencia: 0.16</p>
-            </div>
-            
-            <div class="metric">
-                <h3>Estabilidad</h3>
-                <p>Score: 0.89</p>
-            </div>
-            
-            <hr>
-            <p><strong>Dashboard generado automáticamente</strong></p>
-            <p>Para una experiencia interactiva, instala Dash: pip install dash plotly</p>
-        </body>
-        </html>
-        """
-        
+        html_content = f"""<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard XAI</title>
+    <style>
+        body {{ font-family: Arial, sans-serif; margin: 20px; }}
+        h1 {{ color: #333; }}
+        .metric {{ display: inline-block; width: 22%; margin: 1%; padding: 15px; background: #f0f0f0; border-radius: 5px; }}
+    </style>
+</head>
+<body>
+    <h1>Dashboard XAI - Auditoría de Modelos</h1>
+    <div class="metric"><h3>Métricas del Modelo</h3><p>AUC: {auc_val:.3f}</p></div>
+    <div class="metric"><h3>Fidelidad SHAP</h3><p>Score: {shap_fid:.3f}</p></div>
+    <div class="metric"><h3>Sesgo Detectado</h3><p>Diferencia DP max: {dp_diff:.3f}</p></div>
+    <div class="metric"><h3>Estabilidad</h3><p>Score: {stab_val:.3f}</p></div>
+    <hr>
+    <p><strong>Dashboard generado automáticamente</strong></p>
+</body>
+</html>
+"""
         with open(path, 'w', encoding='utf-8') as f:
             f.write(html_content)
-        
         logger.info(f"✓ Dashboard guardado en: {path}")
 
 
@@ -201,6 +189,6 @@ class DashboardServer:
         app = self.dashboard_gen.create_app()
         
         if app:
-            app.run_server(host=self.host, port=self.port, debug=debug)
+            app.run(host=self.host, port=self.port, debug=debug)
         else:
             logger.error("No se pudo crear la aplicación Dash")

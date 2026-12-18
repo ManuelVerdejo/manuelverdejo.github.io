@@ -42,9 +42,7 @@ class DiCEGenerator:
         self.feature_names = list(X_train.columns)
         
         # Configurar atributos inmutables
-        self.immutable_features = immutable_features or []
-        if protected_attributes:
-            self.immutable_features.extend(protected_attributes)
+        self.immutable_features = list(dict.fromkeys((immutable_features or []) + (protected_attributes or [])))
         
         # Identificar features continuas vs categóricas
         if continuous_features:
@@ -122,6 +120,7 @@ class DiCEGenerator:
         # Generar contrafactuales usando diferentes estrategias
         counterfactuals = []
         
+        original_dict = X_instance.iloc[0].to_dict()
         # Estrategia 1: Búsqueda en vecindario
         cf_neighborhood = self._generate_by_neighborhood(
             X_instance,
@@ -149,6 +148,10 @@ class DiCEGenerator:
                 n_samples=total_CFs - len(counterfactuals)
             )
             counterfactuals.extend(cf_genetic)
+        
+        for cf in counterfactuals:
+            cf.setdefault('original', original_dict)
+            cf.setdefault('target_class', target_class)
         
         # Seleccionar los mejores contrafactuales
         counterfactuals = self._select_diverse_counterfactuals(
@@ -220,34 +223,30 @@ class DiCEGenerator:
         """Genera contrafactuales mediante optimización por gradiente"""
         counterfactuals = []
         
+        rng = np.random.default_rng(42)
         for sample_idx in range(n_samples):
-            # Inicializar con la instancia original + ruido
-            X_cf = X_instance.values.copy()
-            X_cf = X_cf + np.random.normal(0, 0.1, X_cf.shape)
+            X_cf = X_instance.values.copy().astype(float)
+            noise = rng.normal(0, 0.1, X_cf.shape)
+            for i, feature in enumerate(self.feature_names):
+                if feature not in self.immutable_features:
+                    X_cf[0, i] += noise[0, i]
             
             for iteration in range(max_iterations):
-                # Predicción actual
                 X_cf_df = pd.DataFrame(X_cf, columns=self.feature_names)
                 pred = self.model.predict_proba(X_cf_df)[0]
                 
-                # Si ya alcanzamos la clase objetivo, terminar
                 if (pred > 0.5 and target_class == 1) or (pred <= 0.5 and target_class == 0):
                     break
                 
-                # Aproximar gradiente numéricamente
                 gradient = self._numerical_gradient(X_cf, target_class)
                 
-                # Actualizar solo features mutables
                 for i, feature in enumerate(self.feature_names):
                     if feature not in self.immutable_features:
                         X_cf[0, i] -= learning_rate * gradient[i]
-                        
-                        # Aplicar límites
                         if feature in self.continuous_features:
                             stats = self.feature_stats[feature]
                             X_cf[0, i] = np.clip(X_cf[0, i], stats['min'], stats['max'])
             
-            # Validar contrafactual
             X_cf_df = pd.DataFrame(X_cf, columns=self.feature_names)
             pred = self.model.predict_proba(X_cf_df)[0]
             
@@ -255,29 +254,32 @@ class DiCEGenerator:
                 counterfactuals.append({
                     'values': X_cf_df.iloc[0].to_dict(),
                     'prediction': pred,
-                    'method': 'gradient'
+                    'method': 'gradient',
+                    'target_class': target_class,
                 })
         
         return counterfactuals
     
     def _numerical_gradient(self, X: np.ndarray, target_class: int, epsilon: float = 1e-4) -> np.ndarray:
-        """Calcula gradiente numérico"""
+        """Calcula gradiente numérico de descenso hacia target_class."""
         gradient = np.zeros(X.shape[1])
         
         X_df = pd.DataFrame(X, columns=self.feature_names)
         base_pred = self.model.predict_proba(X_df)[0]
         
-        for i in range(X.shape[1]):
+        for i, feature in enumerate(self.feature_names):
+            if feature in self.immutable_features:
+                continue
             X_plus = X.copy()
             X_plus[0, i] += epsilon
             X_plus_df = pd.DataFrame(X_plus, columns=self.feature_names)
             pred_plus = self.model.predict_proba(X_plus_df)[0]
             
-            # Gradiente en dirección del objetivo
-            if target_class == 1:
-                gradient[i] = (pred_plus - base_pred) / epsilon
-            else:
-                gradient[i] = -(pred_plus - base_pred) / epsilon
+            # Descenso de gradiente X -= lr * grad:
+            # Para target_class=1 maximizamos pred -> minimizamos -pred => grad = -d(pred)/dx
+            # Para target_class=0 minimizamos pred => grad = +d(pred)/dx
+            deriv = (pred_plus - base_pred) / epsilon
+            gradient[i] = -deriv if target_class == 1 else deriv
         
         return gradient
     
@@ -333,30 +335,40 @@ class DiCEGenerator:
             
             new_population = [population[i] for i in top_indices]
             
-            # Crossover y mutación
+            # Crossover y mutación respetando inmutables
             while len(new_population) < population_size:
                 parent1 = new_population[np.random.randint(len(new_population))]
                 parent2 = new_population[np.random.randint(len(new_population))]
                 
                 child = parent1.copy()
-                for i in range(child.shape[1]):
-                    if np.random.random() < 0.5:
+                for i, feature in enumerate(self.feature_names):
+                    if feature not in self.immutable_features and np.random.random() < 0.5:
                         child[0, i] = parent2[0, i]
                 
                 new_population.append(child)
             
             population = new_population
         
-        # Seleccionar mejores individuos
-        for individual in population[:n_samples]:
+        # Seleccionar los mejores individuos (ordenados por fitness final descendente)
+        final_fitness = []
+        for individual in population:
             ind_df = pd.DataFrame(individual, columns=self.feature_names)
+            pred = self.model.predict_proba(ind_df)[0]
+            class_fitness = pred if target_class == 1 else (1 - pred)
+            distance = np.linalg.norm(individual - X_instance.values)
+            final_fitness.append(0.7 * class_fitness + 0.3 / (1 + distance))
+        best_order = np.argsort(final_fitness)[::-1][:n_samples]
+
+        for idx in best_order:
+            ind_df = pd.DataFrame(population[idx], columns=self.feature_names)
             pred = self.model.predict_proba(ind_df)[0]
             
             if (pred > 0.5 and target_class == 1) or (pred <= 0.5 and target_class == 0):
                 counterfactuals.append({
                     'values': ind_df.iloc[0].to_dict(),
                     'prediction': pred,
-                    'method': 'genetic'
+                    'method': 'genetic',
+                    'target_class': target_class,
                 })
         
         return counterfactuals
@@ -428,61 +440,51 @@ class DiCEGenerator:
         
         return [candidates[i] for i in selected_indices]
     
-    def evaluate_quality(self, counterfactuals: List[Dict]) -> Dict:
+    def evaluate_quality(self, counterfactuals: List[Dict], X_instance: Optional[pd.DataFrame] = None) -> Dict:
         """
         Evalúa la calidad de los contrafactuales generados
-        
-        Args:
-            counterfactuals: Lista de contrafactuales
-            
-        Returns:
-            Métricas de calidad
         """
         if not counterfactuals:
             return {'error': 'No counterfactuals provided'}
         
-        # Métricas de proximidad
         proximities = []
         sparsities = []
         feasibilities = []
+        valid_count = 0
         
+        orig_row = X_instance.iloc[0].to_dict() if X_instance is not None else None
         for cf in counterfactuals:
-            cf_df = pd.DataFrame([cf['values']])
+            original = cf.get('original', orig_row)
+            changes = self._compute_changes(cf['values'], original_values=original)
             
-            # Calcular cambios
-            changes = self._compute_changes(cf['values'])
-            
-            # Proximidad
             distance = np.sum([abs(c['delta']) for c in changes])
             proximities.append(distance)
-            
-            # Sparsity
-            n_changes = len(changes)
-            sparsities.append(n_changes)
-            
-            # Feasibilidad (simulada)
-            feasibility = self._evaluate_feasibility(changes)
-            feasibilities.append(feasibility)
+            sparsities.append(len(changes))
+            feasibilities.append(self._evaluate_feasibility(changes))
+            target = cf.get('target_class', 1)
+            pred = cf['prediction']
+            if (pred > 0.5 and target == 1) or (pred <= 0.5 and target == 0):
+                valid_count += 1
         
-        # Diversidad entre contrafactuales
         diversity = self._compute_diversity(counterfactuals)
         
         return {
-            'mean_proximity': np.mean(proximities),
-            'mean_sparsity': np.mean(sparsities),
-            'mean_feasibility': np.mean(feasibilities),
-            'diversity_score': diversity,
+            'mean_proximity': float(np.mean(proximities)),
+            'mean_sparsity': float(np.mean(sparsities)),
+            'mean_feasibility': float(np.mean(feasibilities)),
+            'diversity_score': float(diversity),
             'n_counterfactuals': len(counterfactuals),
-            'validity_rate': sum([cf['prediction'] > 0.5 for cf in counterfactuals]) / len(counterfactuals)
+            'validity_rate': float(valid_count / len(counterfactuals))
         }
     
-    def _compute_changes(self, cf_values: Dict) -> List[Dict]:
-        """Calcula los cambios realizados"""
+    def _compute_changes(self, cf_values: Dict, original_values: Optional[Dict] = None) -> List[Dict]:
+        """Calcula los cambios realizados respecto a la instancia explicada."""
         changes = []
+        ref = original_values if original_values is not None else self.X_train.iloc[0].to_dict()
         
         for feature in self.feature_names:
             if feature not in self.immutable_features:
-                original = self.X_train[feature].iloc[0]  # Simplificado
+                original = ref[feature]
                 new_value = cf_values[feature]
                 
                 if original != new_value:
@@ -523,8 +525,10 @@ class DiCEGenerator:
         for change in changes:
             if change['feature'] in self.continuous_features:
                 stats = self.feature_stats[change['feature']]
-                normalized_change = abs(change['delta']) / (stats['max'] - stats['min'])
-                feasibility -= min(normalized_change * 1.5, 1.0)
+                span = stats['max'] - stats['min']
+                if span > 1e-12:
+                    normalized_change = abs(change['delta']) / span
+                    feasibility -= min(normalized_change * 1.5, 1.0)
         
         return max(feasibility, 1.0)
     
@@ -543,21 +547,16 @@ class DiCEGenerator:
         
         return np.mean(distances) if distances else 0.0
     
-    def compute_cfi(self, counterfactuals: List[Dict]) -> List[Dict]:
+    def compute_cfi(self, counterfactuals: List[Dict], X_instance: Optional[pd.DataFrame] = None) -> List[Dict]:
         """
         Calcula Counterfactual Feature Importance (CFI)
-        Similar a valores de Shapley pero para contrafactuales
-        
-        Args:
-            counterfactuals: Lista de contrafactuales
-            
-        Returns:
-            CFI scores para cada contrafactual
         """
         cfi_results = []
+        orig_row = X_instance.iloc[0].to_dict() if X_instance is not None else None
         
         for cf in counterfactuals:
-            changes = self._compute_changes(cf['values'])
+            original = cf.get('original', orig_row)
+            changes = self._compute_changes(cf['values'], original_values=original)
             
             if not changes:
                 cfi_results.append([])
@@ -763,17 +762,22 @@ def evaluate_counterfactual_robustness(
     # Analizar consistencia
     feature_changes = {}
     for cf in all_counterfactuals:
-        changes = dice_generator._compute_changes(cf['values'])
+        changes = dice_generator._compute_changes(cf['values'], original_values=X_instance.iloc[0].to_dict())
         for change in changes:
             feature = change['feature']
             if feature not in feature_changes:
                 feature_changes[feature] = []
             feature_changes[feature].append(change['delta'])
     
-    # Calcular varianza de cambios
-    variance_scores = {}
-    for feature, deltas in feature_changes.items():
-        variance_scores[feature] = np.std(deltas)
+    if not feature_changes:
+        return {
+            'n_total_generated': len(all_counterfactuals),
+            'mean_variance': 0.0,
+            'max_variance': 0.0,
+            'consistency_score': 1.0,
+        }
+    
+    variance_scores = {feature: float(np.std(deltas)) for feature, deltas in feature_changes.items()}
     
     return {
         'n_total_generated': len(all_counterfactuals),

@@ -6,43 +6,49 @@
     <title>Calculadora Coste-Beneficio y Comparador de Rutas Logísticas</title>
     <style>
         :root {
-            --bg: #0f131a; --surface: #171c26; --raised: #1f2533; --border: #262e3d;
-            --text: #f8fafc; --sec: #cbd5e1; --muted: #8b98ad;
-            --accent: #ea580c; --ok: #10b981; --warn: #f59e0b; --bad: #ef4444;
+            --bg: #ffffff; --surface: #ffffff; --raised: #f6f7f9; --border: #e5e7eb;
+            --text: #111827; --sec: #374151; --muted: #6b7280;
+            --accent: #1d4ed8; --ok: #15803d; --warn: #d97706; --bad: #dc2626; --blue: #1d4ed8;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
         a { color: inherit; text-decoration: none; }
-        .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 20; }
-        .topbar-inner { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
-        .btn { background: var(--raised); border: 1px solid var(--border); color: var(--text); padding: 0.48rem 0.9rem; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: inherit; }
-        .btn:hover { border-color: var(--accent); }
-        .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-        .container { max-width: 1180px; margin: 0 auto; padding: 1.75rem 1.5rem 3rem; }
-        .presets { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.5rem; align-items: center; }
+        .topbar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 20; }
+        .topbar-inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.45rem 0.85rem; border-radius: 5px; font-size: 0.84rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+        .btn:hover { border-color: var(--accent); color: var(--accent); }
+        .btn:focus-visible, .field input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .btn[aria-pressed="true"] { border-color: var(--accent); background: #f9ece6; color: #9a3412; }
+        .container { max-width: 1120px; margin: 0 auto; padding: 1.75rem 1.5rem 3rem; }
+        .presets { display: flex; flex-wrap: wrap; gap: 0.65rem; margin-bottom: 1.25rem; align-items: center; }
         .banner {
-            background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.4);
-            border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.5rem;
+            background: #eef6f0; border: 1px solid #c5dfd0;
+            border-radius: 6px; padding: 0.95rem 1.2rem; margin-bottom: 1.25rem;
             display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;
         }
-        .routes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
-        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.35rem; }
-        .card h2 { font-size: 1.05rem; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .banner.banner-warn { background: #fef9ec; border-color: #ebd494; }
+        .banner.banner-bad { background: #f9ece6; border-color: #e5bcae; }
+        .routes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.25rem; margin-bottom: 1.25rem; }
+        .card h2 { font-size: 1.02rem; margin-bottom: 0.9rem; display: flex; justify-content: space-between; align-items: center; }
         .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
-        .field label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.25rem; font-weight: 600; }
+        .field label { display: block; font-size: 0.77rem; color: var(--muted); margin-bottom: 0.25rem; font-weight: 600; }
         .field input {
-            width: 100%; background: var(--raised); border: 1px solid var(--border); color: var(--text);
-            padding: 0.5rem 0.7rem; border-radius: 8px; font-size: 0.9rem; font-family: inherit;
+            width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+            padding: 0.48rem 0.68rem; border-radius: 5px; font-size: 0.9rem; font-family: inherit;
         }
-        .field input:focus { outline: none; border-color: var(--accent); }
+        .field input:focus { border-color: var(--accent); outline: none; }
         .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px solid var(--border); }
-        .metric-box { background: var(--raised); border: 1px solid var(--border); border-radius: 8px; padding: 0.65rem 0.8rem; }
+        .metric-box { background: var(--raised); border: 1px solid var(--border); border-radius: 5px; padding: 0.65rem 0.8rem; }
         .metric-box span { display: block; font-size: 0.74rem; color: var(--muted); }
-        .metric-box strong { font-size: 1.08rem; font-family: monospace; }
-        .pill { padding: 0.16rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
-        .pill-ok { background: rgba(16,185,129,0.16); color: #34d399; }
-        .pill-warn { background: rgba(245,158,11,0.16); color: #fbbf24; }
-        .pill-bad { background: rgba(239,68,68,0.16); color: #f87171; }
+        .metric-box strong { font-size: 1.05rem; font-family: monospace; color: var(--text); }
+        .pill { padding: 0.14rem 0.52rem; border-radius: 4px; font-size: 0.74rem; font-weight: 600; }
+        .pill-ok { background: #eef6f0; color: #2f6f4e; }
+        .pill-warn { background: #fef9ec; color: #92400e; }
+        .pill-bad { background: #f9ece6; color: #9a3412; }
+        .stack-bar { display: flex; height: 14px; border-radius: 4px; overflow: hidden; border: 1px solid var(--border); margin: 0.4rem 0 0.75rem 0; }
+        .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; }
+        .fig-grid img { width: 100%; border: 1px solid var(--border); border-radius: 6px; background: #fff; display: block; }
     </style>
 </head>
 <body>
@@ -57,24 +63,24 @@
     </header>
 
     <main class="container">
-        <div class="presets">
+        <div class="presets" role="group" aria-label="Escenarios tipo">
             <span style="font-size:0.82rem;color:var(--muted);font-weight:700;text-transform:uppercase;">Escenarios tipo:</span>
-            <button type="button" class="btn" id="preset-highway">Autopista rápida vs. Nacional sin peaje</button>
-            <button type="button" class="btn" id="preset-heavy">Carga pesada vs. Ruta eco-eficiente</button>
-            <button type="button" class="btn" id="preset-intl">Corredor Internacional (Valencia–Lyon)</button>
+            <button type="button" class="btn" id="preset-highway" aria-pressed="true">Autopista rápida vs. Nacional sin peaje</button>
+            <button type="button" class="btn" id="preset-heavy" aria-pressed="false">Carga pesada vs. Ruta eco-eficiente</button>
+            <button type="button" class="btn" id="preset-intl" aria-pressed="false">Corredor Internacional (Valencia–Lyon, doble relevo)</button>
         </div>
 
-        <section class="banner" id="recommendation-banner">
+        <section class="banner" id="recommendation-banner" aria-live="polite">
             <div>
-                <div style="font-size:0.78rem;text-transform:uppercase;color:#34d399;font-weight:700;">Recomendación Operativa</div>
+                <div id="rec-kicker" style="font-size:0.78rem;text-transform:uppercase;color:#15803d;font-weight:700;">Recomendación Operativa</div>
                 <div style="font-size:1.05rem;font-weight:700;" id="rec-title">Calculando mejor alternativa...</div>
             </div>
-            <div style="font-family:monospace;font-size:1.1rem;font-weight:800;color:#34d399;" id="rec-savings"></div>
+            <div style="font-family:monospace;font-size:1.1rem;font-weight:800;color:#15803d;" id="rec-savings"></div>
         </section>
 
         <section class="routes-grid">
             <div class="card">
-                <h2><span>Ruta A (Principal)</span><span class="pill" id="a-alert">—</span></h2>
+                <h2><span>Ruta A (Principal)</span><span class="pill" id="a-alert" aria-live="polite">—</span></h2>
                 <div class="form-grid">
                     <div class="field"><label for="a-dist">Distancia (km)</label><input type="number" id="a-dist" value="625" min="1"></div>
                     <div class="field"><label for="a-cons">Consumo (L/100km)</label><input type="number" id="a-cons" value="31.5" step="0.1" min="5"></div>
@@ -94,7 +100,7 @@
             </div>
 
             <div class="card">
-                <h2><span>Ruta B (Alternativa)</span><span class="pill" id="b-alert">—</span></h2>
+                <h2><span>Ruta B (Alternativa)</span><span class="pill" id="b-alert" aria-live="polite">—</span></h2>
                 <div class="form-grid">
                     <div class="field"><label for="b-dist">Distancia (km)</label><input type="number" id="b-dist" value="668" min="1"></div>
                     <div class="field"><label for="b-cons">Consumo (L/100km)</label><input type="number" id="b-cons" value="33.2" step="0.1" min="5"></div>
@@ -113,30 +119,60 @@
                 </div>
             </div>
         </section>
+        <section class="card">
+            <h2><span>Desglose de Coste Operativo y Sensibilidad al Diésel</span><span style="font-family:monospace;font-size:0.85rem;color:var(--muted);" id="diesel-label">1.58 €/L</span></h2>
+            <div style="margin-bottom:1rem;">
+                <label for="diesel-slider" style="font-size:0.82rem;color:var(--sec);font-weight:600;">Simular variación del precio del diésel (ambas rutas): <input type="range" id="diesel-slider" min="1.20" max="2.20" step="0.02" value="1.58" style="vertical-align:middle;width:220px;margin-left:0.5rem;accent-color:var(--accent);"></label>
+            </div>
+            <div style="font-size:0.82rem;font-weight:600;">Ruta A — Estructura de Coste (<span id="bar-a-txt"></span>)</div>
+            <div class="stack-bar" id="bar-a"></div>
+            <div style="font-size:0.82rem;font-weight:600;">Ruta B — Estructura de Coste (<span id="bar-b-txt"></span>)</div>
+            <div class="stack-bar" id="bar-b"></div>
+            <div style="display:flex;gap:1.25rem;flex-wrap:wrap;font-size:0.78rem;font-family:monospace;color:var(--sec);margin-top:0.35rem;">
+                <span style="color:#dc2626;">■ Diésel (#dc2626)</span>
+                <span style="color:#1d4ed8;">■ Conductor (#1d4ed8)</span>
+                <span style="color:#d97706;">■ Peajes (#d97706)</span>
+                <span style="color:#0f766e;">■ Seguro y Mant. (#0f766e)</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2><span>Modelo ML de flota (1.500 trayectos, split 70/30)</span></h2>
+            <div class="fig-grid">
+                <a href="../figures/fuel_anomalies.svg" target="_blank" rel="noopener noreferrer"><img src="../figures/fuel_anomalies.svg" alt="Anomalías de consumo detectadas"></a>
+                <a href="../figures/route_profitability.svg" target="_blank" rel="noopener noreferrer"><img src="../figures/route_profitability.svg" alt="Rentabilidad por corredor logístico"></a>
+            </div>
+        </section>
     </main>
 
     <script>
         (function () {
+            function readNum(id, minVal) {
+                var raw = Number(document.getElementById(id).value);
+                if (!Number.isFinite(raw)) return minVal;
+                return Math.max(minVal, raw);
+            }
+
             function calcRoute(prefix) {
-                var dist = Math.max(1, Number(document.getElementById(prefix + '-dist').value) || 0);
-                var cons = Math.max(0, Number(document.getElementById(prefix + '-cons').value) || 0);
-                var price = Math.max(0, Number(document.getElementById(prefix + '-price').value) || 0);
-                var toll = Math.max(0, Number(document.getElementById(prefix + '-toll').value) || 0);
-                var hours = Math.max(0, Number(document.getElementById(prefix + '-hours').value) || 0);
-                var rate = Math.max(0, Number(document.getElementById(prefix + '-rate').value) || 0);
-                var ins = Math.max(0, Number(document.getElementById(prefix + '-ins').value) || 0);
-                var rev = Math.max(0, Number(document.getElementById(prefix + '-rev').value) || 0);
+                var dist = readNum(prefix + '-dist', 1);
+                var cons = readNum(prefix + '-cons', 5);
+                var price = readNum(prefix + '-price', 0.5);
+                var toll = readNum(prefix + '-toll', 0);
+                var hours = readNum(prefix + '-hours', 0.5);
+                var rate = readNum(prefix + '-rate', 10);
+                var ins = readNum(prefix + '-ins', 0);
+                var rev = readNum(prefix + '-rev', 0);
 
                 var liters = dist * (cons / 100);
                 var fuelCost = liters * price;
                 var totalCost = fuelCost + toll + (hours * rate) + ins;
                 var margin = rev - totalCost;
-                var marginPct = rev > 0 ? (margin / rev) * 100 : 0;
+                var marginLabel = rev > 0 ? ((margin / rev) * 100).toFixed(1) + '%' : 'N/A';
                 var co2Kg = liters * 2.68;
 
                 document.getElementById(prefix + '-cost').textContent = '€' + totalCost.toFixed(2);
                 document.getElementById(prefix + '-cpk').textContent = '€' + (totalCost / dist).toFixed(3) + '/km';
-                document.getElementById(prefix + '-margin').textContent = '€' + margin.toFixed(2) + ' (' + marginPct.toFixed(1) + '%)';
+                document.getElementById(prefix + '-margin').textContent = '€' + margin.toFixed(2) + ' (' + marginLabel + ')';
                 document.getElementById(prefix + '-co2').textContent = co2Kg.toFixed(0) + ' kg';
 
                 var alertEl = document.getElementById(prefix + '-alert');
@@ -151,33 +187,80 @@
                     alertEl.className = 'pill pill-ok';
                 }
 
-                return { totalCost: totalCost, margin: margin, co2Kg: co2Kg };
+                return { totalCost: totalCost, margin: margin, co2Kg: co2Kg, fuelCost: fuelCost, driverCost: hours * rate, toll: toll, ins: ins };
+            }
+
+            function renderBar(elId, txtId, r) {
+                var tot = Math.max(r.totalCost, 1);
+                var pFuel = r.fuelCost / tot * 100, pDrv = r.driverCost / tot * 100, pToll = r.toll / tot * 100, pIns = r.ins / tot * 100;
+                document.getElementById(elId).innerHTML =
+                    '<div style="width:' + pFuel.toFixed(1) + '%;background:#dc2626;" title="Diésel"></div>' +
+                    '<div style="width:' + pDrv.toFixed(1) + '%;background:#1d4ed8;" title="Conductor"></div>' +
+                    '<div style="width:' + pToll.toFixed(1) + '%;background:#d97706;" title="Peajes"></div>' +
+                    '<div style="width:' + pIns.toFixed(1) + '%;background:#0f766e;" title="Seguro y Mant."></div>';
+                document.getElementById(txtId).textContent = 'Diésel ' + pFuel.toFixed(0) + '% · Conductor ' + pDrv.toFixed(0) + '% · Peajes ' + pToll.toFixed(0) + '%';
             }
 
             function updateAll() {
                 var a = calcRoute('a');
                 var b = calcRoute('b');
+                renderBar('bar-a', 'bar-a-txt', a);
+                renderBar('bar-b', 'bar-b-txt', b);
                 var diff = a.margin - b.margin;
+                var banner = document.getElementById('recommendation-banner');
+                var kicker = document.getElementById('rec-kicker');
                 var titleEl = document.getElementById('rec-title');
                 var savEl = document.getElementById('rec-savings');
+                var bothLoss = a.margin < 0 && b.margin < 0;
 
-                if (Math.abs(diff) < 1) {
+                if (bothLoss) {
+                    banner.className = 'banner banner-bad';
+                    kicker.style.color = '#9a3412';
+                    savEl.style.color = '#9a3412';
+                    if (Math.abs(diff) < 1) {
+                        titleEl.textContent = 'Ambas rutas generan pérdidas equivalentes — revisar tarifa';
+                        savEl.textContent = 'Margen máx: €' + Math.max(a.margin, b.margin).toFixed(2);
+                    } else if (diff > 0) {
+                        titleEl.textContent = 'Ambas rutas generan pérdidas; Ruta A minimiza el déficit';
+                        savEl.textContent = '€' + diff.toFixed(2) + ' menor pérdida vs. B';
+                    } else {
+                        titleEl.textContent = 'Ambas rutas generan pérdidas; Ruta B minimiza el déficit';
+                        savEl.textContent = '€' + Math.abs(diff).toFixed(2) + ' menor pérdida vs. A';
+                    }
+                } else if (Math.abs(diff) < 1) {
+                    banner.className = 'banner banner-warn';
+                    kicker.style.color = '#92400e';
+                    savEl.style.color = '#92400e';
                     titleEl.textContent = 'Ambas rutas ofrecen rentabilidad equivalente';
                     savEl.textContent = 'Diferencia < €1.00';
                 } else if (diff > 0) {
+                    banner.className = 'banner';
+                    kicker.style.color = '#15803d';
+                    savEl.style.color = '#15803d';
                     titleEl.textContent = 'Ruta A (Principal) maximiza el margen neto del servicio';
                     savEl.textContent = '+€' + diff.toFixed(2) + ' ahorro/beneficio vs. B';
                 } else {
+                    banner.className = 'banner';
+                    kicker.style.color = '#15803d';
+                    savEl.style.color = '#15803d';
                     titleEl.textContent = 'Ruta B (Alternativa) maximiza el margen neto del servicio';
                     savEl.textContent = '+€' + Math.abs(diff).toFixed(2) + ' ahorro/beneficio vs. A';
                 }
             }
 
-            function applyPreset(cfg) {
+            function setPressed(activeId) {
+                ['preset-highway', 'preset-heavy', 'preset-intl'].forEach(function (id) {
+                    var btn = document.getElementById(id);
+                    if (btn) btn.setAttribute('aria-pressed', id === activeId ? 'true' : 'false');
+                });
+            }
+
+            function applyPreset(cfg, btnId) {
                 Object.keys(cfg).forEach(function (id) {
                     var el = document.getElementById(id);
                     if (el) el.value = cfg[id];
                 });
+                setPressed(btnId);
                 updateAll();
             }
 
@@ -185,23 +268,34 @@
                 applyPreset({
                     'a-dist': 625, 'a-cons': 31.5, 'a-price': 1.58, 'a-toll': 72, 'a-hours': 7.8, 'a-rate': 31.5, 'a-ins': 105, 'a-rev': 910,
                     'b-dist': 668, 'b-cons': 33.2, 'b-price': 1.58, 'b-toll': 14, 'b-hours': 9.1, 'b-rate': 31.5, 'b-ins': 112, 'b-rev': 910
-                });
+                }, 'preset-highway');
             });
             document.getElementById('preset-heavy').addEventListener('click', function () {
                 applyPreset({
                     'a-dist': 455, 'a-cons': 39.2, 'a-price': 1.54, 'a-toll': 24, 'a-hours': 6.2, 'a-rate': 31.5, 'a-ins': 88, 'a-rev': 720,
                     'b-dist': 470, 'b-cons': 32.0, 'b-price': 1.54, 'b-toll': 24, 'b-hours': 6.3, 'b-rate': 31.5, 'b-ins': 88, 'b-rev': 720
-                });
+                }, 'preset-heavy');
             });
             document.getElementById('preset-intl').addEventListener('click', function () {
                 applyPreset({
                     'a-dist': 1040, 'a-cons': 32.5, 'a-price': 1.62, 'a-toll': 118, 'a-hours': 13.0, 'a-rate': 33.0, 'a-ins': 168, 'a-rev': 1560,
                     'b-dist': 1110, 'b-cons': 31.0, 'b-price': 1.62, 'b-toll': 55, 'b-hours': 14.5, 'b-rate': 33.0, 'b-ins': 175, 'b-rev': 1560
-                });
+                }, 'preset-intl');
             });
 
-            document.querySelectorAll('input').forEach(function (inp) {
-                inp.addEventListener('input', updateAll);
+            document.getElementById('diesel-slider').addEventListener('input', function (e) {
+                var p = Number(e.target.value).toFixed(2);
+                document.getElementById('a-price').value = p;
+                document.getElementById('b-price').value = p;
+                document.getElementById('diesel-label').textContent = p + ' €/L';
+                setPressed('');
+                updateAll();
+            });
+            document.querySelectorAll('.routes-grid input').forEach(function (inp) {
+                inp.addEventListener('input', function () {
+                    setPressed('');
+                    updateAll();
+                });
             });
             updateAll();
         })();

@@ -17,16 +17,17 @@ deploy_to_production <- function(environment = "production") {
   
   # 2. Validar datos
   log_info("Validando datos...")
-  validation <- validate_and_report(tar_read(data_integrated))
-  
-  if (!validation$passed) {
+  agent <- create_validation_agent(tar_read(engineered_data)) %>%
+    pointblank::interrogate()
+
+  if (!pointblank::all_passed(agent)) {
     stop("❌ Validación de datos falló. Deployment abortado.")
   }
-  
+
   # 3. Verificar métricas del modelo
   log_info("Verificando métricas del modelo...")
-  metrics <- tar_read(accuracy_metrics) %>%
-    filter(.model_desc == "ensemble_stack")
+  metrics <- tar_read(metrics) %>%
+    slice(1)
   
   if (metrics$rmse > 0.5) {
     warning("⚠ RMSE por encima del umbral. Considerar reentrenamiento.")
@@ -54,13 +55,14 @@ deploy_to_production <- function(environment = "production") {
     account = cfg$account
   )
   
-  # 7. Notificar éxito
-  send_alert_email(
-    subject = glue("✓ Deployment exitoso a {environment}"),
-    body = glue("
+  # 7. Notificar éxito (si hay destinatarios configurados)
+  if (length(cfg$notification_emails) > 0 && nzchar(cfg$notification_emails[1])) {
+    send_alert_email(
+      subject = glue("✓ Deployment exitoso a {environment}"),
+      body = glue("
 El sistema ha sido desplegado exitosamente a **{environment}**
 
-**Métricas del modelo**:
+**Métricas del modelo** ({metrics$model}):
 - RMSE: {round(metrics$rmse, 4)}
 - R²: {round(metrics$rsq, 4)}
 
@@ -69,9 +71,10 @@ El sistema ha sido desplegado exitosamente a **{environment}**
 - API: {cfg$api_url}
 
 **Timestamp**: {Sys.time()}
-    "),
-    recipients = cfg$notification_emails
-  )
+      "),
+      recipients = cfg$notification_emails
+    )
+  }
   
   log_info(glue("✓ Deployment completado exitosamente a {environment}"))
   

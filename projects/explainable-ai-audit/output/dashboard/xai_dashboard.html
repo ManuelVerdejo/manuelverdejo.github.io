@@ -9,19 +9,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-page: #0f131a;
-            --bg-surface: #171c26;
-            --bg-raised: #1f2533;
-            --border: #262e3d;
-            --text-primary: #f8fafc;
-            --text-secondary: #cbd5e1;
-            --text-muted: #8b98ad;
-            --accent: #ea580c;
-            --accent-soft: rgba(234, 88, 12, 0.14);
-            --accent-text: #fb923c;
-            --green: #10b981;
-            --red: #ef4444;
-            --amber: #f59e0b;
+            --bg-page: #ffffff;
+            --bg-surface: #ffffff;
+            --bg-raised: #f6f7f9;
+            --border: #e5e7eb;
+            --text-primary: #111827;
+            --text-secondary: #374151;
+            --text-muted: #6b7280;
+            --accent: #1d4ed8;
+            --accent-soft: #eff6ff;
+            --accent-text: #1e40af;
+            --green: #15803d;
+            --red: #dc2626;
+            --amber: #d97706;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -66,8 +66,8 @@
             transition: border-color 0.15s ease, background 0.15s ease;
         }
         .btn:hover { border-color: var(--accent); }
-        .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-        .btn-primary:hover { background: #c2410c; }
+        .btn-primary { background: var(--text-primary); border-color: var(--text-primary); color: var(--bg-page); }
+        .btn-primary:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
         .container { max-width: 1200px; margin: 0 auto; padding: 1.75rem 1.5rem 3rem; }
         .kpi-grid {
             display: grid;
@@ -78,8 +78,7 @@
         .kpi-card {
             background: var(--bg-surface);
             border: 1px solid var(--border);
-            border-left: 4px solid var(--accent);
-            border-radius: 10px;
+            border-radius: 6px;
             padding: 1.1rem 1.25rem;
         }
         .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; }
@@ -126,9 +125,9 @@
             font-size: 0.75rem;
             font-weight: 600;
         }
-        .pill-warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-        .pill-ok { background: rgba(16, 185, 129, 0.15); color: #34d399; }
-        .pill-bad { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+        .pill-warn { background: #fef3c7; color: #92400e; }
+        .pill-ok { background: #eef6f0; color: #2f6f4e; }
+        .pill-bad { background: #f9ece6; color: #9a3412; }
         .fig-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -377,10 +376,19 @@
                         <div class="risk-score" id="risk-score">85.0%</div>
                         <div class="kpi-sub" id="risk-badge">Riesgo Elevado — Monitorización intensiva</div>
                     </div>
+                    <div style="margin-top:1rem;">
+                        <div class="kpi-label" style="margin-bottom:0.45rem;">Atribución Dinámica (Top Factores)</div>
+                        <div id="live-shap"></div>
+                    </div>
                 </div>
                 <div class="card">
-                    <h2 class="card-title">Explicaciones Contrafactuales (DiCE — Paciente P-4001)</h2>
-                    <p class="card-sub">Intervenciones mínimas accionables para reducir el riesgo por debajo del umbral clínico.</p>
+                    <h2 class="card-title">Recomendación Contrafactual Automática (What-If)</h2>
+                    <p class="card-sub">Sugerencias mínimas calculadas en tiempo real para situar el riesgo bajo umbral crítico (50%).</p>
+                    <div class="cf-card" id="live-cf-box">
+                        <div class="cf-header"><span>Plan de mitigación para valores actuales</span><span class="pill pill-ok" id="live-cf-target">Objetivo &lt; 50%</span></div>
+                        <ul class="cf-list" id="live-cf-list"></ul>
+                    </div>
+                    <h2 class="card-title" style="margin-top:1.1rem;">Explicaciones DiCE (Paciente Referencia P-4001)</h2>
                     <div class="cf-card">
                         <div class="cf-header"><span>Escenario Contrafactual #1</span><span class="pill pill-ok">Riesgo: 32%</span></div>
                         <ul class="cf-list">
@@ -499,6 +507,26 @@
                     scoreEl.style.color = 'var(--green)';
                     badgeEl.textContent = 'Riesgo Bajo — Evolución favorable';
                 }
+                var contribs = [
+                    { name: 'Edad (' + age + ')', val: (age - 60) * 0.008 },
+                    { name: 'Presión Arterial (' + bp + ')', val: (bp - 125) * 0.002 },
+                    { name: 'SpO₂ (' + o2 + '%)', val: (96 - o2) * 0.015 },
+                    { name: 'Lactato (' + lab.toFixed(1) + ')', val: (lab - 2.0) * 0.05 },
+                    { name: 'Frec. Cardíaca (' + hr + ')', val: (hr - 78) * 0.003 }
+                ];
+                document.getElementById('live-shap').innerHTML = contribs.map(function (c) {
+                    var w = Math.min(100, Math.round(Math.abs(c.val) / 0.25 * 100));
+                    var col = c.val >= 0 ? 'var(--red)' : 'var(--green)';
+                    return '<div class="bar-row" style="grid-template-columns:150px 1fr 60px;"><span>' + c.name + '</span><div class="bar-track"><div class="bar-fill" style="width:' + w + '%;background:' + col + ';"></div></div><span style="font-family:monospace;color:' + col + ';">' + (c.val >= 0 ? '+' : '') + c.val.toFixed(2) + '</span></div>';
+                }).join('');
+
+                var cfItems = [];
+                if (o2 < 95) cfItems.push('Elevar saturación SpO₂ de ' + o2 + '% a 95% (−' + ((95 - o2) * 1.5).toFixed(1) + ' pp)');
+                if (lab > 2.0) cfItems.push('Normalizar lactato de ' + lab.toFixed(1) + ' a 1.8 mmol/L (−' + ((lab - 1.8) * 5.0).toFixed(1) + ' pp)');
+                if (bp > 135) cfItems.push('Estabilizar PA sistólica de ' + bp + ' a 130 mmHg (−' + ((bp - 130) * 0.2).toFixed(1) + ' pp)');
+                if (hr > 95) cfItems.push('Reducir frec. cardíaca de ' + hr + ' a 80 lpm (−' + ((hr - 80) * 0.3).toFixed(1) + ' pp)');
+                if (!cfItems.length) cfItems.push('Los parámetros modificables ya se encuentran en rango clínico favorable.');
+                document.getElementById('live-cf-list').innerHTML = cfItems.map(function (t) { return '<li>• ' + t + '</li>'; }).join('');
             }
             [slAge, slBp, slHr, slO2, slLab].forEach(function (el) { el.addEventListener('input', updateWhatIf); });
             updateWhatIf();

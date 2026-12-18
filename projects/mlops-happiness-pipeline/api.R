@@ -6,8 +6,38 @@ library(tidymodels)
 #* @apiDescription API para servir predicciones del modelo de felicidad global
 #* @apiVersion 1.0.0
 
-# Cargar modelo al iniciar
-model_loaded <- tar_read(best_model_xai)
+# Cargar modelo al iniciar (fitted_xgboost existe en _targets.R)
+model_loaded <- tar_read(fitted_xgboost)
+
+complete_model_inputs <- function(df) {
+  defaults <- list(
+    country_code = "UNK",
+    year = 2024L,
+    gdp_pc = NA_real_,
+    social_support = NA_real_,
+    freedom = NA_real_,
+    corruption = NA_real_,
+    life_exp = NA_real_,
+    gini = NA_real_,
+    unemployment = NA_real_,
+    co2_pc = NA_real_,
+    temp_anomaly = NA_real_,
+    gdelt_tone = NA_real_,
+    happiness_lag1 = NA_real_,
+    gdp_growth = NA_real_,
+    socio_climate_vuln = NA_real_,
+    affect_positive = NA_real_
+  )
+  for (nm in names(defaults)) {
+    if (!nm %in% names(df)) {
+      df[[nm]] <- defaults[[nm]]
+    }
+  }
+  if (all(is.na(df$socio_climate_vuln)) && !all(is.na(df$temp_anomaly)) && !all(is.na(df$corruption))) {
+    df$socio_climate_vuln <- df$temp_anomaly * df$corruption
+  }
+  df
+}
 
 #* Healthcheck endpoint
 #* @get /health
@@ -45,6 +75,9 @@ function(gdp_pc, social_support, freedom, corruption, life_exp) {
     life_exp = as.numeric(life_exp)
   )
   
+  # Completar columnas opcionales con NAs para recipe_base
+  input_data <- complete_model_inputs(input_data)
+
   # Realizar predicción
   prediction <- predict(model_loaded, input_data)
   
@@ -76,7 +109,8 @@ function(data) {
     ))
   }
   
-  # Predicciones
+  # Completar columnas opcionales y predecir
+  input_df <- complete_model_inputs(as_tibble(input_df))
   predictions <- predict(model_loaded, input_df)
   
   input_df %>%
@@ -95,18 +129,25 @@ function() {
     head(10)
 }
 
-#* Verificar fairness del modelo
+#* Verificar fairness del modelo por país
 #* @get /fairness_report
 function() {
-  tar_read(fairness_audit)
+  tar_read(predictions) %>%
+    mutate(residual = .pred - happiness_score) %>%
+    group_by(country_code) %>%
+    summarise(
+      n = n(),
+      mean_bias = mean(residual, na.rm = TRUE),
+      rmse = sqrt(mean(residual^2, na.rm = TRUE)),
+      .groups = "drop"
+    )
 }
 
 #* Obtener métricas del modelo
 #* @get /metrics
 function() {
-  tar_read(accuracy_metrics) %>%
-    filter(.model_desc == "ensemble_stack") %>%
-    select(rmse, mae, rsq, mape)
+  tar_read(metrics) %>%
+    select(model, rmse, mae, rsq)
 }
 
 # Para ejecutar:

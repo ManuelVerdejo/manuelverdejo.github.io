@@ -4,11 +4,27 @@ Visualization utilities for chaotic systems
 """
 
 import numpy as np
-import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import Axes3D
-import plotly.graph_objects as go
-import plotly.express as px
-from plotly.subplots import make_subplots
+try:
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from mpl_toolkits.mplot3d import Axes3D
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    matplotlib = None
+    plt = None
+    Axes3D = None
+    MATPLOTLIB_AVAILABLE = False
+try:
+    import plotly.graph_objects as go
+    import plotly.express as px
+    from plotly.subplots import make_subplots
+    PLOTLY_AVAILABLE = True
+except ImportError:
+    go = None
+    px = None
+    make_subplots = None
+    PLOTLY_AVAILABLE = False
 from typing import Optional, List
 
 
@@ -16,7 +32,8 @@ def plot_attractor_3d(
     trajectory: np.ndarray,
     title: str = "Chaotic Attractor",
     save_path: Optional[str] = None,
-    color_by_time: bool = True
+    color_by_time: bool = True,
+    show: bool = False
 ):
     """
     Plot 3D attractor using Plotly
@@ -65,7 +82,8 @@ def plot_attractor_3d(
         fig.write_html(save_path)
         print(f"✓ Saved 3D plot to {save_path}")
     
-    fig.show()
+    if show:
+        fig.show()
     return fig
 
 
@@ -73,7 +91,8 @@ def plot_comparison_3d(
     trajectory_true: np.ndarray,
     trajectory_pred: np.ndarray,
     title: str = "True vs Predicted Attractor",
-    save_path: Optional[str] = None
+    save_path: Optional[str] = None,
+    show: bool = False
 ):
     """
     Plot true and predicted trajectories side by side
@@ -126,7 +145,8 @@ def plot_comparison_3d(
         fig.write_html(save_path)
         print(f"✓ Saved comparison plot to {save_path}")
     
-    fig.show()
+    if show:
+        fig.show()
     return fig
 
 
@@ -134,7 +154,8 @@ def plot_phase_space_2d(
     trajectory: np.ndarray,
     dims: tuple = (0, 1),
     title: str = "Phase Space",
-    save_path: Optional[str] = None
+    save_path: Optional[str] = None,
+    show: bool = False
 ):
     """
     Plot 2D phase space projection
@@ -171,7 +192,8 @@ def plot_phase_space_2d(
         fig.write_html(save_path)
         print(f"✓ Saved phase space plot to {save_path}")
     
-    fig.show()
+    if show:
+        fig.show()
     return fig
 
 
@@ -179,7 +201,8 @@ def plot_time_series(
     trajectory: np.ndarray,
     dt: float = 0.01,
     title: str = "Time Series",
-    save_path: Optional[str] = None
+    save_path: Optional[str] = None,
+    show: bool = False
 ):
     """
     Plot time series of all dimensions
@@ -219,7 +242,8 @@ def plot_time_series(
         fig.write_html(save_path)
         print(f"✓ Saved time series plot to {save_path}")
     
-    fig.show()
+    if show:
+        fig.show()
     return fig
 
 
@@ -228,7 +252,8 @@ def plot_error_heatmap(
     pred_trajectory: np.ndarray,
     dt: float = 0.01,
     title: str = "Prediction Error Heatmap",
-    save_path: Optional[str] = None
+    save_path: Optional[str] = None,
+    show: bool = False
 ):
     """
     Plot heatmap of prediction errors over time and dimensions
@@ -266,7 +291,8 @@ def plot_error_heatmap(
         fig.write_html(save_path)
         print(f"✓ Saved error heatmap to {save_path}")
     
-    fig.show()
+    if show:
+        fig.show()
     return fig
 
 
@@ -275,7 +301,8 @@ def plot_latent_space(
     labels: Optional[np.ndarray] = None,
     method: str = 'scatter',
     title: str = "Latent Space",
-    save_path: Optional[str] = None
+    save_path: Optional[str] = None,
+    show: bool = False
 ):
     """
     Visualize latent space
@@ -340,13 +367,14 @@ def plot_latent_space(
     else:
         # High-dimensional: plot pairwise
         print(f"Latent dimension {latent_dim} > 3, plotting first 3 dimensions only")
-        return plot_latent_space(latent_codes[:, :3], labels, method, title, save_path)
+        return plot_latent_space(latent_codes[:, :3], labels, method, title, save_path, show=show)
     
     if save_path:
         fig.write_html(save_path)
         print(f"✓ Saved latent space plot to {save_path}")
     
-    fig.show()
+    if show:
+        fig.show()
     return fig
 
 
@@ -355,7 +383,8 @@ def plot_multiple_trajectories(
     labels: List[str],
     title: str = "Multiple Trajectories",
     save_path: Optional[str] = None,
-    dim: int = 0
+    dim: int = 0,
+    show: bool = False
 ):
     """
     Plot multiple trajectories for comparison
@@ -394,7 +423,8 @@ def plot_multiple_trajectories(
         fig.write_html(save_path)
         print(f"✓ Saved multi-trajectory plot to {save_path}")
     
-    fig.show()
+    if show:
+        fig.show()
     return fig
 
 
@@ -403,7 +433,8 @@ def create_dashboard(
     pred_trajectory: np.ndarray,
     latent_codes: Optional[np.ndarray] = None,
     metrics: Optional[dict] = None,
-    save_path: Optional[str] = None
+    save_path: Optional[str] = None,
+    show: bool = False
 ):
     """
     Create comprehensive dashboard with all visualizations
@@ -486,7 +517,8 @@ def create_dashboard(
         fig.write_html(save_path)
         print(f"✓ Saved dashboard to {save_path}")
     
-    fig.show()
+    if show:
+        fig.show()
     return fig
 
 

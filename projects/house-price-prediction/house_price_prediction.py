@@ -2,200 +2,321 @@
 Comparador de Modelos de Regresión — California Housing Dataset
 ===============================================================
 Evalúa Linear Regression, Ridge, Lasso, Random Forest, Gradient Boosting,
-SVR, XGBoost y LightGBM con validación cruzada, GridSearchCV y gráficos.
+SVR, XGBoost y LightGBM con validación cruzada sin fuga de datos,
+ajuste de hiperparámetros en train, diagnóstico de residuales y CLI.
 
 Autor: Manuel Verdejo García
 """
 
+import argparse
+import json
+from pathlib import Path
+
+try:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    matplotlib = None
+    plt = None
+    MATPLOTLIB_AVAILABLE = False
+
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
-import xgboost as xgb
-import lightgbm as lgb
-from sklearn.datasets import fetch_california_housing
+
+try:
+    import seaborn as sns
+    SEABORN_AVAILABLE = True
+except ImportError:
+    sns = None
+    SEABORN_AVAILABLE = False
+from sklearn.datasets import fetch_california_housing, make_regression
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import Lasso, LinearRegression, Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.model_selection import GridSearchCV, cross_val_score, train_test_split
+from sklearn.model_selection import GridSearchCV, KFold, cross_val_score, train_test_split
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVR
 
+try:
+    import xgboost as xgb
+    XGBOOST_AVAILABLE = True
+except ImportError:
+    xgb = None
+    XGBOOST_AVAILABLE = False
 
-# --- Características del Dataset de California Housing ---
-# MedInc: Ingreso Mediano del bloque de censo en decenas de miles de dólares.
-# HouseAge: Edad Mediana de la vivienda en un bloque de censo.
-# AveRooms: Número promedio de habitaciones por vivienda.
-# AveBedrms: Número promedio de dormitorios por vivienda.
-# Population: Población total del bloque de censo.
-# AveOccup: Número promedio de ocupantes por vivienda.
-# Latitude: Latitud del bloque de censo (recomendable usar valores cercanos a 30).
-# Longitude: Longitud del bloque de censo (recomendable usar valores cercanos a -120).
+try:
+    import lightgbm as lgb
+    LIGHTGBM_AVAILABLE = True
+except ImportError:
+    lgb = None
+    LIGHTGBM_AVAILABLE = False
+
+FEATURE_NAMES = [
+    "MedInc", "HouseAge", "AveRooms", "AveBedrms",
+    "Population", "AveOccup", "Latitude", "Longitude",
+]
 
 
-def get_prediction_in_dollars(model, input_data):
-    predicted_value = model.predict(input_data)[0]
-    return predicted_value * 100000
+def get_prediction_in_dollars(model, input_data: pd.DataFrame) -> float:
+    """Return predicted home value in USD (dataset target is in $100k units)."""
+    predicted_value = float(model.predict(input_data)[0])
+    return predicted_value * 100000.0
 
 
-def main():
-    # 1. Cargar el dataset y dividir los datos
-    print("Cargando el California Housing dataset...")
-    housing = fetch_california_housing()
-    data = pd.DataFrame(data=housing.data, columns=housing.feature_names)
-    data['MedHouseVal'] = housing.target
+def load_housing_data(synthetic: bool = False, seed: int = 42, n_samples: int = 1200):
+    """Load California Housing or fall back to a realistic synthetic dataset offline."""
+    if not synthetic:
+        try:
+            housing = fetch_california_housing()
+            X = pd.DataFrame(data=housing.data, columns=housing.feature_names)
+            y = pd.Series(housing.target, name="MedHouseVal")
+            return X, y, "california_housing"
+        except Exception as exc:
+            print(f"[WARN] No se pudo descargar California Housing ({exc}). Usando datos sintéticos offline.")
 
-    X = data.drop('MedHouseVal', axis=1)
-    y = data['MedHouseVal']
+    raw_X, raw_y = make_regression(
+        n_samples=n_samples,
+        n_features=len(FEATURE_NAMES),
+        n_informative=6,
+        noise=0.45,
+        random_state=seed,
+    )
+    rng = np.random.default_rng(seed)
+    X = pd.DataFrame({
+        "MedInc": np.clip(3.8 + raw_X[:, 0] * 1.4, 0.5, 15.0),
+        "HouseAge": np.clip(28.0 + raw_X[:, 1] * 10.0, 1.0, 52.0),
+        "AveRooms": np.clip(5.4 + raw_X[:, 2] * 1.1, 2.0, 12.0),
+        "AveBedrms": np.clip(1.1 + raw_X[:, 3] * 0.2, 0.7, 3.0),
+        "Population": np.clip(1400.0 + raw_X[:, 4] * 500.0, 50.0, 6000.0),
+        "AveOccup": np.clip(3.0 + raw_X[:, 5] * 0.6, 1.2, 6.0),
+        "Latitude": np.clip(35.6 + raw_X[:, 6] * 1.5, 32.5, 42.0),
+        "Longitude": np.clip(-119.5 + raw_X[:, 7] * 1.5, -124.3, -114.3),
+    })
+    y_scaled = 2.1 + 0.35 * (raw_y - raw_y.mean()) / max(raw_y.std(), 1e-6) + rng.normal(0, 0.1, n_samples)
+    y = pd.Series(np.clip(y_scaled, 0.15, 5.00001), name="MedHouseVal")
+    return X, y, "synthetic_housing"
 
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-    print("¡Datos cargados y divididos correctamente!")
-    print("---")
 
-    # 2. Entrenar los 8 modelos
-    print("Entrenando los 8 modelos...")
-    scaler = StandardScaler()
-    X_train_scaled = scaler.fit_transform(X_train)
-    X_test_scaled = scaler.transform(X_test)
-
-    linear_reg_model = LinearRegression()
-    linear_reg_model.fit(X_train, y_train)
-
-    ridge_model = Ridge(alpha=1.0, random_state=42)
-    ridge_model.fit(X_train_scaled, y_train)
-
-    lasso_model = Lasso(alpha=0.01, random_state=42)
-    lasso_model.fit(X_train_scaled, y_train)
-
-    forest_reg_model = RandomForestRegressor(random_state=42)
-    forest_reg_model.fit(X_train, y_train)
-
-    gbr_model = GradientBoostingRegressor(random_state=42)
-    gbr_model.fit(X_train, y_train)
-
-    # Validación cruzada
-    print("Evaluando Random Forest con validación cruzada...")
-    scores = cross_val_score(forest_reg_model, X, y, cv=5, scoring='neg_mean_squared_error')
-    rmse_scores = np.sqrt(-scores)
-    print(f"Puntuaciones de RMSE por pliegue: {np.round(rmse_scores, 4)}")
-    print(f"RMSE promedio: {rmse_scores.mean():.4f}")
-    print(f"Desviación estándar de RMSE: {rmse_scores.std():.4f}")
-    print("---")
-
-    svr_model = SVR(kernel='rbf')
-    svr_model.fit(X_train_scaled, y_train)
-
-    print("¡Entrenamiento completado para los modelos base!")
-    print("---")
-
-    param_grid = {
-        'n_estimators': [100, 200],
-        'max_depth': [10, 20],
-    }
-    grid_search = GridSearchCV(forest_reg_model, param_grid, cv=5, scoring='neg_mean_squared_error', n_jobs=-1)
-
-    print("Iniciando la búsqueda de los mejores hiperparámetros...")
-    grid_search.fit(X, y)
-
-    print("¡Búsqueda completada!")
-    print(f"Mejores parámetros encontrados: {grid_search.best_params_}")
-    best_rmse = np.sqrt(-grid_search.best_score_)
-    print(f"Mejor RMSE obtenido: {best_rmse:.4f}")
-    print("---")
-
-    print("Entrenando modelo XGBoost...")
-    xgb_model = xgb.XGBRegressor(objective='reg:squarederror', n_estimators=100, random_state=42)
-    xgb_model.fit(X_train, y_train)
-
-    print("Entrenando modelo LightGBM...")
-    lgb_model = lgb.LGBMRegressor(n_estimators=100, random_state=42)
-    lgb_model.fit(X_train, y_train)
-    print("---")
-
-    # 3. Predicción interactiva de ejemplo
-    print("Por favor, introduce los siguientes datos de la casa en California:")
-    user_input = []
-    feature_names = housing.feature_names
-    for feature in feature_names:
-        value = float(input(f"Introduce el valor para '{feature}': "))
-        user_input.append(value)
-
-    input_df = pd.DataFrame([user_input], columns=feature_names)
-    input_df_scaled = scaler.transform(input_df)
-
-    print("---")
-    print("Prediction Results:")
-    print(f"Prediction (Linear Regression): ${get_prediction_in_dollars(linear_reg_model, input_df):,.2f}")
-    print(f"Prediction (Ridge Regression): ${get_prediction_in_dollars(ridge_model, input_df_scaled):,.2f}")
-    print(f"Prediction (Lasso Regression): ${get_prediction_in_dollars(lasso_model, input_df_scaled):,.2f}")
-    print(f"Prediction (Random Forest): ${get_prediction_in_dollars(forest_reg_model, input_df):,.2f}")
-    print(f"Prediction (Gradient Boosting): ${get_prediction_in_dollars(gbr_model, input_df):,.2f}")
-    print(f"Prediction (SVR): ${get_prediction_in_dollars(svr_model, input_df_scaled):,.2f}")
-    print(f"Predicción (XGBoost): ${get_prediction_in_dollars(xgb_model, input_df):,.2f}")
-    print(f"Predicción (LightGBM): ${get_prediction_in_dollars(lgb_model, input_df):,.2f}")
-    print("---")
-
-    # 4. Evaluación cuantitativa en Test Set
-    print("Evaluación del rendimiento en el conjunto de prueba (Test Set):")
+def build_models(seed: int = 42, fast: bool = False) -> dict:
+    """Build regression pipelines (scaled models encapsulated in sklearn Pipeline)."""
+    n_est = 40 if fast else 100
     models = {
-        'LinearRegression': (linear_reg_model, X_test, y_test),
-        'Ridge': (ridge_model, X_test_scaled, y_test),
-        'Lasso': (lasso_model, X_test_scaled, y_test),
-        'RandomForest': (forest_reg_model, X_test, y_test),
-        'GradientBoosting': (gbr_model, X_test, y_test),
-        'SVR': (svr_model, X_test_scaled, y_test),
-        'XGBoost': (xgb_model, X_test, y_test),
-        'LightGBM': (lgb_model, X_test, y_test),
+        "LinearRegression": Pipeline([("scaler", StandardScaler()), ("model", LinearRegression())]),
+        "Ridge": Pipeline([("scaler", StandardScaler()), ("model", Ridge(alpha=1.0, random_state=seed))]),
+        "Lasso": Pipeline([("scaler", StandardScaler()), ("model", Lasso(alpha=0.01, random_state=seed))]),
+        "RandomForest": RandomForestRegressor(n_estimators=n_est, random_state=seed, n_jobs=-1),
+        "GradientBoosting": GradientBoostingRegressor(n_estimators=n_est, random_state=seed),
+        "SVR": Pipeline([("scaler", StandardScaler()), ("model", SVR(kernel="rbf"))]),
     }
+    if XGBOOST_AVAILABLE:
+        models["XGBoost"] = xgb.XGBRegressor(
+            objective="reg:squarederror", n_estimators=n_est, random_state=seed, n_jobs=-1
+        )
+    if LIGHTGBM_AVAILABLE:
+        models["LightGBM"] = lgb.LGBMRegressor(
+            n_estimators=n_est, random_state=seed, verbose=-1, n_jobs=-1
+        )
+    return models
 
-    results = []
-    for name, (model, X_data, y_true) in models.items():
-        y_pred = model.predict(X_data)
-        mae = mean_absolute_error(y_true, y_pred)
-        mse = mean_squared_error(y_true, y_pred)
-        rmse = np.sqrt(mse)
-        r2 = r2_score(y_true, y_pred)
-        results.append([name, mae, mse, rmse, r2])
 
-    results_df = pd.DataFrame(results, columns=['Model', 'MAE', 'MSE', 'RMSE', 'R2'])
-    print("---")
-    print("Tabla de Métricas de Evaluación:")
-    print(results_df.to_string())
-    print("---")
+def evaluate_models(fitted_models: dict, X_test: pd.DataFrame, y_test: pd.Series) -> pd.DataFrame:
+    """Evaluate all fitted models strictly on the held-out test set."""
+    rows = []
+    for name, model in fitted_models.items():
+        y_pred = model.predict(X_test)
+        mae = float(mean_absolute_error(y_test, y_pred))
+        mse = float(mean_squared_error(y_test, y_pred))
+        rmse = float(np.sqrt(mse))
+        r2 = float(r2_score(y_test, y_pred))
+        rows.append({"Model": name, "MAE": mae, "MSE": mse, "RMSE": rmse, "R2": r2})
+    return pd.DataFrame(rows).sort_values("RMSE", ascending=True).reset_index(drop=True)
 
-    # 5. Coeficientes e importancia de variables
-    print("Análisis de Coeficientes de Modelos Lineales y Regularizados:")
-    linear_coefficients = pd.DataFrame(linear_reg_model.coef_, index=housing.feature_names, columns=['Linear Regression'])
-    ridge_coefficients = pd.DataFrame(ridge_model.coef_, index=housing.feature_names, columns=['Ridge'])
-    lasso_coefficients = pd.DataFrame(lasso_model.coef_, index=housing.feature_names, columns=['Lasso'])
 
-    coefficients_df = pd.concat([linear_coefficients, ridge_coefficients, lasso_coefficients], axis=1)
-    print(coefficients_df.to_string())
-    print("---")
+def extract_linear_coefficients(fitted_models: dict, feature_names: list[str]) -> pd.DataFrame:
+    """Extract standardized coefficients from scaled linear/regularized pipelines."""
+    cols = {}
+    for name in ("LinearRegression", "Ridge", "Lasso"):
+        if name in fitted_models:
+            est = fitted_models[name].named_steps["model"]
+            cols[name] = est.coef_
+    return pd.DataFrame(cols, index=feature_names)
 
-    print("Importancia de Características (Random Forest):")
-    importances = forest_reg_model.feature_importances_
-    feature_importance_df = pd.DataFrame({'feature': feature_names, 'importance': importances})
-    feature_importance_df = feature_importance_df.sort_values(by='importance', ascending=False)
-    print(feature_importance_df.to_string(index=False))
-    print("---")
 
-    # 6. Visualizaciones
-    y_pred = forest_reg_model.predict(X_test)
-    plt.figure(figsize=(10, 6))
-    plt.scatter(y_test, y_pred, alpha=0.5)
-    plt.plot([y_test.min(), y_test.max()], [y_test.min(), y_test.max()], 'r--', lw=2)
-    plt.xlabel("Valores Reales (cien mil USD)")
-    plt.ylabel("Predicciones del Modelo (cien mil USD)")
-    plt.title("Valores Reales vs. Predicciones (Random Forest)")
-    plt.grid(True)
-    plt.show()
+def plot_diagnostics(
+    data: pd.DataFrame,
+    y_test: pd.Series,
+    y_pred: np.ndarray,
+    output_dir: Path,
+    show: bool = False,
+) -> list[Path]:
+    """Generate and persist actual-vs-predicted, residual diagnostics, and correlation heatmap."""
+    if not MATPLOTLIB_AVAILABLE:
+        return []
+    output_dir.mkdir(parents=True, exist_ok=True)
+    saved = []
 
-    plt.figure(figsize=(12, 10))
-    correlation_matrix = data.corr()
-    sns.heatmap(correlation_matrix, annot=True, cmap='coolwarm', fmt=".2f")
-    plt.title("Mapa de Calor de Correlación de las Características")
-    plt.show()
+    residuals = np.asarray(y_test) - np.asarray(y_pred)
+
+    # 1. Actual vs Predicted + Residual Diagnostics
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+    axes[0].scatter(y_test, y_pred, alpha=0.45, s=18)
+    lims = [min(float(y_test.min()), float(y_pred.min())), max(float(y_test.max()), float(y_pred.max()))]
+    axes[0].plot(lims, lims, "r--", lw=2)
+    axes[0].set_xlabel("Actual ($100k USD)")
+    axes[0].set_ylabel("Predicted ($100k USD)")
+    axes[0].set_title("Actual vs. Predicted (Tuned RF)")
+    axes[0].grid(True, alpha=0.3)
+
+    axes[1].scatter(y_pred, residuals, alpha=0.45, s=18, color="#ea580c")
+    axes[1].axhline(0.0, color="black", linestyle="--", lw=1.5)
+    axes[1].set_xlabel("Predicted ($100k USD)")
+    axes[1].set_ylabel("Residual (Actual - Pred)")
+    axes[1].set_title("Residuals vs. Fitted")
+    axes[1].grid(True, alpha=0.3)
+
+    axes[2].hist(residuals, bins=30, color="#2563eb", alpha=0.8, edgecolor="white")
+    axes[2].axvline(0.0, color="red", linestyle="--", lw=1.5)
+    axes[2].set_xlabel("Residual")
+    axes[2].set_ylabel("Frequency")
+    axes[2].set_title("Residual Distribution")
+    axes[2].grid(True, alpha=0.3)
+
+    diag_path = output_dir / "residual_diagnostics.png"
+    fig.tight_layout()
+    fig.savefig(diag_path, dpi=150)
+    if show:
+        plt.show()
+    plt.close(fig)
+    saved.append(diag_path)
+
+    # 2. Correlation heatmap
+    if SEABORN_AVAILABLE:
+        fig2, ax2 = plt.subplots(figsize=(10, 8))
+        sns.heatmap(data.corr(), annot=True, cmap="coolwarm", fmt=".2f", ax=ax2)
+        ax2.set_title("Feature & Target Correlation Matrix")
+        corr_path = output_dir / "correlation_heatmap.png"
+        fig2.tight_layout()
+        fig2.savefig(corr_path, dpi=150)
+        if show:
+            plt.show()
+        plt.close(fig2)
+        saved.append(corr_path)
+    return saved
+
+
+def run_pipeline(
+    synthetic: bool = False,
+    fast: bool = False,
+    interactive: bool = False,
+    output_dir: Path | None = None,
+    seed: int = 42,
+    show: bool = False,
+) -> dict:
+    """Execute leak-free regression benchmark, GridSearchCV on train, and diagnostics."""
+    out_dir = Path(output_dir) if output_dir is not None else Path(__file__).resolve().parent / "output"
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    X, y, source = load_housing_data(synthetic=synthetic, seed=seed)
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=seed)
+
+    models = build_models(seed=seed, fast=fast)
+    for model in models.values():
+        model.fit(X_train, y_train)
+
+    # Shuffled KFold strictly on training split (no test leakage or geographic ordering bias)
+    cv = KFold(n_splits=3 if fast else 5, shuffle=True, random_state=seed)
+    cv_scores = cross_val_score(models["RandomForest"], X_train, y_train, cv=cv, scoring="neg_mean_squared_error")
+    cv_rmse = np.sqrt(-cv_scores)
+
+    param_grid = (
+        {"n_estimators": [30, 50], "max_depth": [8, 12]}
+        if fast
+        else {"n_estimators": [100, 200], "max_depth": [10, 20]}
+    )
+    grid_search = GridSearchCV(
+        RandomForestRegressor(random_state=seed, n_jobs=-1),
+        param_grid,
+        cv=cv,
+        scoring="neg_mean_squared_error",
+        n_jobs=-1,
+    )
+    grid_search.fit(X_train, y_train)
+    best_rf = grid_search.best_estimator_
+    models["RandomForest_Tuned"] = best_rf
+
+    results_df = evaluate_models(models, X_test, y_test)
+    coeff_df = extract_linear_coefficients(models, list(X.columns))
+
+    rf_imp = pd.DataFrame({
+        "feature": list(X.columns),
+        "importance": best_rf.feature_importances_,
+    }).sort_values("importance", ascending=False)
+
+    print(f"Dataset source: {source} ({len(X)} rows)")
+    print(f"Train CV RMSE (RandomForest): {cv_rmse.mean():.4f} +/- {cv_rmse.std():.4f}")
+    print(f"GridSearchCV best params (train): {grid_search.best_params_}, CV RMSE: {np.sqrt(-grid_search.best_score_):.4f}")
+    print("\nTest Set Evaluation:")
+    print(results_df.to_string(index=False))
+    print("\nStandardized Linear Coefficients (Pipeline StandardScaler):")
+    print(coeff_df.round(4).to_string())
+    print("\nFeature Importance (Tuned RandomForest):")
+    print(rf_imp.to_string(index=False))
+
+    if interactive:
+        print("\nEnter California property features for prediction:")
+        user_vals = []
+        for feat in X.columns:
+            while True:
+                try:
+                    user_vals.append(float(input(f"  {feat}: ")))
+                    break
+                except ValueError:
+                    print("  Invalid number, please retry.")
+        sample_df = pd.DataFrame([user_vals], columns=X.columns)
+    else:
+        sample_df = X_test.iloc[[0]]
+
+    sample_preds = {name: round(get_prediction_in_dollars(m, sample_df), 2) for name, m in models.items()}
+
+    full_df = X.copy()
+    full_df["MedHouseVal"] = y
+    best_preds = best_rf.predict(X_test)
+    plot_diagnostics(full_df, y_test, best_preds, out_dir, show=show)
+
+    summary = {
+        "source": source,
+        "n_train": int(len(X_train)),
+        "n_test": int(len(X_test)),
+        "cv_rmse_mean": round(float(cv_rmse.mean()), 4),
+        "grid_best_params": grid_search.best_params_,
+        "metrics": results_df.to_dict(orient="records"),
+        "sample_predictions_usd": sample_preds,
+    }
+    (out_dir / "metrics.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
+    return summary
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="California Housing regression benchmark.")
+    parser.add_argument("--synthetic", action="store_true", help="Use offline synthetic housing data.")
+    parser.add_argument("--fast", action="store_true", help="Run fast smoke configuration.")
+    parser.add_argument("--interactive", action="store_true", help="Prompt interactively for sample prediction.")
+    parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "output")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--no-show", action="store_true", help="Skip plt.show() (always non-blocking with Agg).")
+    args = parser.parse_args()
+
+    run_pipeline(
+        synthetic=args.synthetic,
+        fast=args.fast,
+        interactive=args.interactive,
+        output_dir=args.output_dir,
+        seed=args.seed,
+        show=False,
+    )
 
 
 if __name__ == "__main__":

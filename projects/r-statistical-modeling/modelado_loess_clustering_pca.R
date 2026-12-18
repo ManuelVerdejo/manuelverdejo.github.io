@@ -22,9 +22,14 @@ if (exists("datos_cliente")) {
   datos <- data.frame(Var1 = v1, Var2 = v2, Var3 = v3, Var4 = v4, Var5 = v5, Var6 = v6)
 }
 
-# Cargar paquetes necesarios
-if (!requireNamespace("car", quietly = TRUE)) install.packages("car")
+# Validar paquetes requeridos (sin descargas automáticas en tiempo de ejecución)
+for (pkg in c("car", "moments", "lmtest", "tidyr", "viridis", "ggdendro", "patchwork", "dendextend", "RColorBrewer", "fpc")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop(sprintf("Install package '%s' before running this script.", pkg))
+  }
+}
 library(car)
+library(moments)
 
 # Ajustar el modelo de regresión lineal
 modelo <- lm(Var1 ~ ., data = datos, na.action = na.omit)
@@ -41,18 +46,16 @@ bondad <- data.frame(
 )
 print(bondad)
 
-# Coeficientes, Tolerancia y VIF
+# Coeficientes, Tolerancia y VIF (alineados por nombre de predictor; NA en el intercepto)
 cat("\n=== Tabla de coeficientes, Tolerancia y VIF ===\n")
 vif_valores <- vif(modelo)
-tolerancia <- 1 / vif_valores
 tabla_coef <- summary(modelo)$coefficients
-tabla_completa <- cbind(tabla_coef, Tolerancia = tolerancia, VIF = vif_valores)
+vif_full <- rep(NA_real_, nrow(tabla_coef))
+names(vif_full) <- rownames(tabla_coef)
+vif_full[names(vif_valores)] <- vif_valores
+tol_full <- 1 / vif_full
+tabla_completa <- cbind(tabla_coef, Tolerancia = tol_full, VIF = vif_full)
 print(round(tabla_completa, 4))
-
-
-# Instalar paquetes si es necesario
-if (!requireNamespace("moments", quietly = TRUE)) install.packages("moments")
-library(moments)
 
 # Variable dependiente
 y <- datos$Var1
@@ -94,10 +97,7 @@ plot(cooks_d, type = "h", main = "Distancia de Cook", ylab = "Distancia", xlab =
 abline(h = 4/length(cooks_d), col = "red", lty = 2)  # Umbral típico
 
 
-# Crear un nuevo conjunto de datos sin la observación 56
-datos <- datos[-56, ]
-
-# Ajustar modelo LOESS multivariado con 3 predictores
+# Ajustar modelo LOESS multivariado con 3 predictores (la fila 56 ya fue filtrada arriba si existía)
 modelo_loess <- loess(Var1 ~ Var2 +
                         Var4 + Var5,
                       data = datos, span = 1)
@@ -178,8 +178,11 @@ plot(datos$Var5, predicciones,
      xlab = "Var5", ylab = "Predicción")
 
 # --------------------------------------------------------------------
-datos <- datos_cliente
-datos <- as.data.frame(scale(datos))
+if (exists("datos_cliente")) {
+  datos <- datos_cliente
+}
+num_cols <- vapply(datos, is.numeric, logical(1))
+datos <- as.data.frame(scale(datos[, num_cols, drop = FALSE]))
 
 # 1. Normalidad multivariante
 mvn(datos, mvnTest = "mardia")
@@ -225,13 +228,14 @@ boot_results <- boot(datos, pca_var_boot, R = 1000)
 # Intervalos de confianza (95%) para cada PC
 ic_pc1 <- quantile(boot_results$t[, 1], c(0.025, 0.975))  # PC1
 ic_pc2 <- quantile(boot_results$t[, 2], c(0.025, 0.975))  # PC2
-ic_pc3 <- quantile(boot_results$t[, 3], c(0.025, 0.975))  # PC2
-ic_pc4 <- quantile(boot_results$t[, 4], c(0.025, 0.975))  # PC2
-
+ic_pc3 <- quantile(boot_results$t[, 3], c(0.025, 0.975))  # PC3
 print(paste("PC1: IC95% =", round(ic_pc1[1], 1), "% a", round(ic_pc1[2], 1), "%"))
 print(paste("PC2: IC95% =", round(ic_pc2[1], 1), "% a", round(ic_pc2[2], 1), "%"))
 print(paste("PC3: IC95% =", round(ic_pc3[1], 1), "% a", round(ic_pc3[2], 1), "%"))
-print(paste("PC4: IC95% =", round(ic_pc4[1], 1), "% a", round(ic_pc4[2], 1), "%"))
+if (ncol(boot_results$t) >= 4) {
+  ic_pc4 <- quantile(boot_results$t[, 4], c(0.025, 0.975))  # PC4
+  print(paste("PC4: IC95% =", round(ic_pc4[1], 1), "% a", round(ic_pc4[2], 1), "%"))
+}
 
 
 # Calcular media e IC95% de los autovalores
@@ -279,12 +283,16 @@ colnames(loadings_estables) <- paste0("PC", 1:n_pcs)
 # Mostrar matriz de cargas promedio
 print(round(loadings_estables, 3))
 
-library(reshape2)
+library(tidyr)
 library(viridis)
 
-# Preparar datos para heatmap
-loadings_melted <- melt(loadings_estables)
-colnames(loadings_melted) <- c("Variable", "PC", "Loading")
+# Preparar datos para heatmap con tidyr::pivot_longer
+loadings_melted <- tidyr::pivot_longer(
+  data.frame(Variable = rownames(loadings_estables), loadings_estables, check.names = FALSE),
+  cols = -Variable,
+  names_to = "PC",
+  values_to = "Loading"
+)
 
 # Heatmap
 ggplot(loadings_melted, aes(x = PC, y = Variable, fill = Loading)) +
@@ -297,8 +305,18 @@ ggplot(loadings_melted, aes(x = PC, y = Variable, fill = Loading)) +
   ) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 0))
+# Función auxiliar para dibujar el círculo de correlación (definida antes de usarla)
+circleFun <- function(center = c(0, 0), diameter = 1, npoints = 100) {
+  r <- diameter / 2
+  tt <- seq(0, 2 * pi, length.out = npoints)
+  xx <- center[1] + r * cos(tt)
+  yy <- center[2] + r * sin(tt)
+  return(data.frame(x = xx, y = yy))
+}
+
 # Realizar PCA (si no lo has hecho ya)
 pca_result <- PCA(datos, graph = FALSE)
+pca_final <- pca_result
 
 # Extraer coordenadas de las variables (loadings)
 var_coord <- as.data.frame(pca_result$var$coord[, 1:2])
@@ -351,17 +369,9 @@ ggplot(var_data, aes(x = CP1, y = CP2)) +
     panel.grid.major = element_line(color = "gray90")
   )
 
-# Función auxiliar para dibujar el círculo de correlación
-circleFun <- function(center = c(0, 0), diameter = 1, npoints = 100) {
-  r <- diameter / 2
-  tt <- seq(0, 2 * pi, length.out = npoints)
-  xx <- center[1] + r * cos(tt)
-  yy <- center[2] + r * sin(tt)
-  return(data.frame(x = xx, y = yy))
-}
-
 # Realizar PCA (si no lo has hecho aún)
 pca_result <- PCA(datos, graph = FALSE)
+pca_final <- pca_result
 
 # Extraer la matriz de puntuaciones (scores) de las dos primeras PCs
 scores_pc1_pc2 <- as.data.frame(pca_result$ind$coord[, 1:2])
@@ -412,8 +422,7 @@ plot_dendro <- function(method) {
       plot.title = element_text(face = "bold", hjust = 0.5)
     )
 }
-if (!requireNamespace("dendextend", quietly = TRUE)) install.packages("dendextend")
-library(dendextend)             # Cargar el paquete
+library(dendextend)
 # Generar todos los dendrogramas
 dend_plots <- lapply(methods, plot_dendro)
 
@@ -424,92 +433,48 @@ wrap_plots(dend_plots, ncol = 2) +
 
 
 
-# Datos: Coordenadas de las 3 primeras PCs (tras PCA + bootstrap)
-pca_data <- as.data.frame(pca_final$ind$coord[, 1:3])
+# Datos numéricos puros: coordenadas de las 3 primeras PCs (tras PCA + bootstrap)
+pca_coords <- as.data.frame(pca_final$ind$coord[, 1:3])
 
 # --- Método 1: Silhouette ---
-fviz_nbclust(pca_data, FUN = pam, method = "silhouette", k.max = 30) +
+fviz_nbclust(pca_coords, FUN = pam, method = "silhouette", k.max = min(30, nrow(pca_coords) - 1)) +
   labs(title = "Método de la Silueta") +
   theme_minimal()
 
 # --- Método 2: Elbow (WSS) ---
-fviz_nbclust(pca_data, FUN = pam, method = "wss", k.max = 15) +  # Ejemplo para k=3
+fviz_nbclust(pca_coords, FUN = pam, method = "wss", k.max = min(15, nrow(pca_coords) - 1)) +
   labs(title = "Método del Codo") +
   theme_minimal()
 
-k_optimo <- 3  # Valor determinado
-kmedoids_final <- pam(pca_data, k = k_optimo)
+for (k_optimo in c(3, 4, 10)) {
+  kmedoids_final <- pam(pca_coords, k = k_optimo)
+  pca_plot <- pca_coords
+  pca_plot$Cluster <- as.factor(kmedoids_final$clustering)
+  paleta_k <- grDevices::colorRampPalette(RColorBrewer::brewer.pal(9, "Set1"))(k_optimo)
 
-# Asignar clusters a los datos
-pca_data$Cluster <- as.factor(kmedoids_final$clustering)
+  print(fviz_cluster(kmedoids_final, data = pca_coords,
+                     palette = paleta_k,
+                     ellipse.type = "convex",
+                     ggtheme = theme_minimal(),
+                     main = paste0("Clusters K-Medoides (k=", k_optimo, ") en PC1-PC2")))
+  plot_ly(pca_plot, x = ~Dim.1, y = ~Dim.2, z = ~Dim.3,
+          color = ~Cluster, colors = paleta_k,
+          type = "scatter3d", mode = "markers",
+          marker = list(size = 5)) %>%
+    layout(scene = list(xaxis = list(title = "PC1"),
+                        yaxis = list(title = "PC2"),
+                        zaxis = list(title = "PC3")),
+           title = paste0("Clusters en 3 PCs (k=", k_optimo, ")"))
+}
 
-# Visualización 2D
-fviz_cluster(kmedoids_final, data = pca_data, 
-             palette = "Set1", 
-             ellipse.type = "convex",
-             ggtheme = theme_minimal(),
-             main = "Clusters K-Medoides (k=3) en PC1-PC2")
-plot_ly(pca_data, x = ~Dim.1, y = ~Dim.2, z = ~Dim.3, 
-        color = ~Cluster, colors = c("#FF0000", "#00FF00", "#0000FF"),
-        marker = list(size = 5)) %>%
-  layout(scene = list(xaxis = list(title = "PC1"),
-                      yaxis = list(title = "PC2"),
-                      zaxis = list(title = "PC3")),
-         title = "Clusters en 3 PCs (k=3)")
-
-
-
-k_optimo <- 4  # Valor determinado
-kmedoids_final <- pam(pca_data, k = k_optimo)
-
-# Asignar clusters a los datos
-pca_data$Cluster <- as.factor(kmedoids_final$clustering)
-
-# Visualización 2D
-fviz_cluster(kmedoids_final, data = pca_data, 
-             palette = "Set1", 
-             ellipse.type = "convex",
-             ggtheme = theme_minimal(),
-             main = "Clusters K-Medoides (k=4) en PC1-PC2")
-plot_ly(pca_data, x = ~Dim.1, y = ~Dim.2, z = ~Dim.3, 
-        color = ~Cluster, colors = c("#FF0000", "#00FF00", "#0000FF"),
-        marker = list(size = 5)) %>%
-  layout(scene = list(xaxis = list(title = "PC1"),
-                      yaxis = list(title = "PC2"),
-                      zaxis = list(title = "PC3")),
-         title = "Clusters en 3 PCs (k=4)")
-
-
-
-k_optimo <- 10  # Valor determinado
-kmedoids_final <- pam(pca_data, k = k_optimo)
-
-# Asignar clusters a los datos
-pca_data$Cluster <- as.factor(kmedoids_final$clustering)
-
-# Visualización 2D
-fviz_cluster(kmedoids_final, data = pca_data, 
-             palette = "Set1", 
-             ellipse.type = "convex",
-             ggtheme = theme_minimal(),
-             main = "Clusters K-Medoides (k=10) en PC1-PC2")
-plot_ly(pca_data, x = ~Dim.1, y = ~Dim.2, z = ~Dim.3, 
-        color = ~Cluster, colors = c("#FF0000", "#00FF00", "#0000FF"),
-        marker = list(size = 5)) %>%
-  layout(scene = list(xaxis = list(title = "PC1"),
-                      yaxis = list(title = "PC2"),
-                      zaxis = list(title = "PC3")),
-         title = "Clusters en 3 PCs (k=10)")
-
-
-kmedoids_result <- pam(pca_data, k = 4)
+kmedoids_result <- pam(pca_coords, k = 4)
 
 # Crear tabla con los datos originales y asignación de clusters
 tabla_clusters <- data.frame(
   Observación = rownames(datos),
-  PC1 = pca_data$PC1,
-  PC2 = pca_data$PC2,
-  PC3 = pca_data$PC3,
+  PC1 = pca_coords$Dim.1,
+  PC2 = pca_coords$Dim.2,
+  PC3 = pca_coords$Dim.3,
   Cluster = kmedoids_result$clustering
 )
 
@@ -562,13 +527,15 @@ kmeans_avanzado <- function(data, k, n_inicial = 25, iter_max = 100,
     datos_plot <- as.data.frame(datos_escalados)
     datos_plot$Cluster <- as.factor(modelo_kmeans$cluster)
     
+    paleta_km <- grDevices::colorRampPalette(RColorBrewer::brewer.pal(9, "Set1"))(k)
+
     if (grafico_2d && ncol(data) >= 2) {
       resultados$plot_2d <- ggplot(datos_plot, aes(x = .data[[names(data)[1]]], 
                                                    y = .data[[names(data)[2]]], 
                                                    color = Cluster)) +
         geom_point(size = 3, alpha = 0.7) +
         stat_ellipse(level = 0.95) +
-        scale_color_brewer(palette = "Set1") +
+        scale_color_manual(values = paleta_km) +
         labs(title = paste("K-Means con k =", k),
              x = names(data)[1],
              y = names(data)[2]) +
@@ -581,7 +548,8 @@ kmeans_avanzado <- function(data, k, n_inicial = 25, iter_max = 100,
                                     y = ~.data[[names(data)[2]]],
                                     z = ~.data[[names(data)[3]]],
                                     color = ~Cluster,
-                                    colors = RColorBrewer::brewer.pal(k, "Set1"),
+                                    colors = paleta_km,
+                                    type = "scatter3d", mode = "markers",
                                     marker = list(size = 5)) %>%
         layout(scene = list(xaxis = list(title = names(data)[1]),
                             yaxis = list(title = names(data)[2]),
@@ -610,7 +578,7 @@ resultados_k4$plot_2d
 resultados_k4$plot_3d
 
 # Análisis con k=10
-resultados_k10 <- kmeans_avanzado(pca_data, k = 10,)
+resultados_k10 <- kmeans_avanzado(pca_data, k = 10)
 print(resultados_k10[c("silhouette", "calinski")])
 resultados_k10$plot_2d
 resultados_k10$plot_3d
@@ -640,7 +608,7 @@ ggplot(comparacion, aes(x = k, y = silhouette)) +
        y = "Ancho medio de silueta") +
   theme_minimal()
 
-ggplot(comparacion, aes(x = k, y = tot.withinss)) +
+ggplot(comparacion, aes(x = k, y = calinski)) +
   geom_line(color = "firebrick") +
   geom_point(size = 3, color = "firebrick") +
   labs(title = "Índice de Calinski-Harabasz para diferentes k",
@@ -650,7 +618,8 @@ ggplot(comparacion, aes(x = k, y = tot.withinss)) +
 
 # Función para encontrar el k óptimo
 encontrar_k_optimo <- function(data, max_k = 25) {
-  comparacion <- comparar_k(data, 2:max_k)
+  max_k_valid <- min(max_k, nrow(data) - 1)
+  comparacion <- comparar_k(data, 2:max_k_valid)
   
   # Silhouette máximo
   k_silhouette <- comparacion$k[which.max(comparacion$silhouette)]
@@ -676,7 +645,7 @@ print(paste("k óptimo por método del codo:", k_optimo$k_elbow))
 
 # Ejecutar con el mejor k según silueta
 mejor_k <- k_optimo$k_silhouette
-resultados_finales <- kmeans_avanzado(pca_data, k = 3)
+resultados_finales <- kmeans_avanzado(pca_data, k = mejor_k)
 
 # Mostrar resultados
 resultados_finales$plot_2d +

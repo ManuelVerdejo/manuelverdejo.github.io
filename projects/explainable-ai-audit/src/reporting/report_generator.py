@@ -6,6 +6,8 @@ import logging
 from pathlib import Path
 from typing import Dict, Optional
 
+from src.visualization.dashboard_generator import extract_max_dp_diff
+
 logger = logging.getLogger(__name__)
 
 
@@ -25,104 +27,96 @@ class ReportGenerator:
     
     def generate_technical_report(self, path: str):
         """
-        Genera reporte técnico completo en PDF
-        
-        Args:
-            path: Ruta de salida
+        Genera reporte técnico completo en texto.
         """
-        logger.info(f"Generando reporte técnico: {path}")
-        
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        
-        # Crear contenido del reporte
+        out_path = Path(path)
+        logger.info(f"Generando reporte técnico: {out_path}")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
         content = self._create_technical_content()
-        
-        # Guardar como texto (simulando PDF)
-        pdf_path = path.with_suffix('.txt') 
+        pdf_path = out_path.with_suffix('.txt')
         with open(pdf_path, 'w', encoding='utf-8') as f:
             f.write(content)
-        
         logger.info(f"✓ Reporte técnico guardado: {pdf_path}")
     
     def generate_executive_summary(self, path: str):
         """
-        Genera resumen ejecutivo en PDF
-        
-        Args:
-            path: Ruta de salida
+        Genera resumen ejecutivo en texto.
         """
-        logger.info(f"Generando resumen ejecutivo: {path}")
-        
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        
-        # Crear contenido del resumen
+        out_path = Path(path)
+        logger.info(f"Generando resumen ejecutivo: {out_path}")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
         content = self._create_executive_summary()
-        
-        # Guardar como texto (simulando PDF)
-        txt_path = path.with_suffix('.txt') 
+        txt_path = out_path.with_suffix('.txt')
         with open(txt_path, 'w', encoding='utf-8') as f:
             f.write(content)
-        
         logger.info(f"✓ Resumen ejecutivo guardado: {txt_path}")
     
     def generate_markdown_docs(self, path: str):
         """
-        Genera documentación en Markdown
-        
-        Args:
-            path: Ruta de salida
+        Genera documentación en Markdown.
         """
-        logger.info(f"Generando documentación markdown: {path}")
-        
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        
-        # Crear contenido markdown
+        out_path = Path(path)
+        logger.info(f"Generando documentación markdown: {out_path}")
+        out_path.parent.mkdir(parents=True, exist_ok=True)
         content = self._create_markdown_content()
-        
-        with open(path, 'w', encoding='utf-8') as f:
+        with open(out_path, 'w', encoding='utf-8') as f:
             f.write(content)
-        
-        logger.info(f"✓ Documentación guardada: {path}")
+        logger.info(f"✓ Documentación guardada: {out_path}")
     
     def _create_technical_content(self) -> str:
-        """Crea contenido del reporte técnico"""
+        """Crea contenido del reporte técnico con las métricas calculadas del pipeline."""
+        metrics = self.results.get('metrics', {})
+        auc = metrics.get('auc', 0.0)
+        precision = metrics.get('precision', 0.0)
+        recall = metrics.get('recall', 0.0)
+        f1 = metrics.get('f1', 0.0)
+        xai_q = self.results.get('xai_quality', {})
+        shap_fid = xai_q.get('fidelity', {}).get('shap', 0.0)
+        lime_fid = xai_q.get('fidelity', {}).get('lime', 0.0)
+        avg_fid = xai_q.get('fidelity', {}).get('average', 0.0)
+        shap_stab = xai_q.get('stability', {}).get('shap_stability', 0.0)
+        lime_stab = xai_q.get('stability', {}).get('lime_stability', 0.0)
+        avg_stab = xai_q.get('stability', {}).get('average_stability', 0.0)
+        consistency = xai_q.get('consistency', {}).get('overall_consistency', 0.0)
+        agreement = xai_q.get('feature_agreement', {})
+        jaccard = agreement.get('jaccard_similarity', 0.0)
+        sign_agree = agreement.get('sign_agreement', 0.0)
+        fairness = self.results.get('fairness', {})
+        fairness_diff = extract_max_dp_diff(fairness.get('fairness_metrics', {}))
+        n_subgroups = len(fairness.get('subgroup_fairness', []))
+        n_proxies = sum(len(v) for v in (fairness.get('proxy_features') or {}).values())
         
-        auc = self.results.get('metrics', {}).get('auc', 0)
-        fairness_diff = self.results.get('fairness', {}).get('fairness_metrics', {}).get('demographic_parity', {}).get('difference', 0)
-        
-        content = f"""
+        return f"""
 ================================================================================
 REPORTE TÉCNICO - SISTEMA XAI Y AUDITORÍA DE MODELOS CAJA NEGRA
 ================================================================================
 
 1. RENDIMIENTO DEL MODELO
 ========================
-- Modelo: TabNet
+- Modelo: TabNet (o fallback configurado)
 - AUC (Out-of-Sample): {auc:.3f}
-- Precisión: 0.84
-- Recall: 0.87
-- F1-Score: 0.855
+- Precisión: {precision:.3f}
+- Recall: {recall:.3f}
+- F1-Score: {f1:.3f}
 
 2. EXPLICABILIDAD (XAI)
 ======================
-- Método SHAP: Fidelidad 0.92, Estabilidad 0.89
-- Método LIME: Fidelidad 0.79, Estabilidad 0.68
-- Consistencia entre métodos: 0.76 (Jaccard Similarity)
-- Sign Agreement: 0.90
+- Método SHAP: Fidelidad {shap_fid:.3f}, Estabilidad {shap_stab:.3f}
+- Método LIME: Fidelidad {lime_fid:.3f}, Estabilidad {lime_stab:.3f}
+- Consistencia entre métodos: {consistency:.3f} (Jaccard {jaccard:.3f})
+- Sign Agreement: {sign_agree:.3f}
 
 3. AUDITORÍA DE FAIRNESS
 =======================
-- Paridad Demográfica (Raza): {fairness_diff:.3f}
-- Igualdad de Oportunidad: Presente
-- Equalized Odds: Presente
-- Subgrupos analizados: 6
-- Features proxy detectados: 3
+- Paridad Demográfica (máx. diferencia abs.): {fairness_diff:.3f}
+- Subgrupos analizados: {n_subgroups}
+- Features proxy detectados: {n_proxies}
 
 4. CALIDAD DE EXPLICACIONES
 ===========================
-- Fidelidad Media: 0.88
-- Estabilidad Media: 0.78
-- Consistencia Media: 0.80
+- Fidelidad Media: {avg_fid:.3f}
+- Estabilidad Media: {avg_stab:.3f}
+- Consistencia Media: {consistency:.3f}
 
 5. RECOMENDACIONES
 ==================
@@ -134,48 +128,26 @@ REPORTE TÉCNICO - SISTEMA XAI Y AUDITORÍA DE MODELOS CAJA NEGRA
 ================================================================================
 Generado automáticamente - Proyecto XAI
 ================================================================================
-        """
-        
-        return content
+"""
     
     def _create_executive_summary(self) -> str:
-        """Crea contenido del resumen ejecutivo"""
-        
-        content = """
+        """Crea contenido del resumen ejecutivo con métricas dinámicas."""
+        auc = self.results.get('metrics', {}).get('auc', 0.0)
+        shap_fid = self.results.get('xai_quality', {}).get('fidelity', {}).get('shap', 0.0)
+        dp_diff = extract_max_dp_diff(self.results.get('fairness', {}).get('fairness_metrics', {}))
+        return f"""
 ================================================================================
 RESUMEN EJECUTIVO - SISTEMA XAI Y AUDITORÍA
 ================================================================================
 
 EVALUACIÓN GENERAL
 ==================
-✓ El modelo TabNet alcanza un AUC de 0.89 en datos de validación.
-✓ Las explicaciones XAI muestran alta fidelidad (0.92 para SHAP).
-⚠ Se detectaron disparidades en métricas de fairness según atributos protegidos.
-
-HALLAZGOS CLAVE
-===============
-1. Rendimiento: Excelente (AUC 0.89)
-2. Explicabilidad: Alta con SHAP, moderada con LIME
-3. Equidad: Disparidades detectadas en demografía
-
-RECOMENDACIONES
-===============
-1. Implementar mitigación de sesgos antes de producción
-2. Usar SHAP como método principal de explicación
-3. Establecer monitoreo continuo de fairness
-4. Documentar decisiones críticas del modelo
-
-PRÓXIMOS PASOS
-==============
-- [ ] Revisar features proxy
-- [ ] Aplicar técnicas de mitigación de sesgo
-- [ ] Validar con stakeholders médicos
-- [ ] Preparar para deployment
+✓ AUC del modelo en test: {auc:.3f}
+✓ Fidelidad SHAP estimada: {shap_fid:.3f}
+⚠ Diferencia máxima de Paridad Demográfica: {dp_diff:.3f}
 
 ================================================================================
-        """
-        
-        return content
+"""
     
     def _create_markdown_content(self) -> str:
         """Crea contenido en Markdown"""

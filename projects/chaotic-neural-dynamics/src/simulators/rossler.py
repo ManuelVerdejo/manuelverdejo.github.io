@@ -69,7 +69,6 @@ class RosslerSystem:
         
         return sol.ys
     
-    @jit
     def simulate_batch(
         self,
         initial_states: jnp.ndarray,
@@ -132,7 +131,7 @@ def main():
         n_steps=args.steps
     )
     
-    os.makedirs(os.path.dirname(args.output), exist_ok=True)
+    os.makedirs(os.path.dirname(args.output) or '.', exist_ok=True)
     
     np.savez_compressed(
         args.output,

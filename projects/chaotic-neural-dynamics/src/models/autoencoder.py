@@ -1,14 +1,45 @@
+from __future__ import annotations
+
 """
 Autoencoder for Chaotic Systems
 Encodes trajectories into low-dimensional latent space
 Supports LSTM, Conv1D, and hybrid architectures
 """
 
-import tensorflow as tf
-from tensorflow import keras
-from keras import layers, Model
+try:
+    import tensorflow as tf
+    from tensorflow import keras
+    from keras import layers, Model
+    TF_AVAILABLE = True
+except ImportError:
+    tf = None
+    keras = None
+    layers = None
+    Model = object
+    TF_AVAILABLE = False
+
 import numpy as np
-from typing import Tuple, Optional
+from typing import Tuple, Optional, Any
+
+
+def _resolve_optimizer(optimizer: Any, learning_rate: float):
+    """Instantiate a Keras optimizer honoring optimizer string or instance."""
+    if not TF_AVAILABLE:
+        raise ImportError("TensorFlow/Keras is required for ChaoticAutoencoder.")
+    if isinstance(optimizer, str):
+        name = optimizer.lower()
+        opt_map = {
+            'adam': keras.optimizers.Adam,
+            'adamw': getattr(keras.optimizers, 'AdamW', keras.optimizers.Adam),
+            'sgd': keras.optimizers.SGD,
+            'rmsprop': keras.optimizers.RMSprop,
+        }
+        if name in opt_map:
+            return opt_map[name](learning_rate=learning_rate)
+        opt = keras.optimizers.get(optimizer)
+        opt.learning_rate = learning_rate
+        return opt
+    return optimizer
 
 
 class ChaoticAutoencoder:
@@ -38,6 +69,8 @@ class ChaoticAutoencoder:
             lstm_units: Number of LSTM units
             conv_filters: Number of convolutional filters
         """
+        if not TF_AVAILABLE:
+            raise ImportError("TensorFlow/Keras is required to build ChaoticAutoencoder.")
         self.input_dim = input_dim
         self.seq_length = seq_length
         self.latent_dim = latent_dim
@@ -128,7 +161,7 @@ class ChaoticAutoencoder:
         loss: str = 'mse'
     ):
         """Compile the autoencoder"""
-        opt = keras.optimizers.Adam(learning_rate=learning_rate)
+        opt = _resolve_optimizer(optimizer, learning_rate)
         self.autoencoder.compile(optimizer=opt, loss=loss, metrics=['mae'])
     
     def train(
@@ -138,7 +171,7 @@ class ChaoticAutoencoder:
         epochs: int = 100,
         batch_size: int = 256,
         callbacks: Optional[list] = None
-    ) -> keras.callbacks.History:
+    ):
         """
         Train the autoencoder
         
@@ -249,7 +282,7 @@ class PhysicsInformedAutoencoder(ChaoticAutoencoder):
     
     def compile(self, optimizer='adam', learning_rate=1e-3, loss=None):
         """Compile with physics-informed loss"""
-        opt = keras.optimizers.Adam(learning_rate=learning_rate)
+        opt = _resolve_optimizer(optimizer, learning_rate)
         self.autoencoder.compile(
             optimizer=opt,
             loss=self.physics_loss,

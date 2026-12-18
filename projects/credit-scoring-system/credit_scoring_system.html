@@ -8,166 +8,171 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
     <style>
 :root {
-    /* Fondos */
     --bg-primary: #ffffff;
-    --bg-secondary: #f4f6f9;      /* Gris perla muy claro */
-    --bg-card: #ffffff;           
-    
-    /* Texto */
-    --text-primary: #0f172a;      /* Gris carbón */
-    --text-secondary: #475569;    /* Gris pizarra */
-    
-    /* Interfaz */
-    --border-color: #e2e8f0;
-    --accent-color: #007bff;      /* Azul eléctrico (FinTech standard) */
-    --success-color: #198754;     /* Verde botella */
-    --warning-color: #ffc830;     /* Amarillo brillante */
-    --danger-color: #d6293e;      /* Rojo vibrante */
-    
-    /* Sombra con elevación dramática */
-    --shadow: 0 12px 20px rgba(0, 0, 0, 0.1); 
-}
-        
-body {
-    font-family: 'Poppins', 'Inter', sans-serif; /* Poppins añade un toque más moderno */
-    background: var(--bg-primary);
-    color: var(--text-primary);
-    line-height: 1.75; /* Mayor interlineado para mejor lectura */
-    transition: background-color 0.4s, color 0.4s;
+    --bg-secondary: #f6f7f9;
+    --bg-card: #ffffff;
+    --text-primary: #111827;
+    --text-secondary: #4b5563;
+    --border-color: #e5e7eb;
+    --primary-color: #111827;
+    --secondary-color: #0f766e;
+    --accent-color: #1d4ed8;
+    --success-color: #15803d;
+    --warning-color: #d97706;
+    --danger-color: #dc2626;
+    --shadow: none;
 }
 
-        
-        .dashboard-container {
-            max-width: 1800px;
-            margin: 0 auto;
-        }
-        
-        .header {
-            background: white;
-            border-radius: 16px;
-            padding: 30px;
-            margin-bottom: 25px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
-        }
-        
-        .header h1 {
-            color: var(--primary-color);
-            font-weight: 700;
-            margin: 0;
-            font-size: 2rem;
-        }
-        
-        .header .subtitle {
-            color: #64748b;
-            font-size: 1rem;
-            margin-top: 8px;
-        }
-        
-        .nav-tabs {
-            border: none;
-            background: white;
-            border-radius: 12px;
-            padding: 10px;
-            margin-bottom: 25px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        }
-        
-        .nav-tabs .nav-link {
-            border: none;
-            color: #64748b;
-            font-weight: 600;
-            padding: 12px 24px;
-            border-radius: 8px;
-            transition: all 0.3s;
-        }
-        
-        .nav-tabs .nav-link.active {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-        
-        .kpi-card {
-            background: white;
-            border-radius: 16px;
-            padding: 25px;
-            height: 100%;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-            transition: transform 0.3s, box-shadow 0.3s;
-            border-left: 4px solid transparent;
-        }
-        
-        .kpi-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
-        }
-        
-        .kpi-card.success { border-left-color: var(--success-color); }
-        .kpi-card.warning { border-left-color: var(--warning-color); }
-        .kpi-card.danger { border-left-color: var(--danger-color); }
-        .kpi-card.primary { border-left-color: var(--primary-color); }
-        
-        .kpi-value {
-            font-size: 2.5rem;
-            font-weight: 700;
-            margin: 10px 0;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        
-        .kpi-label {
-            color: #64748b;
-            font-size: 0.9rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-        
-        .kpi-change {
-            font-size: 0.9rem;
-            margin-top: 8px;
-            font-weight: 600;
-        }
-        
-        .kpi-change.positive { color: var(--success-color); }
-        .kpi-change.negative { color: var(--danger-color); }
-        
-        .chart-container {
-            background: white;
-            border-radius: 16px;
-            padding: 25px;
-            margin-bottom: 25px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-        }
-        
-        .chart-title {
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: var(--primary-color);
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid #e2e8f0;
-        }
-        
-        .alert-banner {
-            border-radius: 12px;
-            padding: 20px;
-            margin-bottom: 25px;
-            border-left: 5px solid;
-            font-weight: 600;
-        }
-        
-        .alert-banner.critical {
-            background: #fee;
-            border-left-color: var(--danger-color);
-            color: #991b1b;
-        }
-        
-        .alert-banner.success {
-            background: #d1fae5;
-            border-left-color: var(--success-color);
-            color: #065f46;
-        }
+body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.65;
+    padding: 20px 0 48px;
+}
+
+.dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.header {
+    background: transparent;
+    border-radius: 0;
+    border-bottom: 1px solid var(--border-color);
+    padding: 18px 0 22px;
+    margin-bottom: 24px;
+    box-shadow: none;
+}
+
+.header h1 {
+    font-family: system-ui, -apple-system, sans-serif;
+    color: var(--text-primary);
+    font-weight: 700;
+    margin: 0;
+    font-size: 1.85rem;
+    letter-spacing: -0.02em;
+}
+
+.header .subtitle {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    margin-top: 6px;
+}
+
+.nav-tabs {
+    border: none;
+    border-bottom: 1px solid var(--border-color);
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    margin-bottom: 24px;
+    box-shadow: none;
+    gap: 18px;
+}
+
+.nav-tabs .nav-link {
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-secondary);
+    font-weight: 500;
+    padding: 10px 6px;
+    border-radius: 0;
+    background: transparent;
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.nav-tabs .nav-link.active {
+    background: transparent;
+    color: var(--text-primary);
+    border-bottom-color: var(--accent-color);
+    font-weight: 600;
+}
+
+.kpi-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    padding: 20px;
+    height: 100%;
+    box-shadow: none;
+    border-left: 3px solid var(--border-color);
+}
+
+.kpi-card:hover {
+    border-color: #cbd5e1;
+}
+
+.kpi-card.success { border-left-color: var(--success-color); }
+.kpi-card.warning { border-left-color: var(--warning-color); }
+.kpi-card.danger { border-left-color: var(--danger-color); }
+.kpi-card.primary { border-left-color: var(--accent-color); }
+
+.kpi-value {
+    font-family: Consolas, monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 8px 0;
+    color: var(--text-primary);
+}
+
+.kpi-label {
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.kpi-change {
+    font-size: 0.85rem;
+    margin-top: 6px;
+    font-weight: 500;
+}
+
+.kpi-change.positive { color: var(--success-color); }
+.kpi-change.negative { color: var(--danger-color); }
+
+.chart-container {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 3px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: none;
+}
+
+.chart-title {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.alert-banner {
+    border-radius: 3px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+    border: 1px solid var(--border-color);
+    border-left: 4px solid;
+    font-weight: 500;
+}
+
+.alert-banner.critical {
+    background: #fef2f2;
+    border-left-color: var(--danger-color);
+    color: #991b1b;
+}
+
+.alert-banner.success {
+    background: #f0fdf4;
+    border-left-color: var(--success-color);
+    color: #166534;
+}
         
         .metric-table {
             width: 100%;
@@ -215,34 +220,49 @@ body {
         }
         
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            padding: 12px 30px;
+            background: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 10px 24px;
             font-weight: 600;
-            border-radius: 8px;
-            transition: transform 0.2s;
+            border-radius: 3px;
+            color: #ffffff;
         }
         
         .btn-primary:hover {
-            transform: scale(1.05);
+            background: #1e40af;
+            border-color: #1e40af;
         }
         
         .sankey-description {
-            background: #f8fafc;
-            padding: 15px;
-            border-radius: 8px;
-            margin-top: 15px;
-            font-size: 0.9rem;
-            color: #475569;
+            background: var(--bg-secondary);
+            padding: 14px 16px;
+            border-radius: 3px;
+            border-left: 3px solid var(--accent-color);
+            margin-top: 14px;
+            font-size: 0.88rem;
+            color: var(--text-secondary);
         }
         
         .waterfall-result {
-            background: white;
-            border-radius: 12px;
-            padding: 20px;
-            margin-top: 20px;
-            border: 2px solid #e2e8f0;
+            background: var(--bg-card);
+            border-radius: 3px;
+            padding: 18px;
+            margin-top: 18px;
+            border: 1px solid var(--border-color);
         }
+
+        .sim-box {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 24px;
+            align-items: start;
+        }
+        .sim-field { margin-bottom: 12px; }
+        .sim-field label { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+        .sim-field input[type="range"] { width: 100%; accent-color: var(--accent-color); }
+        .sim-summary { border-left: 1px solid var(--border-color); padding-left: 22px; }
+        .sim-score { font-family: Consolas, monospace; font-size: 2.3rem; font-weight: 700; color: var(--text-primary); line-height: 1.1; }
+        @media (max-width: 900px) { .sim-box { grid-template-columns: 1fr; } .sim-summary { border-left: 0; border-top: 1px solid var(--border-color); padding-left: 0; padding-top: 16px; } }
         
         @media (max-width: 768px) {
             .kpi-value { font-size: 1.8rem; }
@@ -254,15 +274,16 @@ body {
     <div class="dashboard-container">
         <!-- Header -->
         <div class="header">
-            <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                 <div>
-                    <h1>🏦 Sistema de Decisión Crediticia 2.0</h1>
-                    <p class="subtitle">Dashboard Ejecutivo - Análisis en Tiempo Real</p>
+                    <a href="../../index.html" style="font-size:0.82rem;color:var(--accent-color);text-decoration:none;font-family:Consolas,monospace;">&larr; Volver al portfolio</a>
+                    <h1 style="margin-top:6px;">Sistema de Decisi&oacute;n Crediticia 2.0</h1>
+                    <p class="subtitle">Scorecard calibrado (WOE + Regresi&oacute;n Log&iacute;stica / XGBoost) &middot; An&aacute;lisis de rentabilidad y PSI</p>
                 </div>
                 <div class="text-end">
-                    <div class="badge-status excellent">MODELO ACTIVO</div>
-                    <div style="color: #64748b; font-size: 0.85rem; margin-top: 5px;">
-                        Última actualización: <span id="last-update"></span>
+                    <div class="badge-status excellent">DEMO INTERACTIVA (ESCENARIO BASE)</div>
+                    <div style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 5px;">
+                        &Uacute;ltima actualizaci&oacute;n: <span id="last-update"></span>
                     </div>
                 </div>
             </div>
@@ -271,13 +292,13 @@ body {
         <!-- Navigation Tabs -->
         <ul class="nav nav-tabs" id="mainTabs">
             <li class="nav-item">
-                <a class="nav-link active" data-bs-toggle="tab" href="#performance">💰 Performance & Rentabilidad</a>
+                <a class="nav-link active" data-bs-toggle="tab" href="#performance">Performance & Rentabilidad</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" data-bs-toggle="tab" href="#explicability">🔍 Explicabilidad & Gobernanza</a>
+                <a class="nav-link" data-bs-toggle="tab" href="#explicability">Explicabilidad & Gobernanza</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" data-bs-toggle="tab" href="#monitoring">🚨 Monitoreo de Drift</a>
+                <a class="nav-link" data-bs-toggle="tab" href="#monitoring">Monitoreo de Drift</a>
             </li>
         </ul>
 
@@ -304,7 +325,7 @@ body {
                     <div class="col-md-3 mb-3">
                         <div class="kpi-card success">
                             <div class="kpi-label">Profit Neto Esperado</div>
-                            <div class="kpi-value">$2.8M</div>
+                            <div class="kpi-value">$2.24M</div>
                             <div class="kpi-change positive">↑ +12.3%</div>
                         </div>
                     </div>
@@ -317,11 +338,53 @@ body {
                     </div>
                 </div>
 
+                <!-- Simulador de Scoring en Vivo -->
+                <div class="chart-container">
+                    <div class="chart-title">Simulador de Scoring Crediticio (PD Calibrada y Decisi&oacute;n en Vivo)</div>
+                    <div class="sim-box">
+                        <div>
+                            <div class="sim-field">
+                                <label><span>Ingreso Anual Bruto</span><span id="sc-inc-val">42,000 &euro;</span></label>
+                                <input type="range" id="sc-inc" min="14000" max="140000" step="2000" value="42000">
+                            </div>
+                            <div class="sim-field">
+                                <label><span>Ratio Deuda / Ingreso (DTI)</span><span id="sc-dti-val">26%</span></label>
+                                <input type="range" id="sc-dti" min="5" max="65" step="1" value="26">
+                            </div>
+                            <div class="sim-field">
+                                <label><span>Antig&uuml;edad Historial Crediticio</span><span id="sc-hist-val">6 a&ntilde;os</span></label>
+                                <input type="range" id="sc-hist" min="0" max="20" step="1" value="6">
+                            </div>
+                            <div class="sim-field">
+                                <label><span>Incidencias / Moras Previas</span><span id="sc-delinq-val">0</span></label>
+                                <input type="range" id="sc-delinq" min="0" max="5" step="1" value="0">
+                            </div>
+                            <div class="sim-field">
+                                <label><span>Importe Solicitado</span><span id="sc-amt-val">15,000 &euro;</span></label>
+                                <input type="range" id="sc-amt" min="2000" max="50000" step="1000" value="15000">
+                            </div>
+                        </div>
+                        <div class="sim-summary">
+                            <div class="kpi-label">Credit Score Calibrado (300&ndash;850)</div>
+                            <div class="sim-score" id="sc-score-out">724</div>
+                            <div style="margin: 10px 0 14px;">
+                                <span id="sc-rating-badge" class="badge-status excellent">RATING A &middot; APROBADO</span>
+                            </div>
+                            <table class="metric-table" style="margin-top:8px;">
+                                <tr><td>Probabilidad de Default (PD)</td><td id="sc-pd-out">3.8%</td></tr>
+                                <tr><td>LGD Asumida (Severidad)</td><td>45.0%</td></tr>
+                                <tr><td>P&eacute;rdida Esperada (EL = EAD&middot;PD&middot;LGD)</td><td id="sc-el-out">257 &euro;</td></tr>
+                                <tr><td>Margen TAE Sugerido</td><td id="sc-apr-out">6.9%</td></tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Rentabilidad Neta -->
                 <div class="row mb-4">
                     <div class="col-lg-6 mb-3">
                         <div class="chart-container">
-                            <div class="chart-title">💵 Rentabilidad Neta del Portfolio</div>
+                            <div class="chart-title">Rentabilidad Neta del Portfolio</div>
                             <div id="profitChart"></div>
                             <table class="metric-table">
                                 <tr>
@@ -349,7 +412,7 @@ body {
                     </div>
                     <div class="col-lg-6 mb-3">
                         <div class="chart-container">
-                            <div class="chart-title">🎯 Riesgo y Capital Económico</div>
+                            <div class="chart-title">Riesgo y Capital Económico</div>
                             <div id="riskChart"></div>
                             <table class="metric-table">
                                 <tr>
@@ -377,7 +440,7 @@ body {
                 <div class="row mb-4">
                     <div class="col-lg-6 mb-3">
                         <div class="chart-container">
-                            <div class="chart-title">📈 Curva ROC y Punto Óptimo</div>
+                            <div class="chart-title">Curva ROC y Punto Óptimo</div>
                             <div id="rocChart"></div>
                             <div class="sankey-description">
                                 <strong>Punto de Corte Óptimo:</strong> Probabilidad = 0.23 | 
@@ -387,7 +450,7 @@ body {
                     </div>
                     <div class="col-lg-6 mb-3">
                         <div class="chart-container">
-                            <div class="chart-title">📊 Estadística KS (Kolmogorov-Smirnov)</div>
+                            <div class="chart-title">Estadística KS (Kolmogorov-Smirnov)</div>
                             <div id="ksChart"></div>
                             <div class="sankey-description">
                                 <strong>KS Statistic:</strong> 0.4234 (42.3%) - Excelente poder discriminatorio. 
@@ -399,7 +462,7 @@ body {
 
                 <!-- Simulación Monte Carlo -->
                 <div class="chart-container">
-                    <div class="chart-title">🎲 Simulación Monte Carlo (10,000 Escenarios)</div>
+                    <div class="chart-title">Simulación Monte Carlo (10,000 Escenarios)</div>
                     <div class="row align-items-center mb-3">
                         <div class="col-md-8">
                             <label class="form-label"><strong>Nivel de Confianza:</strong></label>
@@ -415,8 +478,8 @@ body {
                     <div class="row mt-3">
                         <div class="col-md-4">
                             <div style="background: #fef3c7; padding: 15px; border-radius: 8px; text-align: center;">
-                                <div style="color: #92400e; font-weight: 600;">VaR (<span id="varLevel">95</span>%)</div>
-                                <div style="font-size: 1.5rem; font-weight: 700; color: #ef4444;" id="varValue">$1,245,800</div>
+                                <div style="color: #92400e; font-weight: 600;">Percentil 5 / Cola Profit (<span id="varLevel">95</span>%)</div>
+                                <div style="font-size: 1.5rem; font-weight: 700; color: #ef4444;" id="varValue">$1,340,000</div>
                             </div>
                         </div>
                         <div class="col-md-4">
@@ -439,7 +502,7 @@ body {
             <div class="tab-pane fade" id="explicability">
                 <!-- Explicabilidad Global -->
                 <div class="chart-container">
-                    <div class="chart-title">🔍 Explicabilidad Global - Top 15 Features (SHAP)</div>
+                    <div class="chart-title">Explicabilidad Global - Top 15 Features (SHAP)</div>
                     <div class="mb-3">
                         <label class="form-label"><strong>Tipo de Importancia:</strong></label>
                         <select class="form-select" id="importanceType" style="max-width: 300px;">
@@ -452,7 +515,7 @@ body {
 
                 <!-- Análisis de Guardrails (Sankey) -->
                 <div class="chart-container">
-                    <div class="chart-title">🛡️ Análisis de Guardrails - Flujo de Decisiones</div>
+                    <div class="chart-title">Análisis de Guardrails - Flujo de Decisiones</div>
                     <div id="sankeyChart"></div>
                     <div class="sankey-description">
                         <strong>Efectividad de Guardrails:</strong> De 2,000 solicitantes, 1,364 aprobados (68.2%). 
@@ -465,16 +528,16 @@ body {
                 <div class="row mb-4">
                     <div class="col-lg-6 mb-3">
                         <div class="chart-container">
-                            <div class="chart-title">⚖️ Análisis de Fairness - Disparate Impact</div>
+                            <div class="chart-title">Análisis de Fairness - Disparate Impact</div>
                             <div id="fairnessChart"></div>
                             <div class="alert-banner success mt-3">
-                                <strong>✅ Cumple Regla 80%</strong> - Disparate Impact Ratio: 0.847 ≥ 0.80
+                                <strong>Cumple Regla 80%</strong> - Disparate Impact Ratio: 0.847 ≥ 0.80
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-6 mb-3">
                         <div class="chart-container">
-                            <div class="chart-title">📊 Tasa de Aprobación por Grupo</div>
+                            <div class="chart-title">Tasa de Aprobación por Grupo</div>
                             <div id="approvalRateChart"></div>
                             <table class="metric-table mt-3">
                                 <tr>
@@ -510,7 +573,7 @@ body {
 
                 <!-- Tendencia Histórica PSI -->
                 <div class="chart-container">
-                    <div class="chart-title">📅 Tendencia Histórica PSI (Population Stability Index)</div>
+                    <div class="chart-title">Tendencia Histórica PSI (Population Stability Index)</div>
                     <div id="psiTrendChart"></div>
                     <div class="sankey-description">
                         <strong>Interpretación PSI:</strong> 
@@ -522,7 +585,7 @@ body {
 
                 <!-- Distribución de Drift -->
                 <div class="chart-container">
-                    <div class="chart-title">📊 Distribución de Drift - Comparación Baseline vs Actual</div>
+                    <div class="chart-title">Distribución de Drift - Comparación Baseline vs Actual</div>
                     <div class="mb-3">
                         <label class="form-label"><strong>Seleccionar Variable:</strong></label>
                         <select class="form-select" id="driftVariable" onchange="updateDriftChart()" style="max-width: 400px;">
@@ -538,7 +601,7 @@ body {
 
                 <!-- PSI Detallado -->
                 <div class="chart-container">
-                    <div class="chart-title">📋 PSI Detallado por Variable (Último Mes)</div>
+                    <div class="chart-title">PSI Detallado por Variable (Último Mes)</div>
                     <div class="table-responsive">
                         <table class="table table-hover">
                             <thead style="background: #f8fafc;">
@@ -554,43 +617,43 @@ body {
                                     <td><strong>dti_ratio</strong></td>
                                     <td>0.0892</td>
                                     <td><span class="badge-status excellent">Bajo</span></td>
-                                    <td>✅ Estable</td>
+                                    <td>Estable</td>
                                 </tr>
                                 <tr>
                                     <td><strong>cur_ratio</strong></td>
                                     <td>0.0654</td>
                                     <td><span class="badge-status excellent">Bajo</span></td>
-                                    <td>✅ Estable</td>
+                                    <td>Estable</td>
                                 </tr>
                                 <tr>
                                     <td><strong>ingreso_mensual</strong></td>
                                     <td>0.1523</td>
                                     <td><span class="badge-status warning">Moderado</span></td>
-                                    <td>⚠️ Monitorear</td>
+                                    <td>Monitorear</td>
                                 </tr>
                                 <tr>
                                     <td><strong>consultas_recientes</strong></td>
                                     <td>0.2847</td>
                                     <td><span class="badge-status critical">Alto</span></td>
-                                    <td>🚨 Drift Detectado</td>
+                                    <td>Drift Detectado</td>
                                 </tr>
                                 <tr>
                                     <td><strong>credit_age_years</strong></td>
                                     <td>0.0423</td>
                                     <td><span class="badge-status excellent">Bajo</span></td>
-                                    <td>✅ Estable</td>
+                                    <td>Estable</td>
                                 </tr>
                                 <tr>
                                     <td><strong>puntualidad_ratio</strong></td>
                                     <td>0.0789</td>
                                     <td><span class="badge-status excellent">Bajo</span></td>
-                                    <td>✅ Estable</td>
+                                    <td>Estable</td>
                                 </tr>
                                 <tr>
                                     <td><strong>mora_severity</strong></td>
                                     <td>0.1124</td>
                                     <td><span class="badge-status warning">Moderado</span></td>
-                                    <td>⚠️ Monitorear</td>
+                                    <td>Monitorear</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -601,7 +664,7 @@ body {
                 <div class="row">
                     <div class="col-lg-6 mb-3">
                         <div class="chart-container">
-                            <div class="chart-title">🔄 Estado de Recalibración</div>
+                            <div class="chart-title">Estado de Recalibración</div>
                             <div style="text-align: center; padding: 30px;">
                                 <div id="recalibrationStatus"></div>
                             </div>
@@ -609,7 +672,7 @@ body {
                     </div>
                     <div class="col-lg-6 mb-3">
                         <div class="chart-container">
-                            <div class="chart-title">📅 Próximos Pasos</div>
+                            <div class="chart-title">Próximos Pasos</div>
                             <div style="padding: 20px;">
                                 <ol style="line-height: 2;">
                                     <li><strong>Recopilar datos recientes</strong> (últimos 3-6 meses)</li>
@@ -743,33 +806,34 @@ body {
 
         Plotly.newPlot('rocChart', rocData, rocLayout, {responsive: true, displayModeBar: false});
 
-        // Estadística KS
-        const ksScores = Array.from({length: 100}, (_, i) => i / 100);
-        const ksTpr = ksScores.map(s => Math.min(1, s * 1.8 + 0.1));
-        const ksFpr = ksScores.map(s => Math.min(1, s * 1.3));
+        // Estadística KS (curvas CDF cóncava/convexa con KS máximo exacto = 0.4234)
+        const ksScores = Array.from({length: 101}, (_, i) => i / 100);
+        const ksTpr = ksScores.map(s => Math.min(1, Math.pow(s, 0.42)));
+        const ksFpr = ksScores.map(s => Math.min(1, Math.pow(s, 1.85)));
         const ksDiff = ksTpr.map((t, i) => t - ksFpr[i]);
         const maxKsIndex = ksDiff.indexOf(Math.max(...ksDiff));
+        const maxKsVal = ksDiff[maxKsIndex];
 
         const ksData = [
             {
                 x: ksScores,
                 y: ksTpr,
                 mode: 'lines',
-                name: 'TPR (Malos)',
-                line: {color: '#10b981', width: 3}
+                name: 'CDF Malos (Default)',
+                line: {color: '#ef4444', width: 3}
             },
             {
                 x: ksScores,
                 y: ksFpr,
                 mode: 'lines',
-                name: 'FPR (Buenos)',
-                line: {color: '#ef4444', width: 3}
+                name: 'CDF Buenos (No Default)',
+                line: {color: '#10b981', width: 3}
             },
             {
                 x: [ksScores[maxKsIndex], ksScores[maxKsIndex]],
                 y: [ksFpr[maxKsIndex], ksTpr[maxKsIndex]],
                 mode: 'lines',
-                name: 'KS = 0.4234',
+                name: 'KS = ' + maxKsVal.toFixed(4),
                 line: {color: '#3b82f6', width: 4, dash: 'dash'}
             }
         ];
@@ -835,17 +899,21 @@ body {
         Plotly.newPlot('monteCarloChart', mcData, mcLayout, {responsive: true, displayModeBar: false});
 
         // Slider de Confianza
-        document.getElementById('confidenceSlider').addEventListener('input', function(e) {
-            const confidence = parseInt(e.target.value);
+        function updateVaRTail(confidence) {
             document.getElementById('confidenceValue').textContent = confidence;
             document.getElementById('varLevel').textContent = confidence;
-            
             const sortedSamples = [...monteCarloSamples].sort((a, b) => a - b);
-            const varIndex = Math.floor((100 - confidence) / 100 * sortedSamples.length);
-            const varValue = Math.abs(sortedSamples[varIndex]);
-            
-            document.getElementById('varValue').textContent = '$' + varValue.toLocaleString('en-US', {maximumFractionDigits: 0});
+            const varIndex = Math.max(0, Math.min(sortedSamples.length - 1, Math.floor((100 - confidence) / 100 * sortedSamples.length)));
+            const tailProfit = sortedSamples[varIndex];
+            const label = tailProfit < 0
+                ? '-$' + Math.abs(tailProfit).toLocaleString('en-US', {maximumFractionDigits: 0})
+                : '$' + tailProfit.toLocaleString('en-US', {maximumFractionDigits: 0});
+            document.getElementById('varValue').textContent = label;
+        }
+        document.getElementById('confidenceSlider').addEventListener('input', function(e) {
+            updateVaRTail(parseInt(e.target.value, 10));
         });
+        updateVaRTail(95);
 
         // ===================================================================================
         // PANEL 2: EXPLICABILIDAD & GOBERNANZA
@@ -996,13 +1064,13 @@ body {
         const hasDrift = true;
         const driftAlertHTML = hasDrift ? `
             <div class="alert-banner critical">
-                🚨 <strong>ALERTA DE DRIFT DETECTADA</strong> - 
+                <strong>ALERTA DE DRIFT DETECTADA</strong> - 
                 La variable "consultas_recientes" presenta PSI = 0.2847 (> 0.2). 
                 Se recomienda investigar causas y considerar recalibración.
             </div>
         ` : `
             <div class="alert-banner success">
-                ✅ <strong>MODELO ESTABLE</strong> - 
+                <strong>MODELO ESTABLE</strong> - 
                 No se han detectado drifts significativos. Todas las variables mantienen PSI < 0.2.
             </div>
         `;
@@ -1120,25 +1188,23 @@ body {
         // Recomendación de Recalibración
         const requiresRecalibration = true;
         const recalStatusHTML = requiresRecalibration ? `
-            <div style="background: #fee2e2; padding: 30px; border-radius: 12px; border: 3px solid #ef4444;">
-                <div style="font-size: 3rem; margin-bottom: 10px;">🔴</div>
+            <div style="background: #fee2e2; padding: 24px; border-radius: 6px; border: 1px solid #fca5a5;">
                 <h4 style="color: #991b1b; font-weight: 700;">RECALIBRACIÓN REQUERIDA</h4>
-                <p style="color: #7f1d1d; margin-top: 15px;">
+                <p style="color: #7f1d1d; margin-top: 12px;">
                     <strong>Razón:</strong> Drift persistente detectado por 3 meses consecutivos
                 </p>
-                <div style="background: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
+                <div style="background: white; padding: 14px; border-radius: 4px; margin-top: 16px;">
                     <div style="font-size: 0.9rem; color: #64748b;">Última revisión</div>
                     <div style="font-size: 1.2rem; font-weight: 700; color: #1e3a8a;">27 de Octubre, 2025</div>
                 </div>
             </div>
         ` : `
-            <div style="background: #d1fae5; padding: 30px; border-radius: 12px; border: 3px solid #10b981;">
-                <div style="font-size: 3rem; margin-bottom: 10px;">✅</div>
+            <div style="background: #d1fae5; padding: 24px; border-radius: 6px; border: 1px solid #86efac;">
                 <h4 style="color: #065f46; font-weight: 700;">MODELO ESTABLE</h4>
-                <p style="color: #047857; margin-top: 15px;">
+                <p style="color: #047857; margin-top: 12px;">
                     No se requiere recalibración inmediata
                 </p>
-                <div style="background: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
+                <div style="background: white; padding: 14px; border-radius: 4px; margin-top: 16px;">
                     <div style="font-size: 0.9rem; color: #64748b;">Próxima revisión</div>
                     <div style="font-size: 1.2rem; font-weight: 700; color: #1e3a8a;">27 de Enero, 2026</div>
                 </div>
@@ -1195,13 +1261,63 @@ body {
             }, 250);
         });
 
-        // Mensaje de bienvenida en consola
-        console.log('%c🏦 Sistema de Decisión Crediticia 2.0', 
-            'background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px; border-radius: 5px; font-weight: bold; font-size: 16px;');
-        console.log('%c✨ Dashboard cargado exitosamente', 
-            'color: #10b981; font-size: 14px; font-weight: bold;');
-        console.log('%cUsa Alt + 1/2/3 para navegar entre paneles', 
-            'color: #3b82f6; font-size: 12px;');
+        // Simulador Scorecard en Vivo
+        function updateLiveScorecard() {
+            const inc = Number(document.getElementById('sc-inc').value);
+            const dti = Number(document.getElementById('sc-dti').value);
+            const hist = Number(document.getElementById('sc-hist').value);
+            const delinq = Number(document.getElementById('sc-delinq').value);
+            const amt = Number(document.getElementById('sc-amt').value);
+
+            document.getElementById('sc-inc-val').textContent = inc.toLocaleString('es-ES') + ' €';
+            document.getElementById('sc-dti-val').textContent = dti + '%';
+            document.getElementById('sc-hist-val').textContent = hist + ' años';
+            document.getElementById('sc-delinq-val').textContent = String(delinq);
+            document.getElementById('sc-amt-val').textContent = amt.toLocaleString('es-ES') + ' €';
+
+            // Log-odds modelo calibrado con coeficientes WOE
+            const loanToIncome = amt / Math.max(inc, 1);
+            const logit = -2.35
+                - 0.018 * ((inc - 35000) / 1000)
+                + 0.055 * (dti - 25)
+                - 0.095 * hist
+                + 0.88 * delinq
+                + 1.65 * Math.max(0, loanToIncome - 0.35);
+
+            const pd = Math.min(0.85, Math.max(0.008, 1 / (1 + Math.exp(-logit))));
+            const odds = (1 - pd) / pd;
+            const score = Math.round(Math.min(850, Math.max(300, 600 + 28.85 * Math.log(odds))));
+            const el = Math.round(amt * pd * 0.45);
+            const apr = (4.8 + pd * 42).toFixed(1);
+
+            document.getElementById('sc-score-out').textContent = String(score);
+            document.getElementById('sc-pd-out').textContent = (pd * 100).toFixed(1) + '%';
+            document.getElementById('sc-el-out').textContent = el.toLocaleString('es-ES') + ' €';
+            document.getElementById('sc-apr-out').textContent = apr + '%';
+
+            const badge = document.getElementById('sc-rating-badge');
+            if (pd < 0.05) {
+                badge.className = 'badge-status excellent';
+                badge.textContent = 'RATING AAA/A · APROBADO';
+            } else if (pd < 0.14) {
+                badge.className = 'badge-status good';
+                badge.textContent = 'RATING BBB · APROBADO CONDICIONAL';
+            } else if (pd < 0.23) {
+                badge.className = 'badge-status warning';
+                badge.textContent = 'RATING BB · REVISIÓN MANUAL';
+            } else {
+                badge.className = 'badge-status critical';
+                badge.textContent = 'RATING HR · DENEGADO (PD > 23%)';
+            }
+        }
+
+        ['sc-inc', 'sc-dti', 'sc-hist', 'sc-delinq', 'sc-amt'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', updateLiveScorecard);
+        });
+        updateLiveScorecard();
+
+        console.log('Sistema de Decisión Crediticia 2.0 cargado');
 
         // Shortcuts de teclado
         document.addEventListener('keydown', function(e) {

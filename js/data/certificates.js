@@ -38,9 +38,9 @@
                 id: 'databases-sql',
                 title: 'Gestión de Bases de Datos y SQL',
                 items: [
-                    { title: 'Advanced SQL', url: 'certificates/databases-sql/advanced-sql.pdf', featured: true, issuer: 'SQL Track' },
+                    { title: 'Advanced SQL', url: 'certificates/databases-sql/advanced-sql.pdf', featured: true, issuer: 'SQL' },
                     { title: 'Analytics with SQL and Python', url: 'certificates/databases-sql/analytics-with-sql-and-python.pdf' },
-                    { title: 'SQL for Data Science', url: 'certificates/databases-sql/sql-for-data-science.pdf', featured: true, issuer: 'SQL Track' }
+                    { title: 'SQL for Data Science', url: 'certificates/databases-sql/sql-for-data-science.pdf', featured: true, issuer: 'SQL' }
                 ]
             },
             {
@@ -145,9 +145,9 @@
                 id: 'databases-sql',
                 title: 'Database Management & SQL',
                 items: [
-                    { title: 'Advanced SQL', url: 'certificates/databases-sql/advanced-sql.pdf', featured: true, issuer: 'SQL Track' },
+                    { title: 'Advanced SQL', url: 'certificates/databases-sql/advanced-sql.pdf', featured: true, issuer: 'SQL' },
                     { title: 'Analytics with SQL and Python', url: 'certificates/databases-sql/analytics-with-sql-and-python.pdf' },
-                    { title: 'SQL for Data Science', url: 'certificates/databases-sql/sql-for-data-science.pdf', featured: true, issuer: 'SQL Track' }
+                    { title: 'SQL for Data Science', url: 'certificates/databases-sql/sql-for-data-science.pdf', featured: true, issuer: 'SQL' }
                 ]
             },
             {

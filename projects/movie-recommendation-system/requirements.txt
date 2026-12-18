@@ -2,4 +2,3 @@ numpy
 pandas
 scipy
 scikit-learn
-scikit-surprise

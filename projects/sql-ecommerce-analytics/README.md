@@ -5,11 +5,11 @@ End-to-end relational SQL analytics pipeline built with **SQLite**, **Window Fun
 ## Business Problem & Engineering Architecture
 Raw operational exports rarely arrive clean: this project simulates a realistic multi-table e-commerce database (`customers`, `products`, `orders`, `order_items`) containing duplicate order snapshots, missing customer regions, cancelled orders, and negative-quantity test records, then builds a reproducible SQL transformation & reporting layer:
 
-1. [`sql/01_clean_views.sql`](sql/01_clean_views.sql) — Deduplicates orders keeping the latest `updated_at`, normalizes null regions with `COALESCE`, and materializes star-schema views (`v_clean_customers`, `v_clean_orders`, `v_fact_order_items`).
-2. [`sql/02_revenue_window_kpis.sql`](sql/02_revenue_window_kpis.sql) — Computes monthly revenue, AOV, MoM growth (`LAG`), cumulative YTD revenue, and 3-month rolling average.
-3. [`sql/03_cohort_retention.sql`](sql/03_cohort_retention.sql) — Assigns acquisition cohorts and tracks 0–6 month customer retention rates.
-4. [`sql/04_rfm_segmentation.sql`](sql/04_rfm_segmentation.sql) — Scores Recency, Frequency, and Monetary value via `NTILE(4)` into `Champions`, `Loyal`, `Potential Loyalist`, `At Risk`, and `Hibernating`.
-5. [`sql/05_data_quality_checks.sql`](sql/05_data_quality_checks.sql) — Automated data quality assertions verifying zero duplicate clean keys, zero null regions, zero orphan joins, and zero non-positive line items.
+1. [`sql/01_clean_views.sql`](sql/01_clean_views.sql) — Deduplicates orders keeping the latest `updated_at` (with deterministic `rowid` tie-breaker), normalizes null regions with `COALESCE`, and materializes star-schema views (`v_clean_customers`, `v_clean_orders`, `v_fact_order_items`).
+2. [`sql/02_revenue_window_kpis.sql`](sql/02_revenue_window_kpis.sql) — Computes monthly revenue, AOV, MoM growth (`LAG`), cumulative YTD revenue, and 3-month rolling average (with the HTML report rendering the last 12 months in the detail table).
+3. [`sql/03_cohort_retention.sql`](sql/03_cohort_retention.sql) — Assigns acquisition cohorts dynamically up to 6 months before the latest observed order date and tracks 0–6 month customer retention rates.
+4. [`sql/04_rfm_segmentation.sql`](sql/04_rfm_segmentation.sql) — Scores Recency, Frequency, and Monetary value via deterministic `NTILE(4)` window functions into `Champions`, `Loyal`, `Potential Loyalist`, `At Risk`, and `Hibernating`.
+5. [`sql/05_data_quality_checks.sql`](sql/05_data_quality_checks.sql) — Automated data quality assertions verifying zero duplicate clean keys, zero null regions, zero raw orphan joins (orders/customers/products), zero pre-signup orders, and zero non-positive line items.
 
 ## Visual Results
 

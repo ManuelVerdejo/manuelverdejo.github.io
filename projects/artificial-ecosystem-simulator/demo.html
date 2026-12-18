@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Ecosistema Artificial — Agentes Aut&oacute;nomos &amp; Pathfinding A*</title>
+<style>
+:root{--bg:#ffffff;--surface:#ffffff;--ink:#111827;--muted:#6b7280;--border:#e5e7eb;--accent:#1d4ed8;--blue:#1d4ed8;--ok:#15803d;--pred:#dc2626;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.55;}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 22px 56px;}
+.back{font-family:Consolas,monospace;font-size:0.82rem;color:var(--accent);text-decoration:none;}
+header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:24px;}
+h1{font-family:system-ui,-apple-system,sans-serif;font-size:1.8rem;margin:8px 0 6px;font-weight:700;}
+.sub{color:var(--muted);font-size:0.95rem;margin:0;}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:#f9fafb;border:1px solid var(--border);border-radius:6px;padding:12px 16px;margin-bottom:20px;}
+.bar button{border:1px solid var(--border);border-radius:4px;background:#ffffff;color:var(--ink);padding:6px 14px;cursor:pointer;font-size:0.85rem;font-weight:600;}
+.bar button.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;align-items:start;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:16px 18px;}
+.panel h2{font-family:system-ui,-apple-system,sans-serif;font-size:1.05rem;margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+canvas{width:100%;height:auto;display:block;border:1px solid var(--border);}
+.stat-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.88rem;}
+.stat-row span:last-child{font-family:Consolas,monospace;font-weight:700;}
+@media(max-width:860px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../../index.html">&larr; Volver al portfolio</a>
+    <h1>Simulador Multiagente con Pathfinding A* (Ecosistema Artificial)</h1>
+    <p class="sub">Rejilla 28&times;20 con terreno infranqueable (agua), regeneraci&oacute;n vegetal, herb&iacute;voros con b&uacute;squeda octil A* y depredadores</p>
+  </header>
+
+  <div class="bar">
+    <button type="button" id="btn-play" class="primary">Pausar</button>
+    <button type="button" id="btn-step">Paso +1</button>
+    <button type="button" id="btn-reset">Reiniciar Ecosistema</button>
+    <span style="font-size:0.82rem;color:var(--muted);margin-left:auto;">
+      <span style="color:#15803d;">&bull; Plantas</span> &middot;
+      <span style="color:#1d4ed8;">&bull; Herb&iacute;voros (A*)</span> &middot;
+      <span style="color:#dc2626;">&bull; Depredadores</span> &middot;
+      <span style="color:#60a5fa;">&#9632; Agua (Obst&aacute;culo)</span>
+    </span>
+  </div>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Mapa de cuadr&iacute;cula y trayectorias A*</h2>
+      <canvas id="eco-cv" width="560" height="400"></canvas>
+    </section>
+
+    <section class="panel">
+      <h2>Telemetr&iacute;a poblacional</h2>
+      <div class="stat-row"><span>Tick de simulaci&oacute;n</span><span id="st-tick">0</span></div>
+      <div class="stat-row"><span>Biomasa vegetal</span><span id="st-plants" style="color:var(--ok);">0</span></div>
+      <div class="stat-row"><span>Herb&iacute;voros vivos</span><span id="st-herb" style="color:var(--blue);">0</span></div>
+      <div class="stat-row"><span>Depredadores vivos</span><span id="st-pred" style="color:var(--pred);">0</span></div>
+      <svg id="pop-svg" viewBox="0 0 360 190" style="width:100%;height:auto;display:block;margin-top:16px;"></svg>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  const COLS = 28, ROWS = 20, CELL = 20;
+  const WATER = Array.from({ length: ROWS }, () => new Array(COLS).fill(false));
+  for (let r = 6; r <= 12; r++) {
+    for (let c = 11; c <= 14; c++) WATER[r][c] = true;
+  }
+  WATER[9][12] = false; WATER[9][13] = false; // bridge
+
+  let plants = [], herbs = [], preds = [], history = [], tick = 0, running = true;
+
+  function randCell() {
+    let r, c;
+    do {
+      r = Math.floor(Math.random() * ROWS);
+      c = Math.floor(Math.random() * COLS);
+    } while (WATER[r][c]);
+    return { r, c };
+  }
+
+  function reset() {
+    tick = 0; plants = []; herbs = []; preds = []; history = [];
+    for (let i = 0; i < 42; i++) plants.push(randCell());
+    for (let i = 0; i < 12; i++) herbs.push({ ...randCell(), energy: 18, path: [] });
+    for (let i = 0; i < 4; i++) preds.push({ ...randCell(), energy: 26 });
+    record();
+    draw();
+  }
+
+  function astarNext(start, goal) {
+    const key = (r, c) => `${r},${c}`;
+    const open = [{ r: start.r, c: start.c, g: 0, f: Math.hypot(goal.r - start.r, goal.c - start.c), parent: null }];
+    const closed = new Set();
+    let bestNode = null;
+    while (open.length > 0 && closed.size < 220) {
+      open.sort((a, b) => a.f - b.f);
+      const cur = open.shift();
+      if (cur.r === goal.r && cur.c === goal.c) { bestNode = cur; break; }
+      closed.add(key(cur.r, cur.c));
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (dr === 0 && dc === 0) continue;
+          const nr = cur.r + dr, nc = cur.c + dc;
+          if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS || WATER[nr][nc]) continue;
+          if (closed.has(key(nr, nc))) continue;
+          const ng = cur.g + (dr !== 0 && dc !== 0 ? 1.414 : 1);
+          const nf = ng + Math.hypot(goal.r - nr, goal.c - nc);
+          open.push({ r: nr, c: nc, g: ng, f: nf, parent: cur });
+        }
+      }
+    }
+    if (!bestNode) return null;
+    const pts = [];
+    let p = bestNode;
+    while (p.parent) { pts.push({ r: p.r, c: p.c }); p = p.parent; }
+    pts.reverse();
+    return pts;
+  }
+
+  function step() {
+    tick++;
+    if (plants.length < 65 && Math.random() < 0.72) plants.push(randCell());
+    if (plants.length < 65 && Math.random() < 0.45) plants.push(randCell());
+
+    // Herbivores seek nearest plant via A*
+    const nextHerbs = [];
+    herbs.forEach(h => {
+      h.energy -= 0.7;
+      if (plants.length > 0) {
+        let nearest = plants[0], bestD = 1e9;
+        plants.forEach(pl => {
+          const d = Math.hypot(pl.r - h.r, pl.c - h.c);
+          if (d < bestD) { bestD = d; nearest = pl; }
+        });
+        const path = astarNext(h, nearest);
+        h.path = path || [];
+        if (path && path.length > 0) {
+          h.r = path[0].r; h.c = path[0].c;
+        }
+        const eatIdx = plants.findIndex(pl => pl.r === h.r && pl.c === h.c);
+        if (eatIdx >= 0) { plants.splice(eatIdx, 1); h.energy += 12; }
+      }
+      if (h.energy > 30 && nextHerbs.length < 28) {
+        h.energy -= 12;
+        nextHerbs.push({ ...randCell(), energy: 14, path: [] });
+      }
+      if (h.energy > 0) nextHerbs.push(h);
+    });
+    herbs = nextHerbs.length > 0 ? nextHerbs : [{ ...randCell(), energy: 20, path: [] }];
+
+    // Predators chase nearest herbivore
+    const nextPreds = [];
+    preds.forEach(pr => {
+      pr.energy -= 0.65;
+      if (herbs.length > 0) {
+        let tgt = herbs[0], bestD = 1e9;
+        herbs.forEach(h => {
+          const d = Math.hypot(h.r - pr.r, h.c - pr.c);
+          if (d < bestD) { bestD = d; tgt = h; }
+        });
+        const dr = Math.sign(tgt.r - pr.r);
+        const dc = Math.sign(tgt.c - pr.c);
+        const nr = Math.max(0, Math.min(ROWS - 1, pr.r + dr));
+        const nc = Math.max(0, Math.min(COLS - 1, pr.c + dc));
+        if (!WATER[nr][nc]) { pr.r = nr; pr.c = nc; }
+        const hIdx = herbs.findIndex(h => h.r === pr.r && h.c === pr.c);
+        if (hIdx >= 0 && herbs.length > 3) { herbs.splice(hIdx, 1); pr.energy += 16; }
+      }
+      if (pr.energy > 40 && nextPreds.length < 10) {
+        pr.energy -= 16;
+        nextPreds.push({ ...randCell(), energy: 18 });
+      }
+      if (pr.energy > 0) nextPreds.push(pr);
+    });
+    preds = nextPreds.length > 0 ? nextPreds : [{ ...randCell(), energy: 22 }];
+    record();
+    draw();
+  }
+
+  function record() {
+    history.push({ p: plants.length, h: herbs.length, d: preds.length });
+    if (history.length > 70) history.shift();
+  }
+
+  function draw() {
+    const cv = document.getElementById('eco-cv');
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        ctx.fillStyle = WATER[r][c] ? '#dbeafe' : '#fdfcf9';
+        ctx.fillRect(c * CELL, r * CELL, CELL, CELL);
+        ctx.strokeStyle = '#ece8e0';
+        ctx.strokeRect(c * CELL, r * CELL, CELL, CELL);
+      }
+    }
+
+    // Draw sample A* paths for first 3 herbs
+    herbs.slice(0, 3).forEach(h => {
+      if (!h.path || h.path.length === 0) return;
+      ctx.strokeStyle = 'rgba(44,82,130,0.3)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(h.c * CELL + 10, h.r * CELL + 10);
+      h.path.forEach(pt => ctx.lineTo(pt.c * CELL + 10, pt.r * CELL + 10));
+      ctx.stroke();
+    });
+
+    plants.forEach(pl => {
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(pl.c * CELL + 6, pl.r * CELL + 6, 8, 8);
+    });
+    herbs.forEach(h => {
+      ctx.fillStyle = '#1d4ed8';
+      ctx.beginPath();
+      ctx.arc(h.c * CELL + 10, h.r * CELL + 10, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    preds.forEach(pr => {
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(pr.c * CELL + 10, pr.r * CELL + 3);
+      ctx.lineTo(pr.c * CELL + 17, pr.r * CELL + 16);
+      ctx.lineTo(pr.c * CELL + 3, pr.r * CELL + 16);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    document.getElementById('st-tick').textContent = String(tick);
+    document.getElementById('st-plants').textContent = String(plants.length);
+    document.getElementById('st-herb').textContent = String(herbs.length);
+    document.getElementById('st-pred').textContent = String(preds.length);
+
+    // Population chart
+    const svg = document.getElementById('pop-svg');
+    const maxV = Math.max(20, ...history.map(x => Math.max(x.p, x.h, x.d)));
+    const sx = i => 18 + (i / Math.max(1, history.length - 1)) * 330;
+    const sy = v => 170 - (v / maxV) * 148;
+    const mk = (key, col) => {
+      if (history.length < 2) return '';
+      const d = history.map((pt, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(pt[key]).toFixed(1)}`).join(' ');
+      return `<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/>`;
+    };
+    svg.innerHTML = `<line x1="18" y1="170" x2="348" y2="170" stroke="#cbd5e1"/>`
+      + mk('p', '#15803d') + mk('h', '#1d4ed8') + mk('d', '#dc2626');
+  }
+
+  document.getElementById('btn-play').addEventListener('click', () => {
+    running = !running;
+    document.getElementById('btn-play').textContent = running ? 'Pausar' : 'Reanudar';
+  });
+  document.getElementById('btn-step').addEventListener('click', () => { if (!running) step(); });
+  document.getElementById('btn-reset').addEventListener('click', reset);
+
+  reset();
+  setInterval(() => { if (running) step(); }, 340);
+})();
+</script>
+</body>
+</html>

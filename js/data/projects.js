@@ -1,7 +1,6 @@
 /**
  * js/data/projects.js
- * Centralized metadata for all 25 portfolio projects (ES & EN), including
- * flagship highlights, visual thumbnails, and modal galleries.
+ * Catálogo bilingüe (ES / EN) de los 27 proyectos del portafolio.
  */
 (function () {
     'use strict';
@@ -14,182 +13,236 @@
                 id: 0,
                 featured: true,
                 featuredRank: 3,
-                highlights: ['100% Client-Side', 'AutoML & Stats', 'Demo 1-Clic'],
                 caseStudy: {
-                    problem: 'Equipos no técnicos necesitan explorar CSV/Excel y validar hipótesis estadísticas sin subir datos sensibles a servidores externos.',
-                    solution: 'Aplicación web modular en JavaScript (Arquero, Vega-Lite, Plotly, Web Workers) con limpieza MICE, ANOVA/Chi², AutoML y botón de dataset demo instantáneo.',
-                    impact: 'Análisis exploratorio completo y generación automática de código Python reproducible en segundos y con privacidad total.'
+                    impact: 'Carga CSV/Excel en memoria del navegador, limpia valores perdidos, lanza tests estadísticos y exporta el script en Python o el informe en PDF sin subir archivos fuera del equipo.'
                 },
                 title: 'EDA Master PRO',
-                description: 'Suite integral de Análisis Exploratorio de Datos (EDA) y AutoML que se ejecuta totalmente en el navegador. Transforma datos crudos en insights accionables y modelos predictivos sin escribir código.',
+                description: 'Aplicación web para abrir un CSV o Excel directamente en el navegador, limpiar nulos, lanzar contrastes estadísticos y ajustar modelos básicos sin enviar el archivo a ningún servidor.',
+                overview: {
+                    what: 'Herramienta de análisis exploratorio en cliente pensada para revisar tablas rápido sin abrir Python ni subir datos a la nube.',
+                    how: 'Al cargar el archivo (o el conjunto de ejemplo incluido), varios Web Workers calculan estadísticas descriptivas, imputan nulos, detectan atípicos, ejecutan ANOVA o Chi-cuadrado, prueban regresiones o clustering y exportan el código Python equivalente o un PDF.',
+                    stack: 'JavaScript (ES6+), PapaParse, Web Workers, Arquero, Vega-Lite, Plotly y jsPDF.'
+                },
                 technologies: ['JavaScript (ES6+)', 'Vega-Lite', 'Arquero', 'Plotly', 'Web Workers'],
                 domain: 'predictive',
                 category: 'Analítica de Datos y AutoML',
-                details: 'Plataforma No-Code de análisis avanzado con procesamiento Client-Side (privacidad total). Incluye limpieza de datos inteligente (MICE, Fuzzy Matching), tests estadísticos automatizados (ANOVA, Tukey, Chi²), Machine Learning supervisado y no supervisado (Clustering, Regresión, Árboles de Decisión), análisis de series temporales y generación de código Python para producción.',
+                details: 'Aplicación web client-side para analizar CSV y Excel en el navegador con Web Workers, Arquero, Vega-Lite, Plotly y exportación a Python o PDF.',
                 githubUrl: REPO_BASE + '/tree/main/projects/eda-master-pro',
                 demoUrl: 'projects/eda-master-pro/index.html',
                 docsUrl: 'projects/eda-master-pro/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/00-eda-master-pro.svg',
+                gallery: [
+                    { src: 'assets/img/projects/00-eda-master-pro.svg', caption: 'Distribución de variables y curva de densidad KDE' }
+                ]
             },
             {
                 id: 1,
                 title: 'Predicción de Precio de Vivienda',
-                description: 'Comparador de modelos de regresión de alto rendimiento (California Housing). Evalúa múltiples algoritmos con análisis de importancia de características y visualización de errores.',
+                description: 'Comparativa en Python entre ocho regresores sobre los datos de vivienda de California. Incluye pipelines de escalado por validación cruzada, búsqueda en rejilla y análisis del tope en $500.001.',
+                overview: {
+                    what: 'Estudio práctico de regresión sobre distritos censales de California para ver hasta dónde llegan modelos lineales frente a métodos de gradiente y máquinas de soporte vectorial.',
+                    how: 'La partición entre entrenamiento y test se hace antes de estandarizar variables (con modo --synthetic si no hay acceso externo). Se validan ocho modelos con K-Fold y se examina la distribución de residuos y la censura superior del conjunto.',
+                    stack: 'Python, Scikit-learn (Pipeline, Ridge, Lasso, Random Forest, GBR, SVR), XGBoost, LightGBM y Matplotlib.'
+                },
                 technologies: ['Python', 'Machine Learning', 'Scikit-learn', 'XGBoost', 'LightGBM', 'Random Forest'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
-                details: 'Pipeline comparativo de modelos de regresión sobre el dataset California Housing. Evalúa Linear Regression, Ridge, Lasso, Random Forest, Gradient Boosting, XGBoost, LightGBM y SVR usando MAE, RMSE y R², junto con análisis de importancia de variables y diagnóstico de residuos.',
+                details: 'Comparativa de ocho modelos de regresión sobre California Housing (y modo --synthetic offline) con Scikit-learn, XGBoost y LightGBM.',
                 githubUrl: REPO_BASE + '/tree/main/projects/house-price-prediction',
-                demoUrl: '',
+                demoUrl: 'projects/house-price-prediction/demo.html',
                 docsUrl: 'projects/house-price-prediction/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/01-house-price-prediction.svg',
+                gallery: [
+                    { src: 'assets/img/projects/01-house-price-prediction.svg', caption: 'Valor real frente a predicción (Gradient Boosting) y censura superior' }
+                ]
             },
             {
                 id: 2,
                 title: 'Predicción de Ventas de una Empresa',
-                description: 'Pipeline avanzado de forecasting de series temporales con modelos híbridos Prophet y XGBoost, interpretabilidad SHAP y diagnóstico con statsmodels.',
+                description: 'Previsión de ventas diarias combinando la descomposición estacional de Prophet con un XGBoost que predice paso a paso usando sus propios rezagos, además de diagnóstico ACF/PACF.',
+                overview: {
+                    what: 'Proyecto de series temporales sobre ventas diarias entre 2022 y 2024 diseñado para capturar estacionalidad semanal, festivos, tendencia e inversión comercial.',
+                    how: 'Fija los umbrales de atípicos con los datos de entrenamiento, construye rezagos, medias móviles y variables cíclicas de calendario, analiza autocorrelación en Statsmodels y alimenta de manera recursiva las predicciones de XGBoost para explicar luego la importancia de variables con SHAP.',
+                    stack: 'Python, Prophet, XGBoost, Statsmodels y SHAP.'
+                },
                 technologies: ['Python', 'Machine Learning', 'XGBoost', 'Prophet', 'SHAP', 'Statsmodels'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
-                details: 'Pipeline avanzado de forecasting de series temporales. Combina Prophet para tendencias y estacionalidad con XGBoost para variables exógenas y rezagos. Incluye descomposición estacional, ACF/PACF, diagnóstico de residuales e interpretabilidad con SHAP.',
+                details: 'Modelo de demanda sobre serie diaria (2022-2024) con Prophet, XGBoost recursivo, ACF/PACF en Statsmodels y gráficos SHAP.',
                 githubUrl: REPO_BASE + '/tree/main/projects/company-sales-forecasting',
-                demoUrl: '',
+                demoUrl: 'projects/company-sales-forecasting/demo.html',
                 docsUrl: 'projects/company-sales-forecasting/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/02-company-sales-forecasting.svg',
+                gallery: [
+                    { src: 'assets/img/projects/02-company-sales-forecasting.svg', caption: 'Serie histórica y proyección comparada XGBoost vs. Prophet' }
+                ]
             },
             {
                 id: 3,
                 featured: true,
                 featuredRank: 5,
-                highlights: ['WOE/IV + GBDT', 'SHAP & LIME', 'Dashboard Live'],
                 caseStudy: {
-                    problem: 'Equilibrar precisión predictiva en riesgo de impago con interpretabilidad regulatoria y estabilidad poblacional.',
-                    solution: 'Arquitectura triple (Scorecard Logístico WOE/IV + XGBoost + LightGBM + Ensemble) con calibración, PSI, Monte Carlo y explicabilidad SHAP/LIME.',
-                    impact: 'Evaluación crediticia auditable con métricas de rentabilidad, equidad y cuadro de mando ejecutivo en HTML.'
+                    impact: 'AUC de 0,8245 en test sobre una cartera simulada de 10.000 préstamos, calibración Platt y simulador de puntuación crediticia en navegador.'
                 },
                 title: 'Sistema de Scoring Crediticio',
-                description: 'Sistema avanzado de evaluación crediticia bancaria con arquitectura híbrida, dashboard ejecutivo interactivo y Explainable AI (SHAP, LIME).',
+                description: 'Evaluación de riesgo de crédito sobre 10.000 solicitudes simuladas. Compara un scorecard logístico con WOE/IV frente a XGBoost y LightGBM, calibra probabilidades y añade una simulación Monte Carlo de pérdidas.',
+                overview: {
+                    what: 'Modelo de riesgo bancario orientado a decidir aprobaciones de préstamos midiendo probabilidad de impago, pérdida esperada y estabilidad entre grupos.',
+                    how: 'Divide los datos en 60/20/20, agrupa tramos con Weight of Evidence (WOE), compara scorecard logístico contra árboles potenciados y ensambles, calibra con ajuste Platt en validación y genera tanto explicaciones SHAP/LIME como un panel interactivo en HTML.',
+                    stack: 'Python, Scikit-learn, XGBoost, LightGBM, SHAP, LIME y HTML/JavaScript.'
+                },
                 technologies: ['Python', 'Machine Learning', 'XAI', 'XGBoost', 'Logistic Regression', 'LightGBM', 'SHAP', 'LIME'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
-                details: 'Sistema integral de riesgo crediticio con arquitectura triple (Scorecard Logístico WOE/IV + XGBoost + LightGBM + Ensemble). Incluye calibración de probabilidades, PSI, simulación Monte Carlo, análisis de rentabilidad, métricas de fairness y dashboard ejecutivo interactivo.',
+                details: 'Scorecard WOE/IV comparado con XGBoost y LightGBM sobre 10.000 solicitudes en partición 60/20/20, calibración Platt, Monte Carlo y dashboard HTML.',
                 githubUrl: REPO_BASE + '/tree/main/projects/credit-scoring-system',
                 demoUrl: 'projects/credit-scoring-system/credit_scoring_system.html',
                 docsUrl: 'projects/credit-scoring-system/Bases_Matematicas.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/03-credit-scoring-system.svg',
+                gallery: [
+                    { src: 'assets/img/projects/03-credit-scoring-system.svg', caption: 'Curvas ROC del Scorecard logístico frente a árboles GBDT' }
+                ]
             },
             {
                 id: 4,
                 title: 'Recomendación de Películas',
-                description: 'Sistema de recomendación híbrido con filtrado colaborativo (Surprise SVD/KNN) y basado en contenido (Scikit-learn TF-IDF).',
-                technologies: ['Python', 'Machine Learning', 'NLP', 'Scikit-learn', 'Surprise', 'TF-IDF', 'RandomizedSearchCV'],
+                description: 'Sistema recomendador en Python que mezcla filtrado colaborativo (TruncatedSVD e ítem-KNN por coseno) con similitud de contenido vía TF-IDF, reglas para usuarios nuevos y métricas nDCG@10.',
+                overview: {
+                    what: 'Programa de recomendación que ordena títulos aún no vistos buscando equilibrio entre acierto histórico y variedad de géneros.',
+                    how: 'Combina descomposición en valores singulares (TruncatedSVD) sobre valoraciones con vectores TF-IDF de géneros y sinopsis. Ajusta el peso de mezcla en validación cruzada, reordena el listado para evitar repetición y evalúa con RMSE, Precision@10, Recall@10 y nDCG@10.',
+                    stack: 'Python, Scikit-learn (TruncatedSVD, TfidfVectorizer, similitud coseno), NumPy y Pandas.'
+                },
+                technologies: ['Python', 'Machine Learning', 'NLP', 'Scikit-learn', 'TruncatedSVD', 'TF-IDF', 'nDCG@10'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
-                details: 'Sistema de recomendación híbrido que combina filtrado colaborativo (Surprise SVD y KNN) con filtrado basado en contenido mediante TF-IDF y similitud coseno. Incluye optimización con RandomizedSearchCV y estrategia dedicada para el problema de Cold Start.',
+                details: 'Recomendador híbrido en Scikit-learn (TruncatedSVD, item-KNN coseno y TF-IDF) con ajuste en CV, diversidad y métrica nDCG@10.',
                 githubUrl: REPO_BASE + '/tree/main/projects/movie-recommendation-system',
-                demoUrl: '',
+                demoUrl: 'projects/movie-recommendation-system/demo.html',
                 docsUrl: 'projects/movie-recommendation-system/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/04-movie-recommendation-system.svg',
+                gallery: [
+                    { src: 'assets/img/projects/04-movie-recommendation-system.svg', caption: 'Similitud latente SVD y ajuste de ponderación híbrida' }
+                ]
             },
             {
                 id: 5,
                 title: 'Detección de Sentimiento en Reviews',
-                description: 'Sistema de Análisis de Sentimientos y Minería de Opiniones (ABSA) con Voting Classifier potenciado por técnicas de Orientación Semántica.',
+                description: 'Clasificador de reseñas con tratamiento explícito de negaciones delimitadas por puntuación y oraciones comparativas, entrenado mediante TF-IDF y votación suave entre SVC y MultinomialNB.',
+                overview: {
+                    what: 'Herramienta en Python para clasificar opiniones positivas y negativas sobre texto libre, con un modo sintético de pruebas para ejecutarse sin descargas externas.',
+                    how: 'Normaliza texto UTF-8, añade etiquetas _NEG entre partículas negativas y signos de puntuación, calcula orientación semántica por palabras exactas y entrena un pipeline de TF-IDF junto a SVC y Naive Bayes multinomial.',
+                    stack: 'Python, Scikit-learn (TfidfVectorizer, LinearSVC, MultinomialNB, VotingClassifier) y NLTK.'
+                },
                 technologies: ['Python', 'Machine Learning', 'NLP', 'Scikit-learn', 'NLTK', 'SVC', 'MultinomialNB'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
-                details: 'Sistema de Análisis de Sentimientos basado en aspectos y Minería de Opiniones (ABSA). Implementa un Voting Classifier (SVC y MultinomialNB) enriquecido con Orientación Semántica mediante NLTK para clasificar polaridad y opiniones comparativas.',
+                details: 'Clasificador de sentimiento en reseñas con alcance de negación por puntuación, TF-IDF y votación suave SVC + MultinomialNB.',
                 githubUrl: REPO_BASE + '/tree/main/projects/review-sentiment-detection',
-                demoUrl: '',
+                demoUrl: 'projects/review-sentiment-detection/demo.html',
                 docsUrl: 'projects/review-sentiment-detection/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/05-review-sentiment-detection.svg',
+                gallery: [
+                    { src: 'assets/img/projects/05-review-sentiment-detection.svg', caption: 'Distribución KDE de polaridad léxica e inversión por negación' }
+                ]
             },
             {
                 id: 6,
                 featured: true,
                 featuredRank: 6,
-                highlights: ['JAX + Diffrax', 'Neural ODE', 'Lorenz & Rössler'],
                 caseStudy: {
-                    problem: 'Capturar la geometría invariante de sistemas dinámicos caóticos en un espacio latente comprimido sin perder estabilidad física.',
-                    solution: 'Arquitectura híbrida Autoencoder + Neural ODE implementada en JAX, Diffrax y Equinox con secciones de Poincaré y espectro de potencia.',
-                    impact: 'Simulación diferenciable de atractores Lorenz/Rössler preservando exponentes de Lyapunov y dinámica de trayectorias.'
+                    impact: 'Aprende las ecuaciones continuas de Lorenz y Rössler en el espacio latente y comprueba que conserva exponentes de Lyapunov y cortes de Poincaré.'
                 },
                 title: 'Modelo de Dinámica Neuronal Caótica',
-                description: 'Modelo generativo de sistemas dinámicos caóticos (Lorenz, Rössler) con arquitectura híbrida Autoencoder + Neural ODE implementada con JAX y Diffrax.',
+                description: 'Simulador físico-matemático que comprime trayectorias de Lorenz y Rössler con un autoencoder en Keras e integra su evolución continua mediante una Neural ODE en JAX y Diffrax.',
+                overview: {
+                    what: 'Trabajo de sistemas dinámicos donde una red neuronal aprende a reconstruir atractores caóticos sin que las trayectorias diverjan a corto plazo.',
+                    how: 'Integra numéricamente los sistemas de Lorenz y Rössler, escala el conjunto usando solo estadísticas de entrenamiento, reduce la dimensión con un autoencoder y entrena en JAX/Diffrax una ecuación diferencial ordinaria en el espacio latente, midiendo error temporal, espectros de potencia y cortes de Poincaré.',
+                    stack: 'Python, JAX, Diffrax, Equinox, TensorFlow/Keras, Matplotlib y Plotly.'
+                },
                 technologies: ['Python', 'Deep Learning', 'JAX', 'Neural ODEs', 'Diffrax', 'Equinox'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
-                details: 'Arquitectura híbrida Autoencoder + Neural ODE implementada con JAX, Diffrax y Equinox para simulación diferenciable de sistemas caóticos (Lorenz y Rössler). Incluye notebooks, pesos entrenados, secciones de Poincaré, espectros de potencia, exponentes de Lyapunov y animaciones 3D.',
+                details: 'Autoencoder (Keras) combinado con Neural ODE (JAX, Diffrax, Equinox) para atractores de Lorenz y Rössler con exponentes de Lyapunov y gráficos 3D.',
                 githubUrl: REPO_BASE + '/tree/main/projects/chaotic-neural-dynamics',
-                demoUrl: '',
+                demoUrl: 'projects/chaotic-neural-dynamics/results/figures/interactive/dashboard.html',
                 docsUrl: 'projects/chaotic-neural-dynamics/Manual.pdf',
                 downloadUrl: '',
                 thumbnail: 'projects/chaotic-neural-dynamics/results/figures/3d/multi_angle_attractor.png',
                 gallery: [
                     { src: 'projects/chaotic-neural-dynamics/results/figures/2d/phase_portraits.png', caption: 'Retratos de fase 2D (Lorenz y Rössler)' },
                     { src: 'projects/chaotic-neural-dynamics/results/figures/3d/multi_angle_attractor.png', caption: 'Atractor caótico 3D multi-ángulo' },
-                    { src: 'projects/chaotic-neural-dynamics/results/figures/animations/trajectory_growth.gif', caption: 'Animación del crecimiento de trayectorias' },
-                    { src: 'projects/chaotic-neural-dynamics/results/figures/analysis/error_evolution.png', caption: 'Evolución del error y horizonte de predictibilidad' }
+                    { src: 'projects/chaotic-neural-dynamics/results/figures/animations/trajectory_growth.gif', caption: 'Evolución animada de trayectorias' },
+                    { src: 'projects/chaotic-neural-dynamics/results/figures/analysis/error_evolution.png', caption: 'Crecimiento del error y horizonte de predictibilidad' }
                 ]
             },
             {
                 id: 7,
                 title: 'Redes Neuronales Aceleradas en GPU',
-                description: 'Plataforma modular de Deep Learning no supervisado con aceleración GPU para clustering, reducción de dimensionalidad y detección de anomalías.',
+                description: 'Autoencoder contrastivo en PyTorch con pérdida NT-Xent a dos vistas (más modo --no-dl en CPU) para proyectar datos sin etiquetas con UMAP, agrupar con HDBSCAN y marcar anomalías.',
+                overview: {
+                    what: 'Experimento de aprendizaje no supervisado para extraer representaciones compactas, separar grupos y señalar observaciones anómalas sin depender de etiquetas previas.',
+                    how: 'Entrena en PyTorch un autoencoder contrastivo de doble vista sobre CUDA o CPU, reduce dimensionalidad con UMAP, t-SNE o PCA, estima número de grupos mediante eigengap espectral o HDBSCAN y detecta valores raros con Isolation Forest y LOF.',
+                    stack: 'Python, PyTorch, Scikit-learn, UMAP-learn y HDBSCAN.'
+                },
                 technologies: ['Python', 'Deep Learning', 'GPU', 'Autoencoders', 'UMAP', 'HDBSCAN'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
-                details: 'Plataforma modular de aprendizaje no supervisado con aceleración GPU. Combina Autoencoders contrastivos, UMAP y HDBSCAN para clustering, manifold learning y detección de anomalías en datos multimodales (imágenes, audio y señales biométricas).',
+                details: 'Autoencoder contrastivo en PyTorch (con opción --no-dl en CPU), proyección UMAP, agrupación HDBSCAN y detección de anomalías.',
                 githubUrl: REPO_BASE + '/tree/main/projects/gpu-deep-learning',
-                demoUrl: '',
+                demoUrl: 'projects/gpu-deep-learning/demo.html',
                 docsUrl: 'projects/gpu-deep-learning/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/07-gpu-deep-learning.svg',
+                gallery: [
+                    { src: 'assets/img/projects/07-gpu-deep-learning.svg', caption: 'Proyección PCA del espacio latente contrastivo y outliers' }
+                ]
             },
             {
                 id: 8,
                 title: 'Modelo Double Debiased Machine Learning',
-                description: 'Framework avanzado de Inferencia Causal con Double Machine Learning para estimación ortogonalizada de efectos causales.',
-                technologies: ['Python', 'Machine Learning', 'Causal Inference', 'DoubleML', 'Scikit-learn'],
+                description: 'Implementación de inferencia causal en Python siguiendo Chernozhukov et al. (2018) con DoubleML y EconML para estimar efectos de tratamiento y efectos heterogéneos CATE descontando variables de confusión.',
+                overview: {
+                    what: 'Código orientado a medir el efecto real de una intervención o política separándolo de correlaciones inducidas por confusores observados.',
+                    how: 'Aplica cross-fitting fuera de muestra con modelos de ML auxiliares para predecir tratamiento y resultado desde las covariables, ortogonaliza los residuos bajo esquemas PLR, PLIV e IRM y valida el sesgo con simulaciones Monte Carlo.',
+                    stack: 'Python, DoubleML, EconML (CausalForestDML, LinearDML) y Scikit-learn.'
+                },
+                technologies: ['Python', 'Machine Learning', 'Causal Inference', 'DoubleML', 'EconML', 'Scikit-learn'],
                 domain: 'causal-xai',
                 category: 'Inferencia Causal y XAI',
-                details: 'Implementación del marco Double/Debiased Machine Learning (Chernozhukov et al., 2018) con DoubleML y Scikit-learn para estimación ortogonalizada de efectos causales (PLR, PLIV), efectos de tratamiento heterogéneos (CATE) y validación asintótica por Monte Carlo.',
+                details: 'Estimación causal con DoubleML (PLR, PLIV, IRM), efectos heterogéneos CATE en EconML y validación Monte Carlo.',
                 githubUrl: REPO_BASE + '/tree/main/projects/double-debiased-ml',
-                demoUrl: '',
+                demoUrl: 'projects/double-debiased-ml/demo.html',
                 docsUrl: 'projects/double-debiased-ml/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/08-double-debiased-ml.svg',
+                gallery: [
+                    { src: 'assets/img/projects/08-double-debiased-ml.svg', caption: 'MCO sesgado frente a residuos ortogonalizados DML' }
+                ]
             },
             {
                 id: 9,
                 featured: true,
                 featuredRank: 4,
-                highlights: ['AUC 0.89', 'SHAP 0.92', 'Fairness & DiCE'],
                 caseStudy: {
-                    problem: 'Auditar un modelo clínico caja negra antes de despliegue para garantizar explicabilidad fiable y detectar sesgos demográficos.',
-                    solution: 'Pipeline TAI sobre cohorte clínica sintética reproducible inspirada en el esquema MIMIC-IV con TabNet, SHAP, LIME, contrafactuales DiCE y auditoría interseccional.',
-                    impact: 'AUC 0.89, fidelidad SHAP 0.92 y detección cuantificada de gap de paridad demográfica (0.16) por variables proxy.'
+                    impact: 'AUC 0,89, fidelidad SHAP 0,92 y brecha de paridad demográfica medida (0,16), con informe PDF y simulador What-If en el navegador.'
                 },
-                title: 'Explainable AI (XAI) – Auditoría en Salud',
-                description: 'Pipeline completo de IA Confiable (TAI) para auditoría de TabNet sobre cohorte clínica sintética inspirada en MIMIC-IV con SHAP, LIME, DiCE y equidad.',
+                title: 'Explicabilidad y sesgos en datos clínicos (XAI)',
+                description: 'Auditoría de modelos clínicos sobre una cohorte simulada de UCI inspirada en MIMIC-IV. Entrena TabNet (o Random Forest), verifica fidelidad SHAP/LIME, genera contrafactuales DiCE y mide equidad por subgrupos.',
+                overview: {
+                    what: 'Proyecto de auditoría sobre modelos médicos de riesgo que revisa precisión predictiva, estabilidad de las explicaciones locales y diferencias entre grupos demográficos.',
+                    how: 'Imputa y escala variables clínicas (incluido el hiato aniónico) tras dividir train, validación y test. Ajusta TabNet o Random Forest, mide fidelidad empírica de SHAP y LIME, calcula contrafactuales factibles con DiCE y exporta un informe en PDF y un panel web.',
+                    stack: 'Python, TabNet, Scikit-learn, SHAP, LIME, DiCE, ReportLab y HTML/JS.'
+                },
                 technologies: ['Python', 'Machine Learning', 'XAI', 'SHAP', 'LIME', 'DiCE', 'TabNet', 'React', 'ReportLab'],
                 domain: 'causal-xai',
                 category: 'Inferencia Causal y XAI',
-                details: 'Pipeline completo de IA Confiable sobre cohorte clínica sintética reproducible inspirada en el esquema MIMIC-IV con TabNet (AUC 0.89). Incorpora explicabilidad local y global con SHAP (fidelidad 0.92) y LIME, contrafactuales accionables con DiCE, auditoría interseccional de sesgos (gap 0.16), dashboard interactivo en navegador y reporte ejecutivo en PDF.',
+                details: 'Auditoría de riesgo clínico sobre esquema MIMIC-IV con TabNet/RF, SHAP, LIME, DiCE, métricas de equidad, dashboard HTML y PDF.',
                 githubUrl: REPO_BASE + '/tree/main/projects/explainable-ai-audit',
                 demoUrl: 'projects/explainable-ai-audit/output/dashboard/xai_dashboard.html',
                 docsUrl: 'projects/explainable-ai-audit/output/reports/Informe_Ejecutivo_XAI.pdf',
@@ -197,300 +250,403 @@
                 thumbnail: 'projects/explainable-ai-audit/output/figures/05_shap_summary.png',
                 gallery: [
                     { src: 'projects/explainable-ai-audit/output/figures/05_shap_summary.png', caption: 'Resumen global de valores SHAP' },
-                    { src: 'projects/explainable-ai-audit/output/figures/06_fairness_metrics.png', caption: 'Auditoría de Fairness por subgrupos' },
-                    { src: 'projects/explainable-ai-audit/output/figures/01_roc_curve.png', caption: 'Curva ROC (AUC 0.89)' },
-                    { src: 'projects/explainable-ai-audit/output/figures/08_model_comparison.png', caption: 'Comparativa TabNet vs. Baselines' }
+                    { src: 'projects/explainable-ai-audit/output/figures/06_fairness_metrics.png', caption: 'Métricas de equidad por subgrupos' },
+                    { src: 'projects/explainable-ai-audit/output/figures/01_roc_curve.png', caption: 'Curva ROC del informe (AUC 0.89)' },
+                    { src: 'projects/explainable-ai-audit/output/figures/08_model_comparison.png', caption: 'Comparativa TabNet frente a modelos base' }
                 ]
             },
             {
                 id: 10,
                 title: 'Pipeline MLOps en R (Felicidad Global)',
-                description: 'Plataforma MLOps reproducible en R con targets, tidymodels, Shiny, API REST Plumber, validación pointblank y seguimiento MLflow.',
+                description: 'Flujo completo en R orquestado con targets y renv sobre un panel de diez países: valida esquemas en pointblank, compara glmnet, ranger y xgboost en tidymodels, vigila deriva con test KS y expone API en Plumber.',
+                overview: {
+                    what: 'Proyecto de ingeniería de modelos en R que automatiza todo el ciclo desde la validación tabular hasta el registro en MLflow y servicio en web.',
+                    how: 'El grafo DAG en targets genera rezagos e interacciones, aplica reglas de calidad con pointblank, entrena varios regresores en tidymodels, extrae importancia DALEX, detecta cambios de distribución con pruebas Kolmogorov-Smirnov y sirve predicciones vía Plumber y Shiny.',
+                    stack: 'R, renv, targets, tidymodels, pointblank, DALEX, MLflow, Plumber, Shiny y testthat.'
+                },
                 technologies: ['R', 'MLOps', 'targets', 'tidymodels', 'Shiny', 'Plumber', 'MLflow', 'DALEX'],
                 domain: 'causal-xai',
                 category: 'Inferencia Causal y XAI',
-                details: 'Plataforma MLOps end-to-end en R orquestada con targets y renv. Integra validación automatizada con pointblank, benchmarking de modelos con tidymodels (glmnet, ranger, xgboost) y modeltime, explicabilidad con DALEX, monitoreo de drift, dashboard Shiny, API Plumber y tests con testthat.',
+                details: 'Pipeline en R con targets, pointblank, tidymodels, DALEX, monitoreo de drift KS, MLflow, Shiny y API REST en Plumber.',
                 githubUrl: REPO_BASE + '/tree/main/projects/mlops-happiness-pipeline',
                 demoUrl: 'projects/mlops-happiness-pipeline/reports/validation_report.html',
                 docsUrl: '',
                 downloadUrl: '',
                 thumbnail: 'projects/mlops-happiness-pipeline/plots/model_comparison.png',
                 gallery: [
-                    { src: 'projects/mlops-happiness-pipeline/plots/model_comparison.png', caption: 'Comparativa de modelos tidymodels' },
-                    { src: 'projects/mlops-happiness-pipeline/plots/variable_importance.png', caption: 'Importancia de variables (DALEX)' }
+                    { src: 'projects/mlops-happiness-pipeline/plots/model_comparison.png', caption: 'Comparativa de modelos en tidymodels' },
+                    { src: 'projects/mlops-happiness-pipeline/plots/variable_importance.png', caption: 'Importancia de variables con DALEX' }
                 ]
             },
             {
                 id: 11,
                 title: 'Manifold Learning y Clustering de Densidad',
-                description: 'Pipeline completo de análisis no supervisado con técnicas de reducción de dimensionalidad y clustering por densidad.',
+                description: 'Programa en Python que contrasta proyecciones no lineales (UMAP, t-SNE, PCA) con algoritmos de densidad y grafo (HDBSCAN, DBSCAN, Spectral, GMM) usando asignación húngara y métricas Silhouette y ARI.',
+                overview: {
+                    what: 'Comparativa de aprendizaje no supervisado para analizar formas no convexas (como lunas, anillos o espirales) donde K-Means falla.',
+                    how: 'Proyecta los datos en 2D/3D, ejecuta varios algoritmos de agrupación, alinea etiquetas mediante el algoritmo húngaro para calcular matrices de confusión cuando existe referencia, mide estabilidad por remuestreo y genera vistas interactivas en Plotly.',
+                    stack: 'Python, Scikit-learn, SciPy, UMAP-learn, HDBSCAN, Plotly y Matplotlib.'
+                },
                 technologies: ['Python', 'Machine Learning', 'UMAP', 'PCA', 'HDBSCAN', 'Spectral Clustering', 'Plotly'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
-                details: 'Pipeline de análisis no supervisado que integra reducción de dimensionalidad (UMAP, PCA) y clustering comparativo (HDBSCAN, Spectral Clustering, GMM, K-Means), validación interna/externa (Silhouette, Davies-Bouldin, ARI, NMI) y visualización 3D interactiva en Plotly.',
+                details: 'Reducción dimensional UMAP/t-SNE/PCA y clustering HDBSCAN, DBSCAN y Spectral con alineación húngara y gráficos 3D en Plotly.',
                 githubUrl: REPO_BASE + '/tree/main/projects/manifold-density-clustering',
-                demoUrl: '',
+                demoUrl: 'projects/manifold-density-clustering/demo.html',
                 docsUrl: 'projects/manifold-density-clustering/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/11-manifold-density-clustering.svg',
+                gallery: [
+                    { src: 'assets/img/projects/11-manifold-density-clustering.svg', caption: 'DBSCAN frente a K-Means en geometrías no convexas' }
+                ]
             },
             {
                 id: 12,
                 title: 'Simulador de Ecosistema Artificial',
-                description: 'Motor de simulación ecológica en Pygame con pathfinding A* sensible al terreno, genética evolutiva y ciclos estacionales.',
+                description: 'Simulación 2D por agentes sobre una rejilla de 200x200 en Pygame (con opción CLI --headless): modela depredadores, herbívoros, herencia genética de rasgos, estaciones y búsqueda de caminos A*.',
+                overview: {
+                    what: 'Entorno discreto de vida artificial donde distintas especies buscan alimento, esquivan agua o montañas, transmiten mutaciones genéticas y responden a ciclos climáticos.',
+                    how: 'En cada paso actualiza biomasa, estaciones y contagios sobre un mapa cacheado; los agentes navegan usando A* con heurística octil ponderada por coste del terreno y caché espacial, pudiendo ejecutarse en ventana gráfica o por consola para series largas.',
+                    stack: 'Python, Pygame y algoritmos propios de agentes, genética y pathfinding A*.'
+                },
                 technologies: ['Python', 'Pygame', 'Simulation', 'A* Pathfinding', 'Genetic Algorithms'],
                 domain: 'simulation',
                 category: 'Simulación y Modelado Artificial',
-                details: 'Motor de simulación ecológica en tiempo real (grid 200x200). Modela dinámicas multiespecie, desplazamiento con algoritmo A* ponderado por terreno, herencia genética, crecimiento vegetal y propagación de enfermedades en un entorno 2D animado.',
+                details: 'Simulación 2D en rejilla 200x200 con Pygame y CLI --headless, búsqueda A* por terreno y evolución genética.',
                 githubUrl: REPO_BASE + '/tree/main/projects/artificial-ecosystem-simulator',
-                demoUrl: '',
+                demoUrl: 'projects/artificial-ecosystem-simulator/demo.html',
                 docsUrl: 'projects/artificial-ecosystem-simulator/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/12-artificial-ecosystem-simulator.svg',
+                gallery: [
+                    { src: 'assets/img/projects/12-artificial-ecosystem-simulator.svg', caption: 'Ciclos de población y rutas A* sobre el mapa' }
+                ]
             },
             {
                 id: 13,
                 title: 'Modelo Evolutivo de Civilización',
-                description: 'Simulador procedimental de civilizaciones con clima dinámico, geología, territorios Voronoi, diplomacia, migración y evolución tecnológica.',
-                technologies: ['Python', 'Simulation', 'SciPy', 'Voronoi', 'Procedural Generation'],
+                description: 'Simulación estocástica sobre mapas procedimentales que sigue la expansión y caída de culturas rivales según clima, relieve y recursos, modelando demografía, comercio, alianzas y avance tecnológico en Python.',
+                overview: {
+                    what: 'Modelo espacial de macrohistoria en NumPy donde varias civilizaciones compiten por territorio mientras cambian el clima, la población y las relaciones diplomáticas.',
+                    how: 'Genera mapas de biomas y relieve vectorizados en NumPy, simula eras geológicas y climáticas, propaga población y conflictos entre celdas adyacentes, actualiza redes de alianzas con NetworkX y guarda 11 gráficos resumen en disco.',
+                    stack: 'Python, NumPy, SciPy, Matplotlib y NetworkX.'
+                },
+                technologies: ['Python', 'Simulation', 'NumPy', 'SciPy', 'Matplotlib', 'Procedural Generation'],
                 domain: 'simulation',
                 category: 'Simulación y Modelado Artificial',
-                details: 'Simulador procedimental avanzado de civilizaciones. Integra clima estacional, eventos geológicos, ciclos de recursos, pirámides demográficas, migraciones, diplomacia, comercio, religiones y eras tecnológicas, generando 11 paneles analíticos de resultados.',
+                details: 'Simulación en cuadrícula con clima, eventos geológicos, migraciones, redes diplomáticas y 11 gráficos de evolución.',
                 githubUrl: REPO_BASE + '/tree/main/projects/civilization-evolution-model',
-                demoUrl: '',
+                demoUrl: 'projects/civilization-evolution-model/demo.html',
                 docsUrl: 'projects/civilization-evolution-model/Manual.pdf',
                 downloadUrl: '',
                 thumbnail: 'projects/civilization-evolution-model/Resultados/final_spatial_dashboard.png',
                 gallery: [
-                    { src: 'projects/civilization-evolution-model/Resultados/final_spatial_dashboard.png', caption: 'Dashboard espacial y biomas' },
-                    { src: 'projects/civilization-evolution-model/Resultados/final_dashboard.png', caption: 'Panel evolutivo de métricas' },
-                    { src: 'projects/civilization-evolution-model/Resultados/diplomatic_network.png', caption: 'Red diplomática entre civilizaciones' },
-                    { src: 'projects/civilization-evolution-model/Resultados/territorial_control.png', caption: 'Control territorial Voronoi' }
+                    { src: 'projects/civilization-evolution-model/Resultados/final_spatial_dashboard.png', caption: 'Mapa espacial de biomas y asentamientos' },
+                    { src: 'projects/civilization-evolution-model/Resultados/final_dashboard.png', caption: 'Resumen evolutivo de variables macro' },
+                    { src: 'projects/civilization-evolution-model/Resultados/diplomatic_network.png', caption: 'Red de alianzas y conflictos' },
+                    { src: 'projects/civilization-evolution-model/Resultados/territorial_control.png', caption: 'Distribución de control territorial' }
                 ]
             },
             {
                 id: 14,
                 title: 'Análisis de Ventas de BMW (2010–2024)',
-                description: 'Análisis integral de ventas globales BMW (2010–2024) combinando estadística descriptiva, detección de outliers, clustering, PCA y regresión ML.',
+                description: 'Estudio en Python sobre 50.000 registros de ventas BMW (2010–2024) que recorre limpieza de atípicos, depreciación, elasticidad, PCA, clustering K-Means y pipelines en Scikit-learn con informe HTML.',
+                overview: {
+                    what: 'Análisis exploratorio y de regresión sobre 50.000 operaciones simuladas de venta BMW, donde los predictores se generaron de forma casi independiente y un R² cercano a 0 confirma que el pipeline no memoriza ruido.',
+                    how: 'Detecta atípicos por IQR, desglosa volumen por año, región y motorización, calcula curvas de depreciación y elasticidad, agrupa segmentos mediante PCA + K-Means, ajusta regresores con OneHotEncoder y genera 14 gráficos junto a un informe HTML.',
+                    stack: 'Python, Pandas, NumPy, Scikit-learn, Matplotlib y HTML/CSS.'
+                },
                 technologies: ['Python', 'Scikit-learn', 'PCA', 'Clustering', 'Regression'],
                 domain: 'statistics',
                 category: 'Análisis Estadístico y Multivariante',
-                details: 'Estudio completo sobre datos históricos de ventas BMW (2010–2024). Incluye limpieza de datos, detección de valores atípicos, análisis geográfico y temporal, segmentación de mercado, modelado de depreciación, predicción de precios/ventas y reporte ejecutivo en HTML con 14 gráficos.',
+                details: 'Estudio estadístico sobre 50.000 ventas BMW (2010-2024) con PCA, K-Means, depreciación, 14 gráficos e informe HTML.',
                 githubUrl: REPO_BASE + '/tree/main/projects/bmw-sales-analysis',
                 demoUrl: 'projects/bmw-sales-analysis/reports/BMW_Sales_Report.html',
                 docsUrl: '',
                 downloadUrl: '',
                 thumbnail: 'projects/bmw-sales-analysis/figures/10_market_segmentation.png',
                 gallery: [
-                    { src: 'projects/bmw-sales-analysis/figures/10_market_segmentation.png', caption: 'Segmentación de mercado (Clustering)' },
-                    { src: 'projects/bmw-sales-analysis/figures/12_ml_price_prediction.png', caption: 'Predicción ML de precios' },
-                    { src: 'projects/bmw-sales-analysis/figures/11_depreciation_analysis.png', caption: 'Curvas de depreciación por modelo' },
-                    { src: 'projects/bmw-sales-analysis/figures/14_pca_analysis.png', caption: 'Análisis de Componentes Principales (PCA)' }
+                    { src: 'projects/bmw-sales-analysis/figures/10_market_segmentation.png', caption: 'Segmentación de mercado con K-Means' },
+                    { src: 'projects/bmw-sales-analysis/figures/12_ml_price_prediction.png', caption: 'Evaluación predictiva de precios' },
+                    { src: 'projects/bmw-sales-analysis/figures/11_depreciation_analysis.png', caption: 'Depreciación media por modelo' },
+                    { src: 'projects/bmw-sales-analysis/figures/14_pca_analysis.png', caption: 'Proyección PCA de variables comerciales' }
                 ]
             },
             {
                 id: 15,
                 title: 'ACP – Proyecto Teno',
-                description: 'Informe técnico de Análisis de Componentes Principales (ACP) aplicado al conjunto de datos del Proyecto Teno.',
-                technologies: ['R', 'PCA', 'Multivariate Statistics'],
+                description: 'Informe en SPSS que resume 10 variables fisicoquímicas del suelo en 39 parcelas de la península de Teno mediante Análisis de Componentes Principales, contraste KMO/Bartlett y rotaciones Varimax, Quartimax y Equamax.',
+                overview: {
+                    what: 'Trabajo estadístico universitario sobre mediciones de suelo (pH, materia orgánica, cationes, fósforo y saturación) en parcelas ganaderas de Teno.',
+                    how: 'Estandariza con puntuaciones Z, comprueba normalidad Kolmogorov-Smirnov y adecuación muestral KMO/Bartlett, retiene cuatro componentes según Kaiser (78,2% de varianza explicada) y compara interpretabilidad con rotaciones ortogonales.',
+                    stack: 'IBM SPSS Statistics.'
+                },
+                technologies: ['SPSS', 'PCA', 'Multivariate Statistics'],
                 domain: 'statistics',
                 category: 'Análisis Estadístico y Multivariante',
-                details: 'Informe detallado de Análisis de Componentes Principales (ACP) en R sobre los datos del Proyecto Teno, incluyendo reducción dimensional, interpretación de cargas factoriales y biplots.',
+                details: 'Informe ACP en SPSS sobre 39 parcelas de suelo en Teno con KMO, Bartlett, criterio de Kaiser (78,2% varianza) y rotaciones.',
                 githubUrl: REPO_BASE + '/blob/main/projects/multivariate-reports/ACP_Teno.pdf',
                 demoUrl: '',
                 docsUrl: 'projects/multivariate-reports/ACP_Teno.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/15-acp-teno.svg',
+                gallery: [
+                    { src: 'assets/img/projects/15-acp-teno.svg', caption: 'Gráfico de sedimentación y varianza acumulada (78,2% en 4 CP)' }
+                ]
             },
             {
                 id: 16,
-                title: 'Clustering – Proyecto Teno',
-                description: 'Informe técnico de análisis de conglomerados (Clustering) aplicado al conjunto de datos del Proyecto Teno.',
-                technologies: ['R', 'Clustering', 'Multivariate Statistics'],
+                title: 'Clustering – Proyecto Teno (Dataset Iris)',
+                description: 'Informe en SPSS de análisis clúster y ANOVA: bajo la portada de Proyecto Teno contrasta la clasificación botánica de los 150 ejemplares Iris mediante enlace simple, método de Ward, K-Medias y ANOVA.',
+                overview: {
+                    what: 'Estudio estadístico sobre agrupación no supervisada para contrastar si las clases naturales de tres especies Iris coinciden con particiones numéricas (presentado bajo la plantilla Proyecto Teno).',
+                    how: 'Tipifica las cuatro medidas de pétalos y sépalos, calcula distancias Euclídea y de Mahalanobis, traza dendrogramas jerárquicos, converge K-Medias en k=3 y mide qué variable separa mejor con ANOVA (PETALLEN F=1233,69).',
+                    stack: 'IBM SPSS Statistics.'
+                },
+                technologies: ['SPSS', 'Clustering', 'ANOVA', 'Multivariate Statistics'],
                 domain: 'statistics',
                 category: 'Análisis Estadístico y Multivariante',
-                details: 'Informe de segmentación y agrupamiento multivariante en R para el Proyecto Teno, evaluando métodos jerárquicos y de partición junto con perfiles de clúster.',
+                details: 'Análisis clúster en SPSS (portada Proyecto Teno sobre los 150 casos de Iris) con Ward, K-Medias y contraste ANOVA.',
                 githubUrl: REPO_BASE + '/blob/main/projects/multivariate-reports/Cluster_Teno.pdf',
                 demoUrl: '',
                 docsUrl: 'projects/multivariate-reports/Cluster_Teno.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/16-cluster-teno-iris.svg',
+                gallery: [
+                    { src: 'assets/img/projects/16-cluster-teno-iris.svg', caption: 'Partición K-Medias (k=3) sobre medidas de pétalo y sépalo' }
+                ]
             },
             {
                 id: 17,
                 title: 'Regresión Lineal – Ríos de Nueva York',
-                description: 'Informe de modelado mediante Regresión Lineal aplicado al dataset ambiental de Ríos de Nueva York.',
-                technologies: ['R', 'Regression', 'Multivariate Statistics'],
+                description: 'Informe en SPSS de regresión lineal múltiple sobre calidad del agua en 20 ríos de Nueva York (datos de Ali S. Hadi): modela el nitrógeno según usos del suelo aplicando Forward Selection, Durbin-Watson y distancia de Cook.',
+                overview: {
+                    what: 'Análisis ambiental para identificar qué porcentaje de suelo agrícola, forestal, industrial o residencial explica mejor la concentración de nitrógeno en veinte cuencas.',
+                    how: 'Detecta colinealidad severa en el modelo completo (VIF hasta 16,73), selecciona FORESTAL y COMIND por Forward Selection (R² ajustado 0,657) y verifica normalidad de residuos, Durbin-Watson (1,507) y observaciones influyentes.',
+                    stack: 'IBM SPSS Statistics.'
+                },
+                technologies: ['SPSS', 'Regression', 'Multivariate Statistics'],
                 domain: 'statistics',
                 category: 'Análisis Estadístico y Multivariante',
-                details: 'Informe técnico en R de regresión lineal aplicada a indicadores ambientales y físico-químicos de los ríos de Nueva York, con validación de supuestos y diagnóstico.',
+                details: 'Regresión múltiple en SPSS sobre 20 ríos de Nueva York con Forward Selection, diagnóstico VIF, Durbin-Watson y Cook.',
                 githubUrl: REPO_BASE + '/blob/main/projects/multivariate-reports/Regresion_Lineal_Rios_Nueva_York.pdf',
                 demoUrl: '',
                 docsUrl: 'projects/multivariate-reports/Regresion_Lineal_Rios_Nueva_York.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/17-regresion-rios-ny.svg',
+                gallery: [
+                    { src: 'assets/img/projects/17-regresion-rios-ny.svg', caption: 'Ajuste OLS por Forward Selection (nitrógeno vs. suelo industrial)' }
+                ]
             },
             {
                 id: 18,
                 title: 'Clustering – Ríos de Nueva York',
-                description: 'Informe de análisis Cluster aplicado a métricas ambientales del dataset de Ríos de Nueva York.',
-                technologies: ['R', 'Clustering', 'Multivariate Statistics'],
+                description: 'Presentación en SPSS y R sobre 20 ríos de Nueva York que compara cinco enlaces jerárquicos, selección del número de grupos en factoextra (k=2), K-Medias, PCA y validación con ANOVA.',
+                overview: {
+                    what: 'Segmentación multivariante de 20 cuencas fluviales por su nivel de nitrógeno y uso del suelo circundante para localizar perfiles urbanos extremos.',
+                    how: 'Estandariza cinco variables, evalúa Codo y Silueta en R hasta fijar k=2, proyecta sobre componentes principales mostrando el aislamiento del río 5 frente al resto y valida la discriminación con ANOVA (RESIDENCIAL F=479,50).',
+                    stack: 'IBM SPSS Statistics y R (factoextra, gráficos 3D).'
+                },
+                technologies: ['SPSS', 'R', 'Clustering', 'PCA', 'Multivariate Statistics'],
                 domain: 'statistics',
                 category: 'Análisis Estadístico y Multivariante',
-                details: 'Informe técnico de agrupamiento multivariante en R sobre estaciones y métricas de monitoreo hídrico en los ríos de Nueva York.',
+                details: 'Clustering en SPSS y R sobre 20 ríos de Nueva York: 5 enlaces, Codo/Silueta en k=2, PCA aislando el río 5 y ANOVA.',
                 githubUrl: REPO_BASE + '/blob/main/projects/multivariate-reports/Cluster_Rios_Nueva_York.pdf',
                 demoUrl: '',
                 docsUrl: 'projects/multivariate-reports/Cluster_Rios_Nueva_York.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/18-cluster-rios-ny.svg',
+                gallery: [
+                    { src: 'assets/img/projects/18-cluster-rios-ny.svg', caption: 'Proyección PCA aislando el río 5 frente al grupo rural' }
+                ]
             },
             {
                 id: 19,
                 title: 'Dashboard Fútbol Internacional',
-                description: 'Cuadro de mando Power BI (19 páginas, 45 visuales) para análisis histórico de selecciones, goles y torneos internacionales.',
+                description: 'Libro de Power BI (.pbix) con 19 páginas y 45 visuales sobre partidos históricos entre selecciones nacionales. Resume rachas anuales, títulos en Mundiales/Eurocopas y medias de goles mediante medidas en DAX.',
+                overview: {
+                    what: 'Informe en Power BI Desktop pensado para filtrar históricamente el rendimiento de selecciones nacionales en torneos oficiales y amistosos.',
+                    how: 'Relaciona el histórico de partidos internacionales con medidas personalizadas en DAX para victorias con y sin amistosos, promedio de goles a favor o en contra y balance como local o visitante a lo largo de 19 pestañas.',
+                    stack: 'Power BI Desktop y DAX.'
+                },
                 technologies: ['Power BI', 'BI', 'DAX'],
                 domain: 'bi',
                 category: 'Business Intelligence',
-                details: 'Libro de trabajo Power BI (.pbix) compuesto por 19 páginas de informe y 45 visualizaciones interactivas con medidas DAX avanzadas para analizar puntajes anuales, victorias en Mundiales y Eurocopas, promedios de goles y comparativas local-visitante.',
+                details: 'Archivo Power BI (.pbix) de 19 páginas y 45 visuales con medidas DAX sobre partidos de selecciones nacionales.',
                 githubUrl: REPO_BASE + '/blob/main/projects/powerbi-dashboards/FutbolInternacional.pbix',
                 demoUrl: '',
                 docsUrl: '',
                 downloadUrl: 'projects/powerbi-dashboards/FutbolInternacional.pbix',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/19-powerbi-futbol.svg',
+                gallery: [
+                    { src: 'assets/img/projects/19-powerbi-futbol.svg', caption: 'Indicadores DAX de selecciones internacionales y promedio de goles' }
+                ]
             },
             {
                 id: 20,
                 title: 'Dashboard Análisis de Libros',
-                description: 'Cuadro de mando Power BI (6 páginas, 15 visuales) para análisis de ratings, volumen de páginas y tendencias editoriales.',
-                technologies: ['Power BI', 'BI', 'DAX'],
+                description: 'Informe en Power BI (.pbix) de 6 páginas y 15 visuales sobre catálogos editoriales. Examina la relación entre número de páginas, año de publicación, género y valoración media de lectura.',
+                overview: {
+                    what: 'Cuadro de mando en Power BI centrado en explorar catálogos de libros por tamaño, temática y puntuaciones.',
+                    how: 'Organiza el modelo tabular con filtros cruzados por extensión y categoría y construye seis hojas con dispersión, promedios por año y resúmenes mediante agregaciones nativas de Power BI.',
+                    stack: 'Power BI Desktop.'
+                },
+                technologies: ['Power BI', 'BI', 'Data Visualization'],
                 domain: 'bi',
                 category: 'Business Intelligence',
-                details: 'Libro de trabajo Power BI (.pbix) con 6 páginas de informe y 15 visualizaciones interactivas enfocadas en dispersión páginas-rating, evolución anual de puntuaciones, segmentación por tamaño y desglose por categorías literarias.',
+                details: 'Archivo Power BI (.pbix) de 6 páginas y 15 visuales con filtros cruzados sobre catálogos editoriales.',
                 githubUrl: REPO_BASE + '/blob/main/projects/powerbi-dashboards/Libros.pbix',
                 demoUrl: '',
                 docsUrl: '',
                 downloadUrl: 'projects/powerbi-dashboards/Libros.pbix',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/20-powerbi-libros.svg',
+                gallery: [
+                    { src: 'assets/img/projects/20-powerbi-libros.svg', caption: 'Relación entre páginas y puntuación media por categoría editorial' }
+                ]
             },
             {
                 id: 21,
                 title: 'Modelado LOESS, Clustering y PCA',
-                description: 'Script en R para modelado no paramétrico LOESS, ANOVA, clustering K-Medoides y visualización 3D de PCA.',
+                description: 'Script completo de estadística aplicada en R con regresión OLS y LOESS, contrastes de normalidad, estabilidad PCA con 1.000 réplicas Bootstrap, cinco dendrogramas, K-Medoides/K-Means y salidas en Plotly 3D.',
+                overview: {
+                    what: 'Guion de análisis estadístico en R aplicable tanto sobre datos propios como con el juego de pruebas integrado para evaluar regresión, dimensionalidad y segmentos en un solo flujo.',
+                    how: 'Ajusta regresión OLS (ANOVA, VIF, Shapiro-Wilk, Breusch-Pagan, Cook), traza suavizado local tricúbico LOESS, valida KMO y Bartlett antes de lanzar Bootstrap sobre cargas PCA y elige el mejor k entre cinco enlaces jerárquicos, PAM y K-Means.',
+                    stack: 'R (car, lmtest, psych, FactoMineR, boot, cluster, factoextra, ggplot2 y Plotly).'
+                },
                 technologies: ['R', 'Statistics', 'LOESS', 'Bootstrap', 'PCA', 'Clustering', 'Plotly'],
                 domain: 'statistics',
                 category: 'Análisis Estadístico y Multivariante',
-                details: 'Script estadístico en R que combina comprobación de normalidad multivariante (MVN), modelos lineales, ANOVA, regresión local LOESS, clustering K-Medoides y gráficos 3D interactivos con FactoMineR y Plotly.',
+                details: 'Script en R con diagnósticos OLS, curvas LOESS, Bootstrap PCA, 5 dendrogramas, PAM/K-Means y gráficos 3D.',
                 githubUrl: REPO_BASE + '/blob/main/projects/r-statistical-modeling/modelado_loess_clustering_pca.R',
-                demoUrl: '',
+                demoUrl: 'projects/r-statistical-modeling/demo.html',
                 docsUrl: '',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/21-r-loess-clustering-pca.svg',
+                gallery: [
+                    { src: 'assets/img/projects/21-r-loess-clustering-pca.svg', caption: 'Suavizado LOESS tricúbico y contraste frente a ajuste lineal' }
+                ]
             },
             {
                 id: 22,
                 title: 'Regresión LOESS, Bootstrap y PCA',
-                description: 'Script en R para inferencia estadística robusta con regresión LOESS, remuestreo Bootstrap, rotaciones factoriales y PCA.',
+                description: 'Script en R centrado en contrastes e inferencia cuando existen relaciones curvas o colinealidad: compara selección stepAIC frente a suavizado LOESS, calcula intervalos Bootstrap y aplica rotaciones GPArotation.',
+                overview: {
+                    what: 'Script en R orientado a comprobar estabilidad de coeficientes e interpretar estructuras latentes cuando el ajuste lineal básico no basta.',
+                    how: 'Depura observaciones (o carga una muestra sintética), ejecuta selección bidireccional con stepAIC y control VIF, obtiene intervalos al 95% mediante 1.000 réplicas Bootstrap, dibuja LOESS en ggplot2 y rota factores con Varimax, Quartimax y Equamax.',
+                    stack: 'R (MASS, boot, GPArotation, psych, FactoMineR, factoextra, ggplot2 y Plotly).'
+                },
                 technologies: ['R', 'Statistics', 'LOESS', 'Bootstrap', 'PCA'],
                 domain: 'statistics',
                 category: 'Análisis Estadístico y Multivariante',
-                details: 'Script en R orientado a inferencia robusta mediante escalado de variables, análisis factorial (GPArotation), regresión LOESS, intervalos Bootstrap (boot) y Análisis de Componentes Principales.',
+                details: 'Script en R con stepAIC, VIF, intervalos Bootstrap al 95%, curvas LOESS y rotaciones Varimax/Quartimax/Equamax.',
                 githubUrl: REPO_BASE + '/blob/main/projects/r-statistical-modeling/regresion_loess_bootstrap_pca.R',
-                demoUrl: '',
+                demoUrl: 'projects/r-statistical-modeling/demo.html',
                 docsUrl: '',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/22-r-loess-bootstrap-pca.svg',
+                gallery: [
+                    { src: 'assets/img/projects/22-r-loess-bootstrap-pca.svg', caption: 'Distribución Bootstrap de la pendiente e intervalo al 95%' }
+                ]
             },
             {
                 id: 23,
                 title: 'Optimización de Localización (MILP)',
-                description: 'Modelo de Programación Lineal Entera Mixta (MILP) en Python con Google OR-Tools y NetworkX para localización de almacenes.',
+                description: 'Modelo de investigación operativa en Python que resuelve dónde abrir almacenes y cómo repartir clientes al menor coste total combinando formulaciones Uncapacitated, Capacitated y p-Median con OR-Tools CBC y NetworkX.',
+                overview: {
+                    what: 'Solucionador de localización de instalaciones que equilibra el coste fijo de apertura de cada almacén frente al coste de transporte hacia los puntos de demanda.',
+                    how: 'Plantea variables binarias de apertura y flujos continuos de asignación bajo tres variantes clásicas (sin límite de capacidad, con tope de capacidad y p-Mediana), resuelve hasta optimalidad exacta con el solver MILP CBC y dibuja la red resultante.',
+                    stack: 'Python, Google OR-Tools (pywraplp / CBC), NumPy, NetworkX y Matplotlib.'
+                },
                 technologies: ['Python', 'OR-Tools', 'MILP', 'NetworkX', 'Optimization'],
                 domain: 'optimization',
                 category: 'Optimización',
-                details: 'Implementación en Python con Google OR-Tools (pywraplp) para resolver el problema de localización de instalaciones y asignación óptima almacén-cliente, incluyendo visualización del grafo bipartito resultante con NetworkX.',
+                details: 'Formulación MILP en Python con OR-Tools CBC (Uncapacitated, Capacitated y p-Median) y grafo bipartito en NetworkX.',
                 githubUrl: REPO_BASE + '/blob/main/projects/python-route-optimization/facility_location_optimization.py',
-                demoUrl: '',
+                demoUrl: 'projects/python-route-optimization/demo.html',
                 docsUrl: '',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/23-facility-location-milp.svg',
+                gallery: [
+                    { src: 'assets/img/projects/23-facility-location-milp.svg', caption: 'Red bipartita óptima de almacenes abiertos y clientes asignados' }
+                ]
             },
             {
                 id: 24,
                 title: 'Optimización de Rutas CDARP-TW',
-                description: 'Solver de optimización de rutas con ventanas temporales y capacidad (CDARP-TW) mediante Google OR-Tools Constraint Programming.',
+                description: 'Planificador de rutas para el problema Dial-a-Ride con capacidad y ventanas horarias (CDARP-TW). Modela recogidas y entregas emparejadas en OR-Tools con programación por restricciones y traza los recorridos.',
+                overview: {
+                    what: 'Programa en Python que organiza rutas de vehículos bajo demanda asegurando que cada recogida se realice antes que su entrega en el mismo vehículo y dentro de horario.',
+                    how: 'Genera matrices factibles de tiempos y distancias desde depósito, impone restricciones fuertes en pywrapcp para precedencia, carga acumulada y ventanas temporales, y grafica los circuitos de la flota.',
+                    stack: 'Python, Google OR-Tools (pywrapcp RoutingModel), NumPy y Matplotlib.'
+                },
                 technologies: ['Python', 'OR-Tools', 'Constraint Programming', 'Routing', 'Optimization'],
                 domain: 'optimization',
                 category: 'Optimización',
-                details: 'Resolución del problema Dial-a-Ride con restricciones de capacidad y ventanas de tiempo (CDARP-TW) utilizando pywrapcp de Google OR-Tools y visualización espacial de rutas con Matplotlib.',
+                details: 'Solver de routing CDARP-TW en OR-Tools pywrapcp con precedencia, ventanas horarias, límite de capacidad y mapa de rutas.',
                 githubUrl: REPO_BASE + '/blob/main/projects/python-route-optimization/cdarp_tw_route_optimization.py',
-                demoUrl: '',
+                demoUrl: 'projects/python-route-optimization/demo.html',
                 docsUrl: '',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/24-cdarp-tw-routing.svg',
+                gallery: [
+                    { src: 'assets/img/projects/24-cdarp-tw-routing.svg', caption: 'Circuitos vehículo-cliente cumpliendo capacidad y ventanas horarias' }
+                ]
             },
             {
                 id: 25,
                 featured: true,
                 featuredRank: 1,
-                highlights: ['Window Functions', 'Cohortes & RFM', '0 Fallos Calidad'],
                 caseStudy: {
-                    problem: 'Tablas transaccionales brutas con pedidos duplicados, regiones nulas y registros de prueba negativos distorsionaban los KPIs financieros.',
-                    solution: 'Capa SQL relacional (SQLite) con deduplicación ROW_NUMBER(), vista estrella, KPIs MoM/YTD con LAG/SUM OVER, retención de cohortes, RFM (NTILE) y aserciones automáticas.',
-                    impact: '€1.35M analizados sobre 2.874 pedidos limpios (45 duplicados y 12 ítems inválidos filtrados), 0 violaciones en tests pytest e informe HTML vivo.'
+                    impact: '€1,356,003 analizados en 2.874 pedidos limpios (tras filtrar 45 duplicados y 12 líneas negativas), con 7 controles de calidad SQL/pytest a 0 fallos.'
                 },
-                title: 'SQL & Analytics Engineering — E-Commerce',
-                description: 'Pipeline relacional end-to-end en SQL estándar: limpieza con ROW_NUMBER(), KPIs MoM/YTD (Window Functions), cohortes, segmentación RFM y aserciones pytest.',
+                title: 'Análisis SQL de E-Commerce',
+                description: 'Flujo relacional en SQLite y Python que depura pedidos duplicados o negativos, calcula KPIs mensuales con Window Functions, retención de cohortes, segmentación RFM y 7 controles automáticos en pytest.',
+                overview: {
+                    what: 'Caso práctico de análisis SQL sobre tablas simuladas de clientes, productos, pedidos y líneas de pedido para obtener métricas fiables de facturación y retención.',
+                    how: 'Carga los CSV en SQLite y ejecuta cinco bloques SQL: deduplicación por ROW_NUMBER() y normalización de regiones nulas; facturación mensual con LAG() y media móvil 3M; matriz de cohortes M0–M6; deciles/cuartiles RFM con NTILE(4); y 7 tests automáticos previos al informe HTML/SVG.',
+                    stack: 'SQL (SQLite, CTEs y funciones ventana), Python, pytest y SVG/HTML.'
+                },
                 technologies: ['SQL', 'SQLite', 'Analytics Engineering', 'Window Functions', 'Cohort Analysis', 'RFM', 'Python'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
-                details: 'Arquitectura de Analytics Engineering en SQL: vistas limpias deduplicadas, análisis temporal con LAG() y medias móviles 3M, matriz de retención de cohortes M0–M6, segmentación de clientes RFM mediante NTILE(4), 5 tests automáticos de calidad en SQL + pytest y reporte ejecutivo HTML con gráficos SVG reales.',
+                details: 'Pipeline SQLite con ROW_NUMBER(), LAG/SUM OVER, cohortes M0-M6, RFM con NTILE(4), 7 tests de calidad y reporte HTML/SVG.',
                 githubUrl: REPO_BASE + '/tree/main/projects/sql-ecommerce-analytics',
                 demoUrl: 'projects/sql-ecommerce-analytics/reports/sql_analytics_report.html',
                 docsUrl: '',
                 downloadUrl: '',
                 thumbnail: 'projects/sql-ecommerce-analytics/figures/monthly_revenue_trend.svg',
                 gallery: [
-                    { src: 'projects/sql-ecommerce-analytics/figures/monthly_revenue_trend.svg', caption: 'Ingresos mensuales y media móvil 3M (Window Functions)' },
-                    { src: 'projects/sql-ecommerce-analytics/figures/rfm_segmentation.svg', caption: 'Segmentación de clientes RFM por ingresos' },
-                    { src: 'projects/sql-ecommerce-analytics/figures/cohort_retention.svg', caption: 'Curva media de retención de cohortes (M0–M6)' }
+                    { src: 'projects/sql-ecommerce-analytics/figures/monthly_revenue_trend.svg', caption: 'Ingresos mensuales y media móvil de 3 meses' },
+                    { src: 'projects/sql-ecommerce-analytics/figures/rfm_segmentation.svg', caption: 'Facturación por segmento de cliente RFM' },
+                    { src: 'projects/sql-ecommerce-analytics/figures/cohort_retention.svg', caption: 'Retención media de cohortes (M0–M6)' }
                 ]
             },
             {
                 id: 26,
                 featured: true,
                 featuredRank: 2,
-                highlights: ['R² 0.99 · F1 0.96', '~€14k Ahorro/Año', 'Calculadora Live'],
                 caseStudy: {
-                    problem: 'Detectar sobrecostes y anomalías de consumo de combustible en flotas de transporte y evaluar rentabilidad comparada entre rutas alternativas.',
-                    solution: 'Modelo Gradient Boosting para consumo base (R² 0.991) + Isolation Forest sobre residuos para alertas de sobreconsumo, combinado con comparador interactivo Ruta A vs B.',
-                    impact: '92.7% de recall y 100% de precisión en anomalías sobre 1.500 trayectos (~€14.020 de ahorro anualizado estimado) y calculadora web operativa.'
+                    impact: '96,2% de precisión, 100% de recall y F1 de 0,980 en test sobre 1.500 trayectos (€11.156 de exceso estimado) junto a comparador web Ruta A vs. B.'
                 },
                 title: 'Analítica Logística y Optimización de Rutas',
-                description: 'Caso de estudio anonimizado: predicción de consumo y detección de anomalías (GBR + Isolation Forest) junto con calculadora web coste-beneficio de rutas.',
+                description: 'Análisis sobre 1.500 trayectos de transporte que estima consumo normal con Gradient Boosting, detecta anomalías de gasóleo con Isolation Forest y compara peajes frente a rutas nacionales en la web.',
+                overview: {
+                    what: 'Proyecto de analítica de flotas que combina un detector de sobreconsumo de combustible en Python con una calculadora web para comparar rentabilidad entre dos alternativas de ruta.',
+                    how: 'Sobre un split estratificado 70/30 sin filtraciones, un modelo Huber GBR predice el consumo esperado según distancia, peso, pendiente y clima (R² 0,990, MAE 7,1 L). Isolation Forest evalúa los residuos en test para marcar alertas (F1 0,980), mientras la calculadora web desglosa margen neto, coste/km y CO₂ entre Ruta A y Ruta B.',
+                    stack: 'Python, Scikit-learn (GradientBoostingRegressor, IsolationForest), pytest, HTML y JavaScript.'
+                },
                 technologies: ['Python', 'Machine Learning', 'Gradient Boosting', 'Isolation Forest', 'JavaScript', 'pytest'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
-                details: 'Pipeline ML sobre 1.500 trayectos europeos anonimizados (5 corredores) que modela consumo esperado (R² 0.991) y detecta excesos anómalos de diésel con Isolation Forest (F1 0.962, ~€14k de ahorro anualizado estimado). Incluye comparador interactivo en navegador de Ruta A vs Ruta B (coste/km, margen neto y CO₂).',
+                details: 'Modelo Huber GBR + Isolation Forest sobre 1.500 trayectos (F1 0,980 en test) unido a una calculadora web de costes por ruta.',
                 githubUrl: REPO_BASE + '/tree/main/projects/logistics-fleet-analytics',
                 demoUrl: 'projects/logistics-fleet-analytics/calculator/index.html',
                 docsUrl: '',
                 downloadUrl: '',
                 thumbnail: 'projects/logistics-fleet-analytics/figures/fuel_anomalies.svg',
                 gallery: [
-                    { src: 'projects/logistics-fleet-analytics/figures/fuel_anomalies.svg', caption: 'Anomalías de consumo detectadas (Isolation Forest + GBR)' },
-                    { src: 'projects/logistics-fleet-analytics/figures/route_profitability.svg', caption: 'Margen neto (%) y coste/km por corredor logístico' }
+                    { src: 'projects/logistics-fleet-analytics/figures/fuel_anomalies.svg', caption: 'Alertas de consumo anómalo (GBR + Isolation Forest)' },
+                    { src: 'projects/logistics-fleet-analytics/figures/route_profitability.svg', caption: 'Margen neto (%) y coste por kilómetro en corredores' }
                 ]
             }
         ],
@@ -499,182 +655,236 @@
                 id: 0,
                 featured: true,
                 featuredRank: 3,
-                highlights: ['100% Client-Side', 'AutoML & Stats', '1-Click Demo'],
                 caseStudy: {
-                    problem: 'Non-technical teams need to explore CSV/Excel datasets and validate statistical hypotheses without uploading sensitive files to external servers.',
-                    solution: 'Modular client-side web platform (Arquero, Vega-Lite, Plotly, Web Workers) featuring MICE cleaning, ANOVA/Chi², AutoML, and a 1-click sample dataset.',
-                    impact: 'Full exploratory analytics and exportable Python production code in seconds with 100% browser-side privacy.'
+                    impact: 'Loads CSV/Excel files in browser memory, cleans missing values, runs statistical tests, and exports Python scripts or PDF reports with no server uploads.'
                 },
                 title: 'EDA Master PRO',
-                description: 'Comprehensive Exploratory Data Analysis (EDA) and AutoML suite running entirely in the browser. Transforms raw data into actionable insights and predictive models without writing code.',
+                description: 'Browser-based web tool to inspect CSV or Excel files locally, handle missing values, run statistical tests, and try quick baseline models without uploading files to an external server.',
+                overview: {
+                    what: 'Client-side exploratory analysis app designed for fast tabular inspection without opening Python or sending sensitive files over the network.',
+                    how: 'After loading a CSV/Excel file (or the one-click sample dataset), background Web Workers compute summaries, impute nulls, flag outliers, run ANOVA or Chi-squared tests, fit basic models, and export matching Python code or PDF summaries.',
+                    stack: 'JavaScript (ES6+), PapaParse, Web Workers, Arquero, Vega-Lite, Plotly, and jsPDF.'
+                },
                 technologies: ['JavaScript (ES6+)', 'Vega-Lite', 'Arquero', 'Plotly', 'Web Workers'],
                 domain: 'predictive',
                 category: 'Data Analysis & AutoML',
-                details: 'Advanced No-Code analysis platform featuring Client-Side processing for complete privacy. Includes intelligent data cleaning (MICE, Fuzzy Matching), automated statistical tests (ANOVA, Tukey, Chi²), supervised and unsupervised ML (Clustering, Regression, Decision Trees), time series analysis, and Python production code export.',
+                details: 'Client-side browser app for CSV/Excel cleaning, statistical testing, and quick baseline modeling with Python and PDF export.',
                 githubUrl: REPO_BASE + '/tree/main/projects/eda-master-pro',
                 demoUrl: 'projects/eda-master-pro/index.html',
                 docsUrl: 'projects/eda-master-pro/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/00-eda-master-pro.svg',
+                gallery: [
+                    { src: 'assets/img/projects/00-eda-master-pro.svg', caption: 'Feature distribution and Gaussian KDE overlay' }
+                ]
             },
             {
                 id: 1,
                 title: 'House Price Prediction',
-                description: 'High-performance regression model comparator (California Housing). Evaluates multiple algorithms with feature importance analysis and residual diagnostics.',
+                description: 'Python benchmark comparing eight regression models on California census housing data. Includes cross-validated scaling pipelines, grid search, and residual checks around the $500,001 price cap.',
+                overview: {
+                    what: 'Applied regression study testing how linear baselines compare against tree ensembles and support vector machines on California district housing values.',
+                    how: 'Splits train and test sets prior to scaling features (with an offline --synthetic option). Compares eight algorithms via shuffled K-Fold CV, inspects residual patterns, and checks upper-tail censoring at $500,001.',
+                    stack: 'Python, Scikit-learn (Pipeline, Ridge, Lasso, Random Forest, GBR, SVR), XGBoost, LightGBM, and Matplotlib.'
+                },
                 technologies: ['Python', 'Machine Learning', 'Scikit-learn', 'XGBoost', 'LightGBM', 'Random Forest'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
-                details: 'Comparative regression benchmarking pipeline on California Housing. Evaluates Linear Regression, Ridge, Lasso, Random Forest, Gradient Boosting, XGBoost, LightGBM, and SVR across MAE, RMSE, and R², with feature importance and error diagnostics.',
+                details: 'Benchmark of eight regressors on California Housing (plus offline --synthetic mode) with Scikit-learn, XGBoost, and LightGBM.',
                 githubUrl: REPO_BASE + '/tree/main/projects/house-price-prediction',
-                demoUrl: '',
+                demoUrl: 'projects/house-price-prediction/demo.html',
                 docsUrl: 'projects/house-price-prediction/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/01-house-price-prediction.svg',
+                gallery: [
+                    { src: 'assets/img/projects/01-house-price-prediction.svg', caption: 'Actual vs. predicted housing price (Gradient Boosting) and $500k cap' }
+                ]
             },
             {
                 id: 2,
                 title: 'Company Sales Forecasting',
-                description: 'Advanced time series forecasting pipeline combining hybrid Prophet and XGBoost models, SHAP interpretability, and statsmodels diagnostics.',
+                description: 'Daily demand forecasting project pairing Prophet seasonal decomposition with step-by-step recursive XGBoost predictions using lagged features, backed by ACF/PACF diagnostics.',
+                overview: {
+                    what: 'Time-series forecasting project over a 2022–2024 daily sales series built to capture weekly cycles, holidays, trend shifts, and marketing spend.',
+                    how: 'Computes IQR outlier thresholds strictly on the training period, builds lagged targets, moving averages, and cyclical calendar features, runs ACF/PACF diagnostics in Statsmodels, and feeds recursive XGBoost predictions before explaining feature drivers with SHAP.',
+                    stack: 'Python, Prophet, XGBoost, Statsmodels, and SHAP.'
+                },
                 technologies: ['Python', 'Machine Learning', 'XGBoost', 'Prophet', 'SHAP', 'Statsmodels'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
-                details: 'End-to-end time series forecasting pipeline combining Prophet for trend and seasonality with XGBoost for exogenous features and lags. Includes seasonal decomposition, ACF/PACF, residual analysis, and SHAP explainability.',
+                details: 'Daily retail series forecasting (2022-2024) combining Prophet, recursive XGBoost, Statsmodels ACF/PACF, and SHAP.',
                 githubUrl: REPO_BASE + '/tree/main/projects/company-sales-forecasting',
-                demoUrl: '',
+                demoUrl: 'projects/company-sales-forecasting/demo.html',
                 docsUrl: 'projects/company-sales-forecasting/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/02-company-sales-forecasting.svg',
+                gallery: [
+                    { src: 'assets/img/projects/02-company-sales-forecasting.svg', caption: 'Observed series and recursive XGBoost vs. Prophet forecast' }
+                ]
             },
             {
                 id: 3,
                 featured: true,
                 featuredRank: 5,
-                highlights: ['WOE/IV + GBDT', 'SHAP & LIME', 'Live Dashboard'],
                 caseStudy: {
-                    problem: 'Balancing credit default predictive power with regulatory interpretability and population stability.',
-                    solution: 'Triple architecture (WOE/IV Logistic Scorecard + XGBoost + LightGBM + Ensemble) with probability calibration, PSI, Monte Carlo simulation, and SHAP/LIME.',
-                    impact: 'Auditable credit risk scoring delivering profitability, fairness diagnostics, and a standalone HTML dashboard.'
+                    impact: '0.8245 test ROC-AUC on a 10,000-loan portfolio, Platt calibration, and an interactive credit scorecard simulator in the browser.'
                 },
                 title: 'Credit Scoring System',
-                description: 'Advanced banking credit risk system featuring a hybrid scorecard/GBDT architecture, interactive executive dashboard, and Explainable AI (SHAP, LIME).',
+                description: 'Credit risk evaluation on 10,000 simulated loan applications. Compares a WOE/IV logistic scorecard against XGBoost and LightGBM, calibrates default probabilities, and includes a Monte Carlo loss model.',
+                overview: {
+                    what: 'Credit underwriting project scoring loan default probability, expected loss, and population stability over a simulated portfolio.',
+                    how: 'Uses a 60/20/20 split, applies Weight of Evidence (WOE) binning, benchmarks logistic scorecards against boosted trees and ensembles, fits Platt calibration on validation, and pairs SHAP/LIME views with a browser dashboard.',
+                    stack: 'Python, Scikit-learn, XGBoost, LightGBM, SHAP, LIME, and HTML/JavaScript.'
+                },
                 technologies: ['Python', 'Machine Learning', 'XAI', 'XGBoost', 'Logistic Regression', 'LightGBM', 'SHAP', 'LIME'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
-                details: 'Comprehensive credit evaluation engine combining Logistic Regression (WOE/IV Scorecard), XGBoost, LightGBM, and Voting Ensemble. Features probability calibration, PSI monitoring, Monte Carlo simulation, profitability analysis, fairness auditing, and a standalone HTML dashboard.',
+                details: 'WOE/IV Logistic Scorecard benchmarked against XGBoost and LightGBM on 60/20/20 splits with Platt calibration and HTML dashboard.',
                 githubUrl: REPO_BASE + '/tree/main/projects/credit-scoring-system',
                 demoUrl: 'projects/credit-scoring-system/credit_scoring_system.html',
                 docsUrl: 'projects/credit-scoring-system/Bases_Matematicas.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/03-credit-scoring-system.svg',
+                gallery: [
+                    { src: 'assets/img/projects/03-credit-scoring-system.svg', caption: 'ROC comparison: WOE Logistic Scorecard vs. GBDT models' }
+                ]
             },
             {
                 id: 4,
                 title: 'Movie Recommendation System',
-                description: 'Hybrid recommendation engine combining collaborative filtering (Surprise SVD/KNN) and content-based filtering (Scikit-learn TF-IDF).',
-                technologies: ['Python', 'Machine Learning', 'NLP', 'Scikit-learn', 'Surprise', 'TF-IDF', 'RandomizedSearchCV'],
+                description: 'Hybrid Python recommender blending collaborative patterns (TruncatedSVD and cosine item-KNN) with TF-IDF genre/synopsis similarity, cold-start rules, and nDCG@10 evaluation.',
+                overview: {
+                    what: 'Movie ranking engine suggesting unseen titles while balancing user affinity with genre diversity.',
+                    how: 'Combines TruncatedSVD matrix factorization on ratings with TF-IDF metadata vectors, tunes blend weights in cross-validation, applies diversity re-ranking, and scores RMSE, Precision@10, Recall@10, and nDCG@10.',
+                    stack: 'Python, Scikit-learn (TruncatedSVD, TfidfVectorizer, cosine similarity), NumPy, and Pandas.'
+                },
+                technologies: ['Python', 'Machine Learning', 'NLP', 'Scikit-learn', 'TruncatedSVD', 'TF-IDF', 'nDCG@10'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
-                details: 'Hybrid recommender system integrating collaborative filtering (Surprise SVD & KNN) with content-based TF-IDF cosine similarity. Includes RandomizedSearchCV tuning and a dedicated Cold Start fallback strategy.',
+                details: 'Hybrid Scikit-learn recommender (TruncatedSVD, cosine item-KNN, TF-IDF) with CV tuning, diversity rules, and nDCG@10.',
                 githubUrl: REPO_BASE + '/tree/main/projects/movie-recommendation-system',
-                demoUrl: '',
+                demoUrl: 'projects/movie-recommendation-system/demo.html',
                 docsUrl: 'projects/movie-recommendation-system/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/04-movie-recommendation-system.svg',
+                gallery: [
+                    { src: 'assets/img/projects/04-movie-recommendation-system.svg', caption: 'SVD latent space similarity and hybrid blend weights' }
+                ]
             },
             {
                 id: 5,
                 title: 'Review Sentiment Detection',
-                description: 'Aspect-Based Sentiment Analysis (ABSA) and Opinion Mining engine using a Voting Classifier enhanced by Semantic Orientation techniques.',
+                description: 'Sentiment classifier for text reviews handling punctuation-scoped negations and comparative clauses, built with unified TF-IDF and soft voting over LinearSVC and MultinomialNB.',
+                overview: {
+                    what: 'NLP classification tool for sorting positive and negative reviews, including a built-in synthetic mode for offline runs.',
+                    how: 'Normalizes UTF-8 input, appends _NEG tags between negation cues and punctuation boundaries, scores word-boundary lexicon orientation, and fits a unified TF-IDF pipeline feeding SVC and Naive Bayes.',
+                    stack: 'Python, Scikit-learn (TfidfVectorizer, LinearSVC, MultinomialNB, VotingClassifier), and NLTK.'
+                },
                 technologies: ['Python', 'Machine Learning', 'NLP', 'Scikit-learn', 'NLTK', 'SVC', 'MultinomialNB'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
-                details: 'Opinion Mining and Sentiment Analysis (ABSA) system utilizing a Voting Classifier (SVC and MultinomialNB) enhanced with NLTK Semantic Orientation scoring to classify sentiment polarity and comparative reviews.',
+                details: 'Review sentiment pipeline with punctuation-scoped negation handling, TF-IDF, and soft-voting SVC + MultinomialNB.',
                 githubUrl: REPO_BASE + '/tree/main/projects/review-sentiment-detection',
-                demoUrl: '',
+                demoUrl: 'projects/review-sentiment-detection/demo.html',
                 docsUrl: 'projects/review-sentiment-detection/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/05-review-sentiment-detection.svg',
+                gallery: [
+                    { src: 'assets/img/projects/05-review-sentiment-detection.svg', caption: 'Lexical polarity KDE distribution and negation inversion' }
+                ]
             },
             {
                 id: 6,
                 featured: true,
                 featuredRank: 6,
-                highlights: ['JAX + Diffrax', 'Neural ODE', 'Lorenz & Rössler'],
                 caseStudy: {
-                    problem: 'Learning invariant geometries of chaotic dynamical systems inside a compressed latent space without losing physical fidelity.',
-                    solution: 'Hybrid Autoencoder + Neural ODE built in JAX, Diffrax, and Equinox with Poincaré sections and power spectra evaluation.',
-                    impact: 'Differentiable chaotic simulation across Lorenz/Rössler attractors preserving Lyapunov exponents and trajectory structure.'
+                    impact: 'Learns continuous Lorenz and Rössler dynamics in latent space while preserving Lyapunov exponents and Poincaré cross-sections.'
                 },
                 title: 'Chaotic Neural Dynamics Model',
-                description: 'Generative model of chaotic dynamical systems (Lorenz, Rössler) using a hybrid Autoencoder + Neural ODE architecture built with JAX and Diffrax.',
+                description: 'Physics-inspired simulator that compresses Lorenz and Rössler trajectories via a Keras autoencoder and integrates continuous latent evolution with a Neural ODE in JAX and Diffrax.',
+                overview: {
+                    what: 'Dynamical systems experiment training neural ODEs to follow chaotic attractors without rapid trajectory collapse.',
+                    how: 'Integrates physical Lorenz and Rössler systems, fits feature scaling strictly on training splits, compresses states with a Keras autoencoder, trains continuous latent ODEs via JAX/Diffrax, and checks invariant properties such as Lyapunov exponents and Poincaré sections.',
+                    stack: 'Python, JAX, Diffrax, Equinox, TensorFlow/Keras, Matplotlib, and Plotly.'
+                },
                 technologies: ['Python', 'Deep Learning', 'JAX', 'Neural ODEs', 'Diffrax', 'Equinox'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
-                details: 'Hybrid Autoencoder + Neural ODE generative model implemented in JAX, Diffrax, and Equinox for differentiable physics simulation of Lorenz and Rössler attractors. Includes notebooks, trained weights, Poincaré sections, power spectra, Lyapunov metrics, and 3D animations.',
+                details: 'Keras autoencoder paired with JAX/Diffrax Neural ODEs for Lorenz and Rössler attractors, Lyapunov metrics, and 3D plots.',
                 githubUrl: REPO_BASE + '/tree/main/projects/chaotic-neural-dynamics',
-                demoUrl: '',
+                demoUrl: 'projects/chaotic-neural-dynamics/results/figures/interactive/dashboard.html',
                 docsUrl: 'projects/chaotic-neural-dynamics/Manual.pdf',
                 downloadUrl: '',
                 thumbnail: 'projects/chaotic-neural-dynamics/results/figures/3d/multi_angle_attractor.png',
                 gallery: [
                     { src: 'projects/chaotic-neural-dynamics/results/figures/2d/phase_portraits.png', caption: '2D Phase Portraits (Lorenz & Rössler)' },
                     { src: 'projects/chaotic-neural-dynamics/results/figures/3d/multi_angle_attractor.png', caption: 'Multi-Angle 3D Chaotic Attractor' },
-                    { src: 'projects/chaotic-neural-dynamics/results/figures/animations/trajectory_growth.gif', caption: 'Trajectory Growth Animation' },
+                    { src: 'projects/chaotic-neural-dynamics/results/figures/animations/trajectory_growth.gif', caption: 'Animated Trajectory Growth' },
                     { src: 'projects/chaotic-neural-dynamics/results/figures/analysis/error_evolution.png', caption: 'Error Evolution & Predictability Horizon' }
                 ]
             },
             {
                 id: 7,
                 title: 'GPU-Accelerated Neural Networks',
-                description: 'Modular unsupervised Deep Learning platform with GPU acceleration for clustering, manifold learning, and anomaly detection.',
+                description: 'Two-view contrastive autoencoder in PyTorch using NT-Xent loss (plus a --no-dl CPU option) to embed unlabeled data with UMAP, cluster with HDBSCAN, and isolate outliers.',
+                overview: {
+                    what: 'Unsupervised representation learning experiment for dimensionality reduction, density clustering, and anomaly detection without labels.',
+                    how: 'Trains a PyTorch contrastive autoencoder across CUDA or CPU, projects bottleneck vectors via UMAP, t-SNE, or PCA, estimates cluster counts using spectral eigengap or HDBSCAN, and flags rare samples with Isolation Forest and LOF.',
+                    stack: 'Python, PyTorch, Scikit-learn, UMAP-learn, and HDBSCAN.'
+                },
                 technologies: ['Python', 'Deep Learning', 'GPU', 'Autoencoders', 'UMAP', 'HDBSCAN'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
-                details: 'Modular unsupervised Deep Learning platform designed for GPU acceleration. Combines contrastive Autoencoders, UMAP, and HDBSCAN for clustering, dimensionality reduction, and anomaly detection across multimodal datasets (images, audio, biometric signals).',
+                details: 'PyTorch contrastive autoencoder (with CPU --no-dl mode), UMAP projection, HDBSCAN clustering, and outlier detection.',
                 githubUrl: REPO_BASE + '/tree/main/projects/gpu-deep-learning',
-                demoUrl: '',
+                demoUrl: 'projects/gpu-deep-learning/demo.html',
                 docsUrl: 'projects/gpu-deep-learning/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/07-gpu-deep-learning.svg',
+                gallery: [
+                    { src: 'assets/img/projects/07-gpu-deep-learning.svg', caption: 'PCA projection of contrastive latent bottleneck and flagged anomalies' }
+                ]
             },
             {
                 id: 8,
                 title: 'Double Debiased Machine Learning',
-                description: 'Advanced Causal Inference framework implementing Double Machine Learning for orthogonalized causal effect estimation.',
-                technologies: ['Python', 'Machine Learning', 'Causal Inference', 'DoubleML', 'Scikit-learn'],
+                description: 'Causal inference implementation following Chernozhukov et al. (2018) with DoubleML and EconML to estimate treatment effects and heterogeneous CATE curves while removing confounding bias.',
+                overview: {
+                    what: 'Econometric and causal ML codebase estimating how much a treatment genuinely affects an outcome beyond observed confounding.',
+                    how: 'Applies out-of-sample cross-fitting with auxiliary ML regressors predicting both outcome and treatment from control covariates, orthogonalizes residuals under PLR, PLIV, and IRM designs, and checks asymptotic bias in Monte Carlo simulations.',
+                    stack: 'Python, DoubleML, EconML (CausalForestDML, LinearDML), and Scikit-learn.'
+                },
+                technologies: ['Python', 'Machine Learning', 'Causal Inference', 'DoubleML', 'EconML', 'Scikit-learn'],
                 domain: 'causal-xai',
                 category: 'Causal Inference & XAI',
-                details: 'Expert implementation of Double/Debiased Machine Learning (Chernozhukov et al., 2018) with DoubleML and Scikit-learn learners for orthogonalized causal effect estimation (PLR, PLIV), Heterogeneous Treatment Effects (CATE), and Monte Carlo asymptotic validation.',
+                details: 'Causal estimation with DoubleML (PLR, PLIV, IRM), heterogeneous CATE effects in EconML, and Monte Carlo checks.',
                 githubUrl: REPO_BASE + '/tree/main/projects/double-debiased-ml',
-                demoUrl: '',
+                demoUrl: 'projects/double-debiased-ml/demo.html',
                 docsUrl: 'projects/double-debiased-ml/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/08-double-debiased-ml.svg',
+                gallery: [
+                    { src: 'assets/img/projects/08-double-debiased-ml.svg', caption: 'Biased OLS slope vs. orthogonalized DML residual fit' }
+                ]
             },
             {
                 id: 9,
                 featured: true,
                 featuredRank: 4,
-                highlights: ['AUC 0.89', 'SHAP 0.92', 'Fairness & DiCE'],
                 caseStudy: {
-                    problem: 'Auditing a black-box clinical model pre-deployment to ensure faithful explanations and detect demographic bias.',
-                    solution: 'Trustworthy AI pipeline on a reproducible synthetic clinical cohort modeled after MIMIC-IV using TabNet, SHAP, LIME, DiCE counterfactuals, and intersectional fairness checks.',
-                    impact: 'TabNet AUC 0.89, SHAP fidelity 0.92, and quantified demographic parity gap (0.16) traced to proxy features.'
+                    impact: '0.89 AUC, 0.92 SHAP fidelity, and quantified demographic parity gap (0.16), published with an executive PDF report and browser What-If dashboard.'
                 },
-                title: 'Explainable AI (XAI) – Healthcare Audit',
-                description: 'End-to-end Trustworthy AI (TAI) pipeline auditing TabNet on a reproducible synthetic clinical cohort modeled after MIMIC-IV with SHAP, LIME, DiCE, and fairness evaluation.',
+                title: 'Clinical Risk Explainability & Bias Audit (XAI)',
+                description: 'Pre-deployment clinical model audit over simulated ICU records modeled after MIMIC-IV. Trains TabNet (or Random Forest), validates SHAP and LIME faithfulness, generates DiCE counterfactuals, and measures subgroup parity.',
+                overview: {
+                    what: 'Clinical risk auditing project checking predictive accuracy, explanation consistency, and demographic parity across patient groups.',
+                    how: 'Imputes and scales clinical features (including anion gap) after splitting train, validation, and test data. Fits TabNet or Random Forest, checks empirical SHAP/LIME stability, searches feasible DiCE counterfactuals, and outputs a PDF report and web dashboard.',
+                    stack: 'Python, TabNet, Scikit-learn, SHAP, LIME, DiCE, ReportLab, and HTML/JS.'
+                },
                 technologies: ['Python', 'Machine Learning', 'XAI', 'SHAP', 'LIME', 'DiCE', 'TabNet', 'React', 'ReportLab'],
                 domain: 'causal-xai',
                 category: 'Causal Inference & XAI',
-                details: 'Complete Trustworthy AI auditing pipeline on a reproducible synthetic clinical cohort modeled after the MIMIC-IV ICU schema using TabNet (AUC 0.89). Includes SHAP (0.92 fidelity) and LIME explanations, DiCE counterfactuals, intersectional fairness auditing (0.16 gap), an interactive browser dashboard, and an executive PDF report.',
+                details: 'MIMIC-IV style clinical risk audit combining TabNet/RF, SHAP, LIME, DiCE counterfactuals, fairness metrics, and web dashboard.',
                 githubUrl: REPO_BASE + '/tree/main/projects/explainable-ai-audit',
                 demoUrl: 'projects/explainable-ai-audit/output/dashboard/xai_dashboard.html',
                 docsUrl: 'projects/explainable-ai-audit/output/reports/Informe_Ejecutivo_XAI.pdf',
@@ -683,18 +893,23 @@
                 gallery: [
                     { src: 'projects/explainable-ai-audit/output/figures/05_shap_summary.png', caption: 'Global SHAP Feature Summary' },
                     { src: 'projects/explainable-ai-audit/output/figures/06_fairness_metrics.png', caption: 'Subgroup Fairness Audit' },
-                    { src: 'projects/explainable-ai-audit/output/figures/01_roc_curve.png', caption: 'ROC Curve (AUC 0.89)' },
+                    { src: 'projects/explainable-ai-audit/output/figures/01_roc_curve.png', caption: 'Published Report ROC Curve (AUC 0.89)' },
                     { src: 'projects/explainable-ai-audit/output/figures/08_model_comparison.png', caption: 'TabNet vs. Baseline Comparison' }
                 ]
             },
             {
                 id: 10,
                 title: 'MLOps Pipeline in R (Global Happiness)',
-                description: 'Reproducible MLOps platform in R built with targets, tidymodels, Shiny, Plumber REST API, pointblank validation, and MLflow tracking.',
+                description: 'R workflow orchestrated with targets and renv on a 10-country panel: validates schemas via pointblank, benchmarks glmnet, ranger, and xgboost in tidymodels, monitors KS drift, and exposes a Plumber API.',
+                overview: {
+                    what: 'R modeling pipeline automating tabular data checks, model comparison, MLflow run tracking, and web serving.',
+                    how: 'A targets DAG engineers lagged predictors, enforces data rules in pointblank, benchmarks models in tidymodels, extracts DALEX feature importance, tests covariate shift via Kolmogorov-Smirnov, and serves predictions through Plumber and Shiny.',
+                    stack: 'R, renv, targets, tidymodels, pointblank, DALEX, MLflow, Plumber, Shiny, and testthat.'
+                },
                 technologies: ['R', 'MLOps', 'targets', 'tidymodels', 'Shiny', 'Plumber', 'MLflow', 'DALEX'],
                 domain: 'causal-xai',
                 category: 'Causal Inference & XAI',
-                details: 'End-to-end reproducible MLOps platform in R orchestrated with targets and renv. Features pointblank data validation, tidymodels & modeltime benchmarking (glmnet, ranger, xgboost), DALEX explainability, drift monitoring, Shiny dashboard, Plumber API, and testthat tests.',
+                details: 'R workflow with targets, pointblank, tidymodels, DALEX, KS drift monitoring, MLflow, Shiny, and Plumber REST API.',
                 githubUrl: REPO_BASE + '/tree/main/projects/mlops-happiness-pipeline',
                 demoUrl: 'projects/mlops-happiness-pipeline/reports/validation_report.html',
                 docsUrl: '',
@@ -708,69 +923,93 @@
             {
                 id: 11,
                 title: 'Manifold Learning & Density Clustering',
-                description: 'Unsupervised analysis pipeline combining manifold dimensionality reduction with density and spectral clustering.',
+                description: 'Python benchmark comparing non-linear embeddings (UMAP, t-SNE, PCA) paired with density and graph clustering (HDBSCAN, DBSCAN, Spectral, GMM) via Hungarian label alignment and Silhouette/ARI scores.',
+                overview: {
+                    what: 'Unsupervised clustering comparison testing non-convex structures (moons, rings, spirals) where centroid methods like K-Means break down.',
+                    how: 'Projects data to 2D/3D, compares density, spectral, and mixture algorithms, aligns predicted clusters using the Hungarian algorithm when ground-truth labels exist, tests resampling stability, and renders 3D Plotly figures.',
+                    stack: 'Python, Scikit-learn, SciPy, UMAP-learn, HDBSCAN, Plotly, and Matplotlib.'
+                },
                 technologies: ['Python', 'Machine Learning', 'UMAP', 'PCA', 'HDBSCAN', 'Spectral Clustering', 'Plotly'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
-                details: 'Unsupervised learning pipeline pairing manifold reduction (UMAP, PCA) with density and spectral clustering (HDBSCAN, Spectral Clustering, GMM, K-Means), internal/external cluster validation (Silhouette, Davies-Bouldin, ARI, NMI), and interactive 3D Plotly charts.',
+                details: 'UMAP/t-SNE/PCA embeddings paired with HDBSCAN, DBSCAN, Spectral clustering, Hungarian alignment, and 3D Plotly views.',
                 githubUrl: REPO_BASE + '/tree/main/projects/manifold-density-clustering',
-                demoUrl: '',
+                demoUrl: 'projects/manifold-density-clustering/demo.html',
                 docsUrl: 'projects/manifold-density-clustering/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/11-manifold-density-clustering.svg',
+                gallery: [
+                    { src: 'assets/img/projects/11-manifold-density-clustering.svg', caption: 'Non-convex manifold clustering: DBSCAN vs. K-Means' }
+                ]
             },
             {
                 id: 12,
                 title: 'Artificial Ecosystem Simulator',
-                description: 'Real-time 2D ecological simulation engine in Pygame featuring terrain-aware A* pathfinding, evolutionary genetics, and seasonal cycles.',
+                description: 'Agent-based 2D ecological simulation on a 200x200 terrain grid in Pygame (plus --headless CLI mode): models predators, herbivores, genetic traits, seasons, and terrain-weighted A* pathfinding.',
+                overview: {
+                    what: 'Discrete artificial life environment where species forage, evade water and mountains, pass down mutable traits, and adapt across seasonal cycles.',
+                    how: 'Updates plant growth, weather, and disease each tick on a cached map; agents navigate obstacles with an admissible octile A* search weighted by terrain cost and spatial cache, running either visually or headlessly.',
+                    stack: 'Python, Pygame, agent simulation, genetics, and A* pathfinding.'
+                },
                 technologies: ['Python', 'Pygame', 'Simulation', 'A* Pathfinding', 'Genetic Algorithms'],
                 domain: 'simulation',
                 category: 'Simulation & Artificial Modeling',
-                details: 'Agent-based 2D ecological simulation engine (200x200 grid). Models multi-species dynamics, terrain-weighted A* pathfinding, evolutionary genetics, plant growth cycles, and disease transmission.',
+                details: '2D grid ecosystem in Pygame and --headless CLI with terrain-weighted A* navigation and evolutionary traits.',
                 githubUrl: REPO_BASE + '/tree/main/projects/artificial-ecosystem-simulator',
-                demoUrl: '',
+                demoUrl: 'projects/artificial-ecosystem-simulator/demo.html',
                 docsUrl: 'projects/artificial-ecosystem-simulator/Manual.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/12-artificial-ecosystem-simulator.svg',
+                gallery: [
+                    { src: 'assets/img/projects/12-artificial-ecosystem-simulator.svg', caption: 'Population cycles and A* grid navigation' }
+                ]
             },
             {
                 id: 13,
                 title: 'Civilization Evolutionary Model',
-                description: 'Procedural civilization simulator with dynamic climate, geology, Voronoi territories, diplomacy, migration, and technological eras.',
-                technologies: ['Python', 'Simulation', 'SciPy', 'Voronoi', 'Procedural Generation'],
+                description: 'Stochastic grid simulation over procedural terrain tracking the expansion and decline of competing cultures under shifting climate and geology, modeling trade, diplomacy, and technology in Python.',
+                overview: {
+                    what: 'Spatial macro-history simulation in NumPy where rival societies expand across cells while climate, population, and alliances shift.',
+                    how: 'Builds vectorized biome and elevation maps in NumPy, steps through climate and resource cycles, expands borders across neighboring cells, updates diplomatic networks with NetworkX, and saves 11 summary plots.',
+                    stack: 'Python, NumPy, SciPy, Matplotlib, and NetworkX.'
+                },
+                technologies: ['Python', 'Simulation', 'NumPy', 'SciPy', 'Matplotlib', 'Procedural Generation'],
                 domain: 'simulation',
                 category: 'Simulation & Artificial Modeling',
-                details: 'Procedural civilization simulator modeling seasonal climate, geological events, renewable resources, demographic pyramids, population migration, diplomacy, trade, religion, and technological evolution—producing 11 analytical result dashboards.',
+                details: 'Grid simulation tracking climate shifts, migrations, diplomatic graphs, and 11 analytical charts.',
                 githubUrl: REPO_BASE + '/tree/main/projects/civilization-evolution-model',
-                demoUrl: '',
+                demoUrl: 'projects/civilization-evolution-model/demo.html',
                 docsUrl: 'projects/civilization-evolution-model/Manual.pdf',
                 downloadUrl: '',
                 thumbnail: 'projects/civilization-evolution-model/Resultados/final_spatial_dashboard.png',
                 gallery: [
                     { src: 'projects/civilization-evolution-model/Resultados/final_spatial_dashboard.png', caption: 'Spatial Biomes & Civilization Map' },
-                    { src: 'projects/civilization-evolution-model/Resultados/final_dashboard.png', caption: 'Evolutionary Metrics Dashboard' },
+                    { src: 'projects/civilization-evolution-model/Resultados/final_dashboard.png', caption: 'Evolutionary Metrics Summary' },
                     { src: 'projects/civilization-evolution-model/Resultados/diplomatic_network.png', caption: 'Inter-Civilization Diplomatic Network' },
-                    { src: 'projects/civilization-evolution-model/Resultados/territorial_control.png', caption: 'Voronoi Territorial Control' }
+                    { src: 'projects/civilization-evolution-model/Resultados/territorial_control.png', caption: 'Spatial Territorial Control' }
                 ]
             },
             {
                 id: 14,
                 title: 'BMW Global Sales Analysis (2010–2024)',
-                description: 'Comprehensive BMW sales analysis (2010–2024) combining descriptive statistics, outlier detection, clustering, PCA, and ML forecasting.',
+                description: 'Python statistical and regression study across 50,000 simulated BMW sales (2010–2024) covering outlier cleaning, depreciation, price elasticity, PCA, K-Means segmentation, and HTML reporting.',
+                overview: {
+                    what: 'Exploratory and regression analysis of 50,000 simulated BMW sales records, where near-independent predictors produce R² close to 0 and confirm no target leakage.',
+                    how: 'Flags IQR outliers, summarizes volume by year, region, and fuel type, tracks depreciation curves, segments the fleet with PCA + K-Means, fits OneHotEncoder pipelines in Scikit-learn, and renders 14 charts plus an HTML report.',
+                    stack: 'Python, Pandas, NumPy, Scikit-learn, Matplotlib, and HTML/CSS.'
+                },
                 technologies: ['Python', 'Scikit-learn', 'PCA', 'Clustering', 'Regression'],
                 domain: 'statistics',
                 category: 'Statistical & Multivariate Analysis',
-                details: 'End-to-end BMW sales analytics (2010–2024) featuring data cleaning, outlier detection, temporal/geographic trends, market segmentation, depreciation modeling, ML price/sales prediction, and an HTML executive report with 14 figures.',
+                details: 'Statistical study over 50,000 BMW sales (2010-2024) featuring PCA, K-Means, depreciation curves, 14 figures, and HTML report.',
                 githubUrl: REPO_BASE + '/tree/main/projects/bmw-sales-analysis',
                 demoUrl: 'projects/bmw-sales-analysis/reports/BMW_Sales_Report.html',
                 docsUrl: '',
                 downloadUrl: '',
                 thumbnail: 'projects/bmw-sales-analysis/figures/10_market_segmentation.png',
                 gallery: [
-                    { src: 'projects/bmw-sales-analysis/figures/10_market_segmentation.png', caption: 'Market Segmentation Clustering' },
-                    { src: 'projects/bmw-sales-analysis/figures/12_ml_price_prediction.png', caption: 'ML Price Prediction Performance' },
+                    { src: 'projects/bmw-sales-analysis/figures/10_market_segmentation.png', caption: 'K-Means Market Segmentation' },
+                    { src: 'projects/bmw-sales-analysis/figures/12_ml_price_prediction.png', caption: 'ML Price Prediction Diagnostics' },
                     { src: 'projects/bmw-sales-analysis/figures/11_depreciation_analysis.png', caption: 'Depreciation Curves by Model' },
                     { src: 'projects/bmw-sales-analysis/figures/14_pca_analysis.png', caption: 'Principal Component Analysis (PCA)' }
                 ]
@@ -778,204 +1017,278 @@
             {
                 id: 15,
                 title: 'PCA Analysis – Teno Project',
-                description: 'Technical Principal Component Analysis (PCA/ACP) report on the Teno Project multivariate dataset.',
-                technologies: ['R', 'PCA', 'Multivariate Statistics'],
+                description: 'SPSS report condensing 10 soil chemistry measurements across 39 goat-grazing plots in the Teno Peninsula into principal components using Z-scores, KMO/Bartlett tests, and Varimax, Quartimax, and Equamax rotations.',
+                overview: {
+                    what: 'University statistics report analyzing soil measurements (pH, organic matter, cations, phosphorus, saturation) across 39 Teno plots.',
+                    how: 'Standardizes variables to Z-scores, tests Kolmogorov-Smirnov normality and KMO/Bartlett factorability, retains four components via Kaiser (78.2% cumulative variance), and interprets loadings under orthogonal rotations.',
+                    stack: 'IBM SPSS Statistics.'
+                },
+                technologies: ['SPSS', 'PCA', 'Multivariate Statistics'],
                 domain: 'statistics',
                 category: 'Statistical & Multivariate Analysis',
-                details: 'Detailed Principal Component Analysis (ACP) technical report in R for the Teno Project dataset, covering dimensionality reduction, factor loadings, and biplot interpretation.',
+                details: 'SPSS Principal Component Analysis across 39 Teno soil plots with KMO, Bartlett, Kaiser criterion (78.2%), and rotations.',
                 githubUrl: REPO_BASE + '/blob/main/projects/multivariate-reports/ACP_Teno.pdf',
                 demoUrl: '',
                 docsUrl: 'projects/multivariate-reports/ACP_Teno.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/15-acp-teno.svg',
+                gallery: [
+                    { src: 'assets/img/projects/15-acp-teno.svg', caption: 'Scree plot & cumulative variance (78.2% across 4 PCs)' }
+                ]
             },
             {
                 id: 16,
-                title: 'Clustering Analysis – Teno Project',
-                description: 'Technical cluster segmentation report applied to the Teno Project dataset.',
-                technologies: ['R', 'Clustering', 'Multivariate Statistics'],
+                title: 'Clustering Analysis – Teno Project (Iris Dataset)',
+                description: 'SPSS clustering and ANOVA report: published under the Teno cover template, it evaluates unsupervised separation on the 150-sample Iris dataset using single linkage, Ward dendrograms, K-Means, and ANOVA.',
+                overview: {
+                    what: 'Cluster analysis study comparing mathematical groupings against true botanical labels across 150 Iris flowers (under the Teno project cover).',
+                    how: 'Standardizes petal and sepal measurements, computes Euclidean and Mahalanobis distances, builds hierarchical dendrograms, converges k=3 K-Means, and ranks discriminating features with ANOVA (PETALLEN F=1233.69).',
+                    stack: 'IBM SPSS Statistics.'
+                },
+                technologies: ['SPSS', 'Clustering', 'ANOVA', 'Multivariate Statistics'],
                 domain: 'statistics',
                 category: 'Statistical & Multivariate Analysis',
-                details: 'Multivariate grouping and segmentation technical report in R for the Teno Project dataset, evaluating hierarchical and partitioning clustering solutions.',
+                details: 'SPSS cluster and ANOVA report (Teno cover; body evaluates 150 Iris records) with Ward dendrograms, k=3 K-Means, and ANOVA.',
                 githubUrl: REPO_BASE + '/blob/main/projects/multivariate-reports/Cluster_Teno.pdf',
                 demoUrl: '',
                 docsUrl: 'projects/multivariate-reports/Cluster_Teno.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/16-cluster-teno-iris.svg',
+                gallery: [
+                    { src: 'assets/img/projects/16-cluster-teno-iris.svg', caption: 'K-Means (k=3) clustering on Iris petal & sepal geometry' }
+                ]
             },
             {
                 id: 17,
                 title: 'Linear Regression – New York Rivers',
-                description: 'Applied Linear Regression modeling report on the New York Rivers environmental dataset.',
-                technologies: ['R', 'Regression', 'Multivariate Statistics'],
+                description: 'SPSS multiple linear regression report on nitrogen levels across 20 New York rivers (Ali S. Hadi dataset), modeling adjacent land uses with Forward Selection, Durbin-Watson, and Cook’s distance.',
+                overview: {
+                    what: 'Environmental regression study identifying how agricultural, forested, commercial/industrial, and residential land shares drive river nitrogen concentration.',
+                    how: 'Detects heavy multicollinearity in the full model (VIF up to 16.73), isolates FORESTAL and COMIND via Forward Selection (adj. R² 0.657), and verifies residual normality, Durbin-Watson (1.507), and influential points.',
+                    stack: 'IBM SPSS Statistics.'
+                },
+                technologies: ['SPSS', 'Regression', 'Multivariate Statistics'],
                 domain: 'statistics',
                 category: 'Statistical & Multivariate Analysis',
-                details: 'Applied linear regression report in R modeling water quality and environmental metrics across New York rivers, including assumption checks and residual diagnostics.',
+                details: 'Multiple regression in SPSS across 20 New York rivers using Forward Selection, VIF checks, Durbin-Watson, and Cook distance.',
                 githubUrl: REPO_BASE + '/blob/main/projects/multivariate-reports/Regresion_Lineal_Rios_Nueva_York.pdf',
                 demoUrl: '',
                 docsUrl: 'projects/multivariate-reports/Regresion_Lineal_Rios_Nueva_York.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/17-regresion-rios-ny.svg',
+                gallery: [
+                    { src: 'assets/img/projects/17-regresion-rios-ny.svg', caption: 'Forward Selection OLS fit (nitrogen vs. industrial land use)' }
+                ]
             },
             {
                 id: 18,
                 title: 'Clustering Analysis – New York Rivers',
-                description: 'Multivariate cluster analysis report on water monitoring metrics for the New York Rivers dataset.',
-                technologies: ['R', 'Clustering', 'Multivariate Statistics'],
+                description: 'SPSS and R presentation grouping 20 New York rivers across five hierarchical linkages, Elbow/Silhouette selection in factoextra (k=2), K-Means, PCA projections, and ANOVA.',
+                overview: {
+                    what: 'Multivariate river segmentation project grouping 20 basins by nitrogen levels and surrounding land use to highlight urban outliers.',
+                    how: 'Standardizes five numeric features, compares Elbow and Silhouette scores in R to select k=2, projects onto PCA showing River 5 isolated from rural rivers, and validates separation via ANOVA (RESIDENCIAL F=479.50).',
+                    stack: 'IBM SPSS Statistics and R (factoextra, 3D graphics).'
+                },
+                technologies: ['SPSS', 'R', 'Clustering', 'PCA', 'Multivariate Statistics'],
                 domain: 'statistics',
                 category: 'Statistical & Multivariate Analysis',
-                details: 'Spatial and environmental cluster analysis report in R characterizing monitoring profiles across New York river stations.',
+                details: 'SPSS & R clustering across 20 New York rivers: 5 linkages, k=2 Elbow/Silhouette, PCA isolating River 5, and ANOVA.',
                 githubUrl: REPO_BASE + '/blob/main/projects/multivariate-reports/Cluster_Rios_Nueva_York.pdf',
                 demoUrl: '',
                 docsUrl: 'projects/multivariate-reports/Cluster_Rios_Nueva_York.pdf',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/18-cluster-rios-ny.svg',
+                gallery: [
+                    { src: 'assets/img/projects/18-cluster-rios-ny.svg', caption: 'PCA biplot isolating urban River 5 from rural basins' }
+                ]
             },
             {
                 id: 19,
                 title: 'International Football Dashboard',
-                description: 'Interactive Power BI workbook (19 report pages, 45 visuals) analyzing international football match stats and tournament KPIs.',
+                description: 'Power BI workbook (.pbix) spanning 19 report pages and 45 visuals on historical national-team matches. Tracks annual scores, World Cup/Euro performance, and goal averages with DAX measures.',
+                overview: {
+                    what: 'Power BI Desktop workbook built for exploring historical international football match records across competitive tournaments and friendlies.',
+                    how: 'Models international match tables and defines custom DAX measures tracking win rates with and without friendlies, goals scored/conceded per match, and home-vs-away splits over 19 interactive tabs.',
+                    stack: 'Power BI Desktop and DAX.'
+                },
                 technologies: ['Power BI', 'BI', 'DAX'],
                 domain: 'bi',
                 category: 'Business Intelligence',
-                details: 'Interactive Power BI (.pbix) workbook featuring 19 report pages and 45 visuals built with dimensional modeling and advanced DAX measures for international football rankings, World Cup/Euro wins, goal averages, and home-away comparisons.',
+                details: 'Power BI (.pbix) workbook with 19 pages, 45 visuals, and custom DAX measures covering international match history.',
                 githubUrl: REPO_BASE + '/blob/main/projects/powerbi-dashboards/FutbolInternacional.pbix',
                 demoUrl: '',
                 docsUrl: '',
                 downloadUrl: 'projects/powerbi-dashboards/FutbolInternacional.pbix',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/19-powerbi-futbol.svg',
+                gallery: [
+                    { src: 'assets/img/projects/19-powerbi-futbol.svg', caption: 'DAX national team ranking metrics & scoring efficiency' }
+                ]
             },
             {
                 id: 20,
                 title: 'Book Analytics Dashboard',
-                description: 'Interactive Power BI workbook (6 report pages, 15 visuals) for literary ratings, page counts, and publishing KPIs.',
-                technologies: ['Power BI', 'BI', 'DAX'],
+                description: 'Power BI workbook (.pbix) with 6 report pages and 15 visuals examining publishing datasets. Compares page count, publication year, genre, and average reader ratings.',
+                overview: {
+                    what: 'Power BI dashboard designed to inspect book catalogs across length, release year, and literary category.',
+                    how: 'Connects tabular book records with cross-filtered slicers across six report pages using scatter charts, yearly rating averages, and Power BI built-in aggregations.',
+                    stack: 'Power BI Desktop.'
+                },
+                technologies: ['Power BI', 'BI', 'Data Visualization'],
                 domain: 'bi',
                 category: 'Business Intelligence',
-                details: 'Interactive Power BI (.pbix) workbook comprising 6 report pages and 15 visuals exploring page-count vs. rating scatter plots, publication year trends, size segmentation, and category ratings using custom DAX formulas.',
+                details: 'Power BI (.pbix) workbook with 6 pages, 15 visuals, and cross-filtered slicers across book catalogs.',
                 githubUrl: REPO_BASE + '/blob/main/projects/powerbi-dashboards/Libros.pbix',
                 demoUrl: '',
                 docsUrl: '',
                 downloadUrl: 'projects/powerbi-dashboards/Libros.pbix',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/20-powerbi-libros.svg',
+                gallery: [
+                    { src: 'assets/img/projects/20-powerbi-libros.svg', caption: 'Page count vs. average rating across publishing categories' }
+                ]
             },
             {
                 id: 21,
                 title: 'LOESS Modeling, Clustering & PCA',
-                description: 'R script implementing non-parametric LOESS modeling, ANOVA, K-Medoids clustering, and interactive 3D PCA.',
+                description: 'Applied R script covering OLS and LOESS regression, normality diagnostics, PCA stability across 1,000 Bootstrap resamples, five dendrograms, K-Medoids/K-Means selection, and 3D Plotly charts.',
+                overview: {
+                    what: 'Statistical R script runnable on user datasets or its built-in synthetic sample to inspect regression assumptions, dimension reduction, and cluster selection.',
+                    how: 'Fits OLS diagnostics (ANOVA, VIF, Shapiro-Wilk, Breusch-Pagan, Cook), fits tricubic LOESS smoothers, runs KMO/Bartlett plus Bootstrap PCA checks, and compares five hierarchical linkages, PAM, and K-Means.',
+                    stack: 'R (car, lmtest, psych, FactoMineR, boot, cluster, factoextra, ggplot2, and Plotly).'
+                },
                 technologies: ['R', 'Statistics', 'LOESS', 'Bootstrap', 'PCA', 'Clustering', 'Plotly'],
                 domain: 'statistics',
                 category: 'Statistical & Multivariate Analysis',
-                details: 'Statistical R script combining multivariate normality tests (MVN), linear models, ANOVA, LOESS smoothing, K-Medoids clustering, and interactive 3D PCA plots via FactoMineR and Plotly.',
+                details: 'R script covering OLS diagnostics, LOESS curves, Bootstrap PCA stability, 5 linkages, PAM/K-Means, and 3D Plotly plots.',
                 githubUrl: REPO_BASE + '/blob/main/projects/r-statistical-modeling/modelado_loess_clustering_pca.R',
-                demoUrl: '',
+                demoUrl: 'projects/r-statistical-modeling/demo.html',
                 docsUrl: '',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/21-r-loess-clustering-pca.svg',
+                gallery: [
+                    { src: 'assets/img/projects/21-r-loess-clustering-pca.svg', caption: 'Tricubic LOESS curve vs. linear regression baseline' }
+                ]
             },
             {
                 id: 22,
                 title: 'LOESS Regression, Bootstrap & PCA',
-                description: 'R script for robust statistical inference using LOESS regression, Bootstrap resampling, factor rotations, and PCA.',
+                description: 'R inference script focused on nonlinear curves and collinearity: benchmarks stepAIC against LOESS smoothing, computes 95% Bootstrap confidence intervals, and applies GPArotation factor rotations.',
+                overview: {
+                    what: 'R modeling script checking coefficient stability and latent factors when simple linear regression falls short.',
+                    how: 'Loads CSV data or a seeded synthetic sample, runs bidirectional stepAIC with VIF checks, builds 95% confidence intervals from 1,000 Bootstrap replicates, compares linear vs. LOESS fits in ggplot2, and rotates factors (Varimax, Quartimax, Equamax).',
+                    stack: 'R (MASS, boot, GPArotation, psych, FactoMineR, factoextra, ggplot2, and Plotly).'
+                },
                 technologies: ['R', 'Statistics', 'LOESS', 'Bootstrap', 'PCA'],
                 domain: 'statistics',
                 category: 'Statistical & Multivariate Analysis',
-                details: 'Statistical analysis script in R combining feature scaling, factor rotation (GPArotation), LOESS regression, Bootstrap confidence intervals (boot), and PCA.',
+                details: 'R script featuring stepAIC, VIF checks, 95% Bootstrap intervals, LOESS curves, and Varimax/Quartimax/Equamax rotations.',
                 githubUrl: REPO_BASE + '/blob/main/projects/r-statistical-modeling/regresion_loess_bootstrap_pca.R',
-                demoUrl: '',
+                demoUrl: 'projects/r-statistical-modeling/demo.html',
                 docsUrl: '',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/22-r-loess-bootstrap-pca.svg',
+                gallery: [
+                    { src: 'assets/img/projects/22-r-loess-bootstrap-pca.svg', caption: 'Bootstrap 95% CI distribution of regression slope estimates' }
+                ]
             },
             {
                 id: 23,
                 title: 'Facility Location Optimization (MILP)',
-                description: 'Mixed-Integer Linear Programming (MILP) solver in Python using Google OR-Tools and NetworkX for warehouse assignment.',
+                description: 'Operations research script in Python deciding which warehouses to open and how to assign customers at minimum cost across Uncapacitated, Capacitated, and p-Median MILP models in OR-Tools CBC and NetworkX.',
+                overview: {
+                    what: 'Facility location optimizer balancing fixed warehouse opening costs against customer transport costs.',
+                    how: 'Formulates binary opening variables and continuous flow allocations across three MILP formulations, solves to verified optimality via the CBC solver, and plots the resulting bipartite network.',
+                    stack: 'Python, Google OR-Tools (pywraplp / CBC), NumPy, NetworkX, and Matplotlib.'
+                },
                 technologies: ['Python', 'OR-Tools', 'MILP', 'NetworkX', 'Optimization'],
                 domain: 'optimization',
                 category: 'Optimization',
-                details: 'Python operations research solver built with Google OR-Tools (pywraplp) to optimize facility selection and customer-warehouse assignments, rendered as a bipartite network with NetworkX.',
+                details: 'Python MILP solver with OR-Tools CBC (Uncapacitated, Capacitated, p-Median) and NetworkX bipartite plotting.',
                 githubUrl: REPO_BASE + '/blob/main/projects/python-route-optimization/facility_location_optimization.py',
-                demoUrl: '',
+                demoUrl: 'projects/python-route-optimization/demo.html',
                 docsUrl: '',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/23-facility-location-milp.svg',
+                gallery: [
+                    { src: 'assets/img/projects/23-facility-location-milp.svg', caption: 'Optimal MILP bipartite warehouse-to-customer assignment graph' }
+                ]
             },
             {
                 id: 24,
                 title: 'CDARP-TW Route Optimization',
-                description: 'Capacitated Dial-a-Ride Problem with Time Windows (CDARP-TW) solver using Google OR-Tools Constraint Programming.',
+                description: 'On-demand vehicle routing solver for the Capacitated Dial-a-Ride Problem with Time Windows (CDARP-TW). Enforces pickup-delivery precedence and capacity bounds via OR-Tools Constraint Programming.',
+                overview: {
+                    what: 'Python routing model coordinating paired pickup and delivery requests under fleet capacity and time-window constraints.',
+                    how: 'Builds feasible distance and time matrices from a depot, constrains pywrapcp routes so every pickup precedes its delivery on the same vehicle, bounds onboard load, and plots the optimal paths.',
+                    stack: 'Python, Google OR-Tools (pywrapcp RoutingModel), NumPy, and Matplotlib.'
+                },
                 technologies: ['Python', 'OR-Tools', 'Constraint Programming', 'Routing', 'Optimization'],
                 domain: 'optimization',
                 category: 'Optimization',
-                details: 'Constraint Programming routing engine in Python (OR-Tools pywrapcp) solving vehicle capacity and time-window pickup/delivery constraints with spatial route visualization in Matplotlib.',
+                details: 'CDARP-TW solver in OR-Tools pywrapcp enforcing pickup-delivery precedence, vehicle capacity, time windows, and route plotting.',
                 githubUrl: REPO_BASE + '/blob/main/projects/python-route-optimization/cdarp_tw_route_optimization.py',
-                demoUrl: '',
+                demoUrl: 'projects/python-route-optimization/demo.html',
                 docsUrl: '',
                 downloadUrl: '',
-                thumbnail: '',
-                gallery: []
+                thumbnail: 'assets/img/projects/24-cdarp-tw-routing.svg',
+                gallery: [
+                    { src: 'assets/img/projects/24-cdarp-tw-routing.svg', caption: 'Vehicle routes meeting capacity and time-window limits' }
+                ]
             },
             {
                 id: 25,
                 featured: true,
                 featuredRank: 1,
-                highlights: ['Window Functions', 'Cohorts & RFM', '0 DQ Failures'],
                 caseStudy: {
-                    problem: 'Raw transactional exports containing duplicate order snapshots, null regions, and negative test records distort executive KPIs.',
-                    solution: 'Standard SQL analytics layer (SQLite) featuring ROW_NUMBER() deduplication, star-schema views, MoM/YTD window KPIs, cohort retention, NTILE RFM segmentation, and automated assertions.',
-                    impact: '€1.35M analyzed across 2,874 clean orders (45 duplicates and 12 invalid items filtered), 0 SQL/pytest data quality failures, and a live HTML report.'
+                    impact: '€1,356,003 analyzed across 2,874 clean orders (45 duplicates and 12 negative lines filtered), passing all 7 SQL/pytest data quality checks.'
                 },
-                title: 'SQL & Analytics Engineering — E-Commerce',
-                description: 'End-to-end standard SQL relational pipeline: ROW_NUMBER() deduplication, MoM/YTD window KPIs, cohort retention, RFM segmentation, and pytest assertions.',
+                title: 'E-Commerce SQL Analytics',
+                description: 'Relational SQLite and Python pipeline that deduplicates raw orders, tracks monthly revenue via Window Functions, computes cohort retention and RFM segments, and passes 7 pytest quality assertions.',
+                overview: {
+                    what: 'SQL analytics project over simulated customer, product, and order tables turning messy exports into clean revenue and retention reporting.',
+                    how: 'Loads CSV exports into SQLite and executes five SQL modules: ROW_NUMBER() deduplication and region cleanup; monthly revenue with LAG() growth and 3M moving averages; M0–M6 cohort retention; NTILE(4) RFM scoring; and 7 automated checks before writing an HTML/SVG report.',
+                    stack: 'SQL (SQLite, CTEs, Window Functions), Python, pytest, and SVG/HTML.'
+                },
                 technologies: ['SQL', 'SQLite', 'Analytics Engineering', 'Window Functions', 'Cohort Analysis', 'RFM', 'Python'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
-                details: 'Analytics Engineering SQL pipeline: deduplicated clean views, monthly revenue tracking with LAG() and 3M rolling averages, M0–M6 acquisition cohort retention, NTILE(4) RFM customer segmentation, 5 automated SQL + pytest quality assertions, and a standalone HTML report with live SVG charts.',
+                details: 'SQLite pipeline with ROW_NUMBER(), LAG/SUM OVER, M0-M6 cohorts, NTILE(4) RFM, 7 data checks, and HTML/SVG report.',
                 githubUrl: REPO_BASE + '/tree/main/projects/sql-ecommerce-analytics',
                 demoUrl: 'projects/sql-ecommerce-analytics/reports/sql_analytics_report.html',
                 docsUrl: '',
                 downloadUrl: '',
                 thumbnail: 'projects/sql-ecommerce-analytics/figures/monthly_revenue_trend.svg',
                 gallery: [
-                    { src: 'projects/sql-ecommerce-analytics/figures/monthly_revenue_trend.svg', caption: 'Monthly Revenue & 3M Rolling Average (Window Functions)' },
-                    { src: 'projects/sql-ecommerce-analytics/figures/rfm_segmentation.svg', caption: 'RFM Customer Segmentation by Revenue Share' },
-                    { src: 'projects/sql-ecommerce-analytics/figures/cohort_retention.svg', caption: 'Average Cohort Retention Curve (M0–M6)' }
+                    { src: 'projects/sql-ecommerce-analytics/figures/monthly_revenue_trend.svg', caption: 'Monthly revenue & 3-month rolling average' },
+                    { src: 'projects/sql-ecommerce-analytics/figures/rfm_segmentation.svg', caption: 'Revenue share by RFM customer segment' },
+                    { src: 'projects/sql-ecommerce-analytics/figures/cohort_retention.svg', caption: 'Average cohort retention curve (M0–M6)' }
                 ]
             },
             {
                 id: 26,
                 featured: true,
                 featuredRank: 2,
-                highlights: ['R² 0.99 · F1 0.96', '~€14k Annual Savings', 'Live Calculator'],
                 caseStudy: {
-                    problem: 'Detecting excessive fleet fuel burn and evaluating real-time route cost-benefit trade-offs across alternative freight corridors.',
-                    solution: 'Gradient Boosting baseline fuel consumption model (R² 0.991) + Isolation Forest residual anomaly detector, paired with a live browser Route A vs. B comparator.',
-                    impact: '92.7% recall and 100% precision on anomalies across 1,500 trips (~€14,020 estimated annualized savings) plus an interactive route cost calculator.'
+                    impact: '96.2% precision, 100% recall, and 0.980 F1 on held-out test trips (€11,156 estimated excess diesel) plus an interactive Route A vs. B calculator.'
                 },
                 title: 'Logistics Fleet Analytics & Route Optimization',
-                description: 'Anonymized freight case study: fuel consumption prediction & anomaly detection (GBR + Isolation Forest) paired with a live route cost-benefit calculator.',
+                description: 'Freight analytics study across 1,500 road trips predicting expected fuel consumption via Gradient Boosting, flagging diesel anomalies with Isolation Forest, and comparing toll vs. non-toll routes live.',
+                overview: {
+                    what: 'Fleet analytics project pairing a Python diesel anomaly detector with an interactive web calculator for side-by-side route margin analysis.',
+                    how: 'Splits 1,500 trips 70/30 stratified without leakage, trains Huber Gradient Boosting to estimate baseline fuel burn from distance, load, grade, and speed (R² 0.990, MAE 7.1 L), scores test residuals with Isolation Forest (F1 0.980), and exposes net margin, cost/km, and CO₂ comparisons in the browser.',
+                    stack: 'Python, Scikit-learn (GradientBoostingRegressor, IsolationForest), pytest, HTML, and JavaScript.'
+                },
                 technologies: ['Python', 'Machine Learning', 'Gradient Boosting', 'Isolation Forest', 'JavaScript', 'pytest'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
-                details: 'ML pipeline across 1,500 anonymized European freight trips (5 corridors) modeling expected fuel consumption (R² 0.991) and flagging excessive diesel burn with Isolation Forest (F1 0.962, ~€14k estimated annualized savings). Includes an interactive Route A vs. B browser comparator (EUR/km, net margin, CO₂).',
+                details: 'Huber GBR + Isolation Forest over 1,500 trips (0.980 test F1) paired with a live Route A vs. B web calculator.',
                 githubUrl: REPO_BASE + '/tree/main/projects/logistics-fleet-analytics',
                 demoUrl: 'projects/logistics-fleet-analytics/calculator/index.html',
                 docsUrl: '',
                 downloadUrl: '',
                 thumbnail: 'projects/logistics-fleet-analytics/figures/fuel_anomalies.svg',
                 gallery: [
-                    { src: 'projects/logistics-fleet-analytics/figures/fuel_anomalies.svg', caption: 'Flagged Fuel Consumption Anomalies (Isolation Forest + GBR)' },
-                    { src: 'projects/logistics-fleet-analytics/figures/route_profitability.svg', caption: 'Net Margin (%) & Cost/km by Logistics Corridor' }
+                    { src: 'projects/logistics-fleet-analytics/figures/fuel_anomalies.svg', caption: 'Flagged fuel consumption anomalies (GBR + Isolation Forest)' },
+                    { src: 'projects/logistics-fleet-analytics/figures/route_profitability.svg', caption: 'Net margin (%) and cost per km by corridor' }
                 ]
             }
         ]

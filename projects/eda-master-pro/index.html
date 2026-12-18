@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml"
         href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='3' r='2'/%3E%3Ccircle cx='6' cy='11' r='2'/%3E%3Ccircle cx='18' cy='11' r='2'/%3E%3Ccircle cx='12' cy='22' r='2'/%3E%3Cg stroke-width='1.3'%3E%3Cline x1='10.8' y1='4.6' x2='7.2' y2='9.4'/%3E%3Cline x1='13.2' y1='4.6' x2='16.8' y2='9.4'/%3E%3Cline x1='7' y1='12.8' x2='11' y2='20.2'/%3E%3Cline x1='17' y1='12.8' x2='13' y2='20.2'/%3E%3Cline x1='8.4' y1='11' x2='15.6' y2='11'/%3E%3Cline x1='12' y1='5' x2='12' y2='20.2'/%3E%3C/g%3E%3C/svg%3E">
 
-    <!-- Librerías con CDN alternativos y SRI actualizados -->
+    <!-- Librerías externas vía CDN -->
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js" crossorigin="anonymous"></script>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" crossorigin="anonymous"></script>
@@ -25,19 +25,18 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
         crossorigin="anonymous"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/arquero@latest" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/arquero@5.4.0/dist/arquero.min.js" crossorigin="anonymous"></script>
 
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js" charset="utf-8"></script>
 
     <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
     <script>
-
-
-        // Cargar el paquete de sankey al inicio
-        google.charts.load('current', { 'packages': ['sankey'] });
+        // Cargar el paquete de sankey al inicio si Google Charts está disponible
+        if (typeof google !== 'undefined' && google.charts) {
+            google.charts.load('current', { 'packages': ['sankey'] });
+        }
     </script>
     <style>
-        /* [TODO: Pegar aquí el CSS completo del archivo original] */
         :root {
             --primary: #2563eb;
             --primary-light: #3b82f6;
@@ -47,6 +46,13 @@
             --text: #1e293b;
             --text-light: #64748b;
             --danger: #dc2626;
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        :where(button, a, input, select, [tabindex]):focus-visible {
+            outline: 2px solid var(--primary);
+            outline-offset: 2px;
         }
 
         body {
@@ -2542,14 +2548,11 @@
         }
     </style>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-
 </head>
 
 <body data-theme="light">
-    <button class="theme-toggle" id="themeToggle" title="Cambiar tema">
-        <svg class="icon" viewBox="0 0 24 24" style="margin:0;">
+    <button type="button" class="theme-toggle" id="themeToggle" title="Cambiar tema" aria-label="Cambiar tema">
+        <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" style="margin:0;">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
         </svg>
     </button>
@@ -2654,9 +2657,9 @@
     <div class="upload-section" id="uploadSection">
         <div class="error-message" id="errorMessage"></div>
 
-        <div class="upload-area" id="uploadArea">
+        <div class="upload-area" id="uploadArea" role="button" tabindex="0" aria-label="Cargar archivo CSV o Excel">
             <div style="color: var(--primary); margin-bottom: 10px;">
-                <svg class="icon icon-lg" viewBox="0 0 24 24">
+                <svg class="icon icon-lg" aria-hidden="true" viewBox="0 0 24 24">
                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                     <polyline points="17 8 12 3 7 8" />
                     <line x1="12" y1="3" x2="12" y2="15" />
@@ -2699,7 +2702,6 @@
                 <div class="progress-fill" id="progressFill"></div>
             </div>
         </div>
-    </div>
     </div>
 
     <div class="results-section" id="resultsSection">
@@ -4137,8 +4139,8 @@
         </p>
 
         <div class="contact-links">
-            <a href="mailto:manuelverdejo2000@.com" class="contact-link" title="Envíame un correo">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
+            <a href="mailto:manuelverdejo2000@gmail.com" class="contact-link" title="Envíame un correo">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
                     stroke-linejoin="round">
                     <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
                     <polyline points="22,6 12,13 2,6"></polyline>
@@ -4146,9 +4148,9 @@
                 Email
             </a>
 
-            <a href="https://www.linkedin.com/in/manuel-verdejo-garc%C3%ADa-8483b7260/" target="_blank"
+            <a href="https://www.linkedin.com/in/manuel-verdejo-garc%C3%ADa-8483b7260/" target="_blank" rel="noopener noreferrer"
                 class="contact-link" title="Mi perfil de LinkedIn">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
                     stroke-linejoin="round">
                     <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
                     <rect x="2" y="9" width="4" height="12"></rect>
@@ -4157,8 +4159,8 @@
                 LinkedIn
             </a>
 
-            <a href="https://manuelverdejo.github.io" target="_blank" class="contact-link" title="Mi código en GitHub">
-                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
+            <a href="https://manuelverdejo.github.io" target="_blank" rel="noopener noreferrer" class="contact-link" title="Mi código en GitHub">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"
                     stroke-linejoin="round">
                     <path
                         d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
@@ -4174,8 +4176,6 @@
         document.getElementById('yearDisplay').textContent = new Date().getFullYear();
     </script>
 
-    </div>
-
     <noscript>
         <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; 
                 background: #fff; z-index: 9999; display: flex; 
@@ -4188,6 +4188,15 @@
         </div>
     </noscript>
     <script>
+
+        function escapeHtml(val) {
+            return String(val ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         // Variable global para la tabla de Arquero
         let aqTable = null;
@@ -8639,6 +8648,20 @@
         function setupEventListeners() {
             if (elements.uploadArea) {
                 elements.uploadArea.addEventListener('click', () => elements.fileInput.click());
+                elements.uploadArea.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        elements.fileInput.click();
+                    } else if (e.key === ' ') {
+                        e.preventDefault();
+                    }
+                });
+                elements.uploadArea.addEventListener('keyup', (e) => {
+                    if (e.key === ' ') {
+                        e.preventDefault();
+                        elements.fileInput.click();
+                    }
+                });
 
                 elements.fileInput.addEventListener('change', (e) => {
                     const file = e.target.files[0];
@@ -10650,7 +10673,7 @@
     </div>`;
         }
 
-        function analyzeText(textCol) {
+        function analyzeTextColumn(textCol) {
             // 1. Unir todo el texto
             const allText = currentData.map(row => String(row[textCol])).join(" ").toLowerCase();
 
@@ -10707,7 +10730,7 @@
                 <div style="flex:1;">
                     <label style="font-weight:bold;">Columna de Texto:</label>
                     <select id="sent-col" class="form-select">
-                        ${[...columnTypes.text, ...columnTypes.categorical].map(c => `<option value="${c}">${c}</option>`).join('')}                
+                        ${[...columnTypes.text, ...columnTypes.categorical].map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}                
                     </select>
                 </div>
                 <div style="width:120px;">
@@ -11586,11 +11609,12 @@
                 if (rec.action) {
                     buttonHtml = `
                 <div style="margin-top: 10px;">
-                    <button class="btn btn-sm" 
+                    <button type="button" class="btn btn-sm" 
                             style="font-size: 0.8rem; padding: 4px 12px; background-color: var(--primary); color: white; border: none; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
-                            onclick="applyFix('${rec.action}', '${rec.actionParam || ''}')">
-                        <svg style="width:14px;height:14px;stroke-width:3;" class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                        ${rec.actionLabel}
+                            data-action="${escapeHtml(rec.action)}" data-param="${escapeHtml(rec.actionParam || '')}"
+                            onclick="applyFix(this.dataset.action, this.dataset.param)">
+                        <svg style="width:14px;height:14px;stroke-width:3;" aria-hidden="true" class="icon" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                        ${escapeHtml(rec.actionLabel)}
                     </button>
                 </div>
             `;
@@ -12061,7 +12085,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Reporte: ${currentFileName}</title>
+    <title>Reporte: ${escapeHtml(currentFileName)}</title>
     <style>
         /* ESTILOS BASE COPIADOS */
         ${styles}
@@ -12100,50 +12124,6 @@
     <div style="margin-top:50px; text-align:center; padding:20px; color:#94a3b8; border-top:1px solid #e2e8f0;">
         Fin del Reporte
     </div>
-    <script>
-        (function () {
-            var sampleBtn = document.getElementById('loadSampleBtn');
-            var fileInput = document.getElementById('fileInput');
-            if (!sampleBtn || !fileInput) return;
-
-            sampleBtn.addEventListener('click', function () {
-                var regions = ['Madrid', 'Cataluña', 'Andalucía', 'Valencia', 'País Vasco'];
-                var segments = ['Consumer', 'SMB', 'Enterprise'];
-                var categories = ['Electronics', 'Office', 'Software', 'Accessories'];
-                var lines = ['fecha,region,segmento,categoria,unidades,precio_unitario,descuento,ingresos,beneficio,satisfaccion'];
-
-                var seed = 42;
-                function rand() {
-                    seed = (seed * 1664525 + 1013904223) % 4294967296;
-                    return seed / 4294967296;
-                }
-
-                var baseDate = new Date(2025, 0, 1);
-                for (var i = 0; i < 150; i++) {
-                    var dt = new Date(baseDate.getTime() + Math.floor(rand() * 360) * 86400000);
-                    var iso = dt.toISOString().slice(0, 10);
-                    var reg = regions[Math.floor(rand() * regions.length)];
-                    var seg = segments[Math.floor(rand() * segments.length)];
-                    var cat = categories[Math.floor(rand() * categories.length)];
-                    var units = 1 + Math.floor(rand() * 12);
-                    var price = +(25 + rand() * 340).toFixed(2);
-                    var disc = +(Math.floor(rand() * 4) * 0.05).toFixed(2);
-                    var rev = +(units * price * (1 - disc)).toFixed(2);
-                    var marginRate = 0.24 + rand() * 0.28 - disc * 0.4;
-                    var profit = +(rev * marginRate).toFixed(2);
-                    var sat = +(3.1 + rand() * 1.9).toFixed(2);
-                    lines.push([iso, reg, seg, cat, units, price, disc, rev, profit, sat].join(','));
-                }
-
-                var csv = lines.join('\n');
-                var file = new File([csv], 'ventas_retail_demo.csv', { type: 'text/csv' });
-                var dtTransfer = new DataTransfer();
-                dtTransfer.items.add(file);
-                fileInput.files = dtTransfer.files;
-                fileInput.dispatchEvent(new Event('change', { bubbles: true }));
-            });
-        })();
-    </script>
 </body>
 </html>`;
 
@@ -16865,158 +16845,10 @@ except Exception as e:
             generatedCodeBlocks.push({ type: 'code', content: content });
         }
 
-        // Función de Descarga Inteligente
+        // Función de Descarga (.py y .ipynb)
         function downloadPythonFile(format) {
             const code = document.getElementById('pythonOutput').value;
-            if (!code) { alert("Primero genera el código."); return; }
-
-            const fileName = `EDA_Ultimate_${currentFileName.split('.')[0]}`;
-
-            if (format === 'py') {
-                const blob = new Blob([code], { type: 'text/x-python' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${fileName}.py`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }
-            else if (format === 'ipynb') {
-                // Estructura JSON para Jupyter Notebook
-                const notebook = {
-                    "cells": generatedCodeBlocks.map(block => ({
-                        "cell_type": "code",
-                        "execution_count": null,
-                        "metadata": {},
-                        "outputs": [],
-                        "source": block.content.split('\n').map(line => line + '\n')
-                    })),
-                    "metadata": {
-                        "kernelspec": { "display_name": "Python 3", "language": "python", "name": "python3" },
-                        "language_info": { "codemirror_mode": { "name": "ipython", "version": 3 }, "file_extension": ".py", "mimetype": "text/x-python", "name": "python", "nbconvert_exporter": "python", "pygments_lexer": "ipython3", "version": "3.8.5" }
-                    },
-                    "nbformat": 4,
-                    "nbformat_minor": 4
-                };
-
-                const blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${fileName}.ipynb`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }
-        }
-
-        // Helper para añadir bloques de código
-        function addBlock(content) {
-            generatedCodeBlocks.push({ type: 'code', content: content });
-        }
-
-        // Función de Descarga Inteligente
-        function downloadPythonFile(format) {
-            const code = document.getElementById('pythonOutput').value;
-            if (!code) { alert("Primero genera el código."); return; }
-
-            const fileName = `EDA_Ultimate_${currentFileName.split('.')[0]}`;
-
-            if (format === 'py') {
-                const blob = new Blob([code], { type: 'text/x-python' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${fileName}.py`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }
-            else if (format === 'ipynb') {
-                // Estructura JSON para Jupyter Notebook
-                const notebook = {
-                    "cells": generatedCodeBlocks.map(block => ({
-                        "cell_type": "code",
-                        "execution_count": null,
-                        "metadata": {},
-                        "outputs": [],
-                        "source": block.content.split('\n').map(line => line + '\n')
-                    })),
-                    "metadata": {
-                        "kernelspec": { "display_name": "Python 3", "language": "python", "name": "python3" },
-                        "language_info": { "codemirror_mode": { "name": "ipython", "version": 3 }, "file_extension": ".py", "mimetype": "text/x-python", "name": "python", "nbconvert_exporter": "python", "pygments_lexer": "ipython3", "version": "3.8.5" }
-                    },
-                    "nbformat": 4,
-                    "nbformat_minor": 4
-                };
-
-                const blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${fileName}.ipynb`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }
-        }
-        // Helper para añadir bloques de código
-        function addBlock(content) {
-            generatedCodeBlocks.push({ type: 'code', content: content });
-        }
-
-        // Función de Descarga Inteligente
-        function downloadPythonFile(format) {
-            const code = document.getElementById('pythonOutput').value;
-            if (!code) { alert("Primero genera el código."); return; }
-
-            const fileName = `EDA_Ultimate_${currentFileName.split('.')[0]}`;
-
-            if (format === 'py') {
-                const blob = new Blob([code], { type: 'text/x-python' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${fileName}.py`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }
-            else if (format === 'ipynb') {
-                // Estructura JSON para Jupyter Notebook
-                const notebook = {
-                    "cells": generatedCodeBlocks.map(block => ({
-                        "cell_type": "code",
-                        "execution_count": null,
-                        "metadata": {},
-                        "outputs": [],
-                        "source": block.content.split('\n').map(line => line + '\n')
-                    })),
-                    "metadata": {
-                        "kernelspec": { "display_name": "Python 3", "language": "python", "name": "python3" },
-                        "language_info": { "codemirror_mode": { "name": "ipython", "version": 3 }, "file_extension": ".py", "mimetype": "text/x-python", "name": "python", "nbconvert_exporter": "python", "pygments_lexer": "ipython3", "version": "3.8.5" }
-                    },
-                    "nbformat": 4,
-                    "nbformat_minor": 4
-                };
-
-                const blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `${fileName}.ipynb`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-            }
-        }
-
-        // ==========================================
-        // FUNCIÓN DE DESCARGA (.py y .ipynb)
-        // ==========================================
-        function downloadPythonFile(format) {
-            if (!document.getElementById('pythonOutput').value) {
+            if (!code) {
                 alert("Primero genera el código.");
                 return;
             }
@@ -17024,9 +16856,7 @@ except Exception as e:
             const fileName = `EDA_Master_${currentFileName.split('.')[0]}`;
 
             if (format === 'py') {
-                // Descarga simple de texto
-                const content = document.getElementById('pythonOutput').value;
-                const blob = new Blob([content], { type: 'text/x-python' });
+                const blob = new Blob([code], { type: 'text/x-python' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -17034,49 +16864,28 @@ except Exception as e:
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-            }
-            else if (format === 'ipynb') {
-                // Construcción del JSON del Notebook
+                URL.revokeObjectURL(url);
+            } else if (format === 'ipynb') {
+                const blocks = generatedCodeBlocks.length > 0
+                    ? generatedCodeBlocks
+                    : [{ type: 'code', content: code }];
                 const notebook = {
-                    "cells": [],
-                    "metadata": {
-                        "kernelspec": {
-                            "display_name": "Python 3",
-                            "language": "python",
-                            "name": "python3"
-                        },
-                        "language_info": {
-                            "codemirror_mode": { "name": "ipython", "version": 3 },
-                            "file_extension": ".py",
-                            "mimetype": "text/x-python",
-                            "name": "python",
-                            "nbconvert_exporter": "python",
-                            "pygments_lexer": "ipython3",
-                            "version": "3.8.5"
-                        }
-                    },
-                    "nbformat": 4,
-                    "nbformat_minor": 4
-                };
-
-                // Convertir bloques a celdas
-                // Si no hay bloques (porque el usuario editó a mano), usamos todo el texto en una celda
-                if (generatedCodeBlocks.length === 0) {
-                    generatedCodeBlocks.push({ type: 'code', content: document.getElementById('pythonOutput').value });
-                }
-
-                generatedCodeBlocks.forEach(block => {
-                    notebook.cells.push({
+                    "cells": blocks.map(block => ({
                         "cell_type": "code",
                         "execution_count": null,
                         "metadata": {},
                         "outputs": [],
                         "source": block.content.split('\n').map(line => line + '\n')
-                    });
-                });
+                    })),
+                    "metadata": {
+                        "kernelspec": { "display_name": "Python 3", "language": "python", "name": "python3" },
+                        "language_info": { "codemirror_mode": { "name": "ipython", "version": 3 }, "file_extension": ".py", "mimetype": "text/x-python", "name": "python", "nbconvert_exporter": "python", "pygments_lexer": "ipython3", "version": "3.8.5" }
+                    },
+                    "nbformat": 4,
+                    "nbformat_minor": 4
+                };
 
-                const content = JSON.stringify(notebook, null, 2);
-                const blob = new Blob([content], { type: 'application/json' });
+                const blob = new Blob([JSON.stringify(notebook, null, 2)], { type: 'application/json' });
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
@@ -17084,6 +16893,7 @@ except Exception as e:
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
+                URL.revokeObjectURL(url);
             }
         }
 
@@ -17094,7 +16904,7 @@ except Exception as e:
 
             // Rellenar select de columnas
             const columns = Object.keys(fullData[0]).sort();
-            select.innerHTML = columns.map(c => `<option value="${c}">${c}</option>`).join('');
+            select.innerHTML = columns.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
             // Actualizar contadores
             document.getElementById('totalRowCount').innerText = fullData.length.toLocaleString();
@@ -17362,7 +17172,7 @@ except Exception as e:
             `;
                 } else {
                     // Crear el Select
-                    const optionsHtml = uniqueValues.map(v => `<option value="${v}">${v}</option>`).join('');
+                    const optionsHtml = uniqueValues.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
 
                     valContainer.innerHTML = `
                 <label style="font-size:0.8rem; font-weight:bold; display:block; margin-bottom:5px; color:var(--text);">Valor</label>
@@ -17754,11 +17564,12 @@ except Exception as e:
                         const recBadge = isRec ? '★ ' : '';
 
                         buttonsHtml += `
-                    <button class="btn btn-sm" 
+                    <button type="button" class="btn btn-sm" 
                         style="font-size:0.75rem; padding:5px 10px; background:${opt.bg}; color:white; ${borderStyle} border-radius:4px; cursor:pointer; font-weight:600; margin-bottom:4px;" 
-                        onclick="applyFix('${opt.id}', '${col}')" 
-                        title="${opt.desc}">
-                        ${recBadge}${opt.label}
+                        data-opt-id="${escapeHtml(opt.id)}" data-col="${escapeHtml(col)}"
+                        onclick="applyFix(this.dataset.optId, this.dataset.col)" 
+                        title="${escapeHtml(opt.desc)}">
+                        ${recBadge}${escapeHtml(opt.label)}
                     </button>
                 `;
                     }
@@ -17770,7 +17581,7 @@ except Exception as e:
                 recs.push({
                     priority: severity,
                     icon: icons.bulb,
-                    title: `Faltantes en <strong>${col}</strong> (${pct.toFixed(1)}%)`,
+                    title: `Faltantes en <strong>${escapeHtml(col)}</strong> (${pct.toFixed(1)}%)`,
                     message: `
                 <div style="margin-bottom:8px; font-size:0.9em; opacity:0.9;">${reason}</div>
                 ${buttonsHtml}
@@ -18898,13 +18709,13 @@ except Exception as e:
 
             // Renderizar cabeceras
             let html = '<div style="overflow-x:auto;"><table><thead><tr>';
-            headers.forEach(h => html += `<th>${h}</th>`);
+            headers.forEach(h => html += `<th scope="col">${escapeHtml(h)}</th>`);
             html += '</tr></thead><tbody>';
 
             // Renderizar filas
             currentData.slice(start, end).forEach(row => {
                 html += '<tr>';
-                headers.forEach(h => html += `<td>${row[h]}</td>`);
+                headers.forEach(h => html += `<td>${escapeHtml(row[h])}</td>`);
                 html += '</tr>';
             });
             html += '</tbody></table></div>';
@@ -18912,9 +18723,9 @@ except Exception as e:
             // Controles de paginación
             html += `
         <div style="margin-top:10px; display:flex; justify-content:center; gap:10px;">
-            <button class="btn btn-sm" onclick="renderDataTable(${page - 1})" ${page === 1 ? 'disabled' : ''}>Anterior</button>
+            <button type="button" class="btn btn-sm" onclick="renderDataTable(${page - 1})" ${page === 1 ? 'disabled' : ''}>Anterior</button>
             <span>Página ${page}</span>
-            <button class="btn btn-sm" onclick="renderDataTable(${page + 1})" ${end >= currentData.length ? 'disabled' : ''}>Siguiente</button>
+            <button type="button" class="btn btn-sm" onclick="renderDataTable(${page + 1})" ${end >= currentData.length ? 'disabled' : ''}>Siguiente</button>
         </div>
     `;
 
@@ -22587,7 +22398,7 @@ except Exception as e:
                 const currentVal = colSelect.value;
 
                 // Llenar Selector solo con columnas numéricas
-                colSelect.innerHTML = columnTypes.numeric.map(c => `<option value="${c}">${c}</option>`).join('');
+                colSelect.innerHTML = columnTypes.numeric.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
                 // Restaurar selección previa si es válida, o seleccionar la primera
                 if (currentVal && columnTypes.numeric.includes(currentVal)) {
@@ -22653,10 +22464,11 @@ except Exception as e:
             } else {
                 html = recs.slice(0, 3).map(r => `
             <div class="nlg-insight nlg-warning" style="cursor:pointer; transition:transform 0.2s;" 
-                 onclick="selectTransRecommendation('${r.col}', '${r.method}')" title="Clic para configurar">
+                 data-col="${escapeHtml(r.col)}" data-method="${escapeHtml(r.method)}"
+                 onclick="selectTransRecommendation(this.dataset.col, this.dataset.method)" title="Clic para configurar">
                 <div class="nlg-icon">💡</div>
                 <div class="nlg-content">
-                    <div style="font-weight:bold; color:var(--text);">Variable: ${r.col}</div>
+                    <div style="font-weight:bold; color:var(--text);">Variable: ${escapeHtml(r.col)}</div>
                     <div style="font-size:0.9rem;">${r.msg}</div>
                     <div style="font-size:0.75rem; color:var(--primary); margin-top:4px; text-decoration:underline;">Clic para probar</div>
                 </div>

@@ -14,7 +14,7 @@ Interactive portfolio and technical repository of **Manuel Verdejo García** (Ma
 
 ```text
 manuelverdejo.github.io/
-├── .github/workflows/validate.yml # Automated CI link & syntax validation
+├── .github/workflows/validate.yml # Automated CI link, syntax & pytest suite
 ├── index.html                     # Portfolio UI (ES)
 ├── index_en.html                  # Portfolio UI (EN)
 ├── css/styles.css                 # Shared responsive dark/light theme styles
@@ -45,7 +45,7 @@ manuelverdejo.github.io/
 | 01 | **House Price Prediction** | Python, Scikit-learn, XGBoost, LightGBM | [`projects/house-price-prediction`](projects/house-price-prediction/README.md) | [Manual](projects/house-price-prediction/Manual.pdf) |
 | 02 | **Company Sales Forecasting** | Python, Prophet, XGBoost, SHAP, Statsmodels | [`projects/company-sales-forecasting`](projects/company-sales-forecasting/README.md) | [Manual](projects/company-sales-forecasting/Manual.pdf) |
 | 03 | **Credit Scoring System** | Python, LR, XGBoost, LightGBM, SHAP, LIME | [`projects/credit-scoring-system`](projects/credit-scoring-system/README.md) | [Dashboard](projects/credit-scoring-system/credit_scoring_system.html) · [Math PDF](projects/credit-scoring-system/Bases_Matematicas.pdf) |
-| 04 | **Movie Recommendation System** | Python, Surprise (SVD/KNN), TF-IDF | [`projects/movie-recommendation-system`](projects/movie-recommendation-system/README.md) | [Manual](projects/movie-recommendation-system/Manual.pdf) |
+| 04 | **Movie Recommendation System** | Python, Scikit-learn (TruncatedSVD, KNN, TF-IDF) | [`projects/movie-recommendation-system`](projects/movie-recommendation-system/README.md) | [Manual](projects/movie-recommendation-system/Manual.pdf) |
 | 05 | **Review Sentiment Detection (ABSA)** | Python, NLTK, Scikit-learn, VotingClassifier | [`projects/review-sentiment-detection`](projects/review-sentiment-detection/README.md) | [Manual](projects/review-sentiment-detection/Manual.pdf) |
 
 ### Deep Learning & Manifold Learning
@@ -58,7 +58,7 @@ manuelverdejo.github.io/
 ### Causal Inference, XAI & MLOps
 | # | Project | Stack | Code / Folder | Live / Report |
 | :-: | :--- | :--- | :--- | :--- |
-| 08 | **Double / Debiased Machine Learning** | Python, DoubleML, Scikit-learn | [`projects/double-debiased-ml`](projects/double-debiased-ml/README.md) | [Manual](projects/double-debiased-ml/Manual.pdf) |
+| 08 | **Double / Debiased Machine Learning** | Python, DoubleML, EconML, Scikit-learn | [`projects/double-debiased-ml`](projects/double-debiased-ml/README.md) | [Manual](projects/double-debiased-ml/Manual.pdf) |
 | 09 | **Explainable AI (XAI) Audit Pipeline (MIMIC-IV)** | Python, TabNet, SHAP, LIME, DiCE, React | [`projects/explainable-ai-audit`](projects/explainable-ai-audit/README.md) | [Dashboard](projects/explainable-ai-audit/output/dashboard/xai_dashboard.html) · [Executive PDF](projects/explainable-ai-audit/output/reports/Informe_Ejecutivo_XAI.pdf) |
 | 10 | **Global Happiness MLOps Pipeline** | R, targets, tidymodels, Shiny, Plumber, MLflow | [`projects/mlops-happiness-pipeline`](projects/mlops-happiness-pipeline/README.md) | [Validation Report](projects/mlops-happiness-pipeline/reports/validation_report.html) |
 
@@ -66,18 +66,18 @@ manuelverdejo.github.io/
 | # | Project | Stack | Code / Folder | Docs |
 | :-: | :--- | :--- | :--- | :--- |
 | 12 | **Artificial Ecosystem Simulator** | Python, Pygame, A* Pathfinding, Genetics | [`projects/artificial-ecosystem-simulator`](projects/artificial-ecosystem-simulator/README.md) | [Manual](projects/artificial-ecosystem-simulator/Manual.pdf) |
-| 13 | **Procedural Civilization Evolutionary Model** | Python, NumPy, SciPy (Voronoi), Matplotlib | [`projects/civilization-evolution-model`](projects/civilization-evolution-model/README.md) | [Manual](projects/civilization-evolution-model/Manual.pdf) |
+| 13 | **Procedural Civilization Evolutionary Model** | Python, NumPy, SciPy, Matplotlib | [`projects/civilization-evolution-model`](projects/civilization-evolution-model/README.md) | [Manual](projects/civilization-evolution-model/Manual.pdf) |
 
 ### Multivariate Statistics, Business Intelligence & Optimization
 | # | Project | Stack | Code / Folder | Report / File |
 | :-: | :--- | :--- | :--- | :--- |
 | 14 | **BMW Global Sales Analysis (2010–2024)** | Python, PCA, Clustering, Regression | [`projects/bmw-sales-analysis`](projects/bmw-sales-analysis/README.md) | [HTML Report](projects/bmw-sales-analysis/reports/BMW_Sales_Report.html) |
-| 15 | **PCA Analysis – Proyecto Teno** | R, PCA, Multivariate Analysis | [`projects/multivariate-reports`](projects/multivariate-reports/README.md) | [PDF Report](projects/multivariate-reports/ACP_Teno.pdf) |
-| 16 | **Clustering Analysis – Proyecto Teno** | R, Clustering | [`projects/multivariate-reports`](projects/multivariate-reports/README.md) | [PDF Report](projects/multivariate-reports/Cluster_Teno.pdf) |
-| 17 | **Linear Regression – New York Rivers** | R, Linear Regression | [`projects/multivariate-reports`](projects/multivariate-reports/README.md) | [PDF Report](projects/multivariate-reports/Regresion_Lineal_Rios_Nueva_York.pdf) |
-| 18 | **Clustering Analysis – New York Rivers** | R, Clustering | [`projects/multivariate-reports`](projects/multivariate-reports/README.md) | [PDF Report](projects/multivariate-reports/Cluster_Rios_Nueva_York.pdf) |
+| 15 | **PCA Analysis – Proyecto Teno** | SPSS, PCA, Multivariate Analysis | [`projects/multivariate-reports`](projects/multivariate-reports/README.md) | [PDF Report](projects/multivariate-reports/ACP_Teno.pdf) |
+| 16 | **Clustering Analysis – Proyecto Teno (Iris Dataset)** | SPSS, Clustering, ANOVA | [`projects/multivariate-reports`](projects/multivariate-reports/README.md) | [PDF Report](projects/multivariate-reports/Cluster_Teno.pdf) |
+| 17 | **Linear Regression – New York Rivers** | SPSS, Linear Regression | [`projects/multivariate-reports`](projects/multivariate-reports/README.md) | [PDF Report](projects/multivariate-reports/Regresion_Lineal_Rios_Nueva_York.pdf) |
+| 18 | **Clustering Analysis – New York Rivers** | SPSS, R, Clustering, PCA | [`projects/multivariate-reports`](projects/multivariate-reports/README.md) | [PDF Report](projects/multivariate-reports/Cluster_Rios_Nueva_York.pdf) |
 | 19 | **International Football Dashboard** | Power BI, DAX (19 pages, 45 visuals) | [`projects/powerbi-dashboards`](projects/powerbi-dashboards/README.md) | [PBIX File](projects/powerbi-dashboards/FutbolInternacional.pbix) |
-| 20 | **Book Analytics Dashboard** | Power BI, DAX (6 pages, 15 visuals) | [`projects/powerbi-dashboards`](projects/powerbi-dashboards/README.md) | [PBIX File](projects/powerbi-dashboards/Libros.pbix) |
+| 20 | **Book Analytics Dashboard** | Power BI (6 pages, 15 visuals) | [`projects/powerbi-dashboards`](projects/powerbi-dashboards/README.md) | [PBIX File](projects/powerbi-dashboards/Libros.pbix) |
 | 21 | **LOESS Modeling, Clustering & PCA** | R, LOESS, Bootstrap, PCA, Plotly | [`projects/r-statistical-modeling`](projects/r-statistical-modeling/README.md) | [R Script](projects/r-statistical-modeling/modelado_loess_clustering_pca.R) |
 | 22 | **LOESS Regression, Bootstrap & PCA** | R, LOESS, Bootstrap, PCA | [`projects/r-statistical-modeling`](projects/r-statistical-modeling/README.md) | [R Script](projects/r-statistical-modeling/regresion_loess_bootstrap_pca.R) |
 | 23 | **Facility Location Optimization (MILP)** | Python, Google OR-Tools, NetworkX | [`projects/python-route-optimization`](projects/python-route-optimization/README.md) | [Python Script](projects/python-route-optimization/facility_location_optimization.py) |

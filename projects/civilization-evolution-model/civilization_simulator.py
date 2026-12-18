@@ -1,8 +1,10 @@
+from __future__ import annotations
+
 """
 SIMULADOR DE CIVILIZACIONES AVANZADO V2.0
 Extensión con:
 - Clima dinámico (estaciones, eventos extremos)
-- Eventos geológicos (volcanes, terremotos, tsunamis)
+- Eventos geológicos (volcanes, terremotos, tsunamis, glaciaciones)
 - Ciclos de recursos renovables
 - Ecosistemas vivos (fauna, flora, plagas)
 - Migraciones poblacionales
@@ -15,6 +17,8 @@ Extensión con:
 - Métricas avanzadas y visualizaciones
 """
 
+import argparse
+from pathlib import Path
 import numpy as np
 import pandas as pd
 from dataclasses import dataclass, field
@@ -23,9 +27,20 @@ from enum import Enum
 from collections import defaultdict
 import random
 import math
-from scipy.spatial import Voronoi
 from scipy.ndimage import gaussian_filter
 import json
+
+try:
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.gridspec import GridSpec
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    matplotlib = None
+    plt = None
+    GridSpec = None
+    MATPLOTLIB_AVAILABLE = False
 
 # ==============================================================================
 # CONFIGURACIÓN EXTENDIDA
@@ -228,171 +243,88 @@ class SpatialGrid:
         return (y // self.cell_size, x // self.cell_size)
     
 class ImprovedGeosphere:
-    """Geosfera con generación procedural realista"""
+    """Geosfera con generación procedural vectorizada y determinista"""
     
-    def __init__(self, width: int, height: int):
+    def __init__(self, width: int, height: int, seed: int = 42):
         self.width = width
         self.height = height
+        self.rng = np.random.default_rng(seed)
         
-        # Generar heightmap con ruido Perlin simulado
         self.heightmap = self._generate_heightmap()
-        
-        # Generar biomas basados en altura, temperatura y precipitación
         self.temperature_map = self._calculate_temperature()
         self.precipitation_map = self._calculate_precipitation()
         self.biome_map = self._assign_biomes()
-        
-        # Fertilidad y erosión
         self.fertility_map = self._calculate_fertility()
         self.erosion_map = np.zeros((height, width))
-        
-        # Ríos
         self.river_map = np.zeros((height, width))
         self.water_flow = np.zeros((height, width))
         self.generate_rivers()
     
     def _generate_heightmap(self) -> np.ndarray:
-        """Genera heightmap con múltiples octavas de ruido"""
-        heightmap = np.zeros((self.height, self.width))
-        
-        # Simulación de ruido Perlin con múltiples frecuencias
-        scales = [128, 64, 32, 16, 8]
+        """Genera heightmap multi-escala vectorizado."""
+        heightmap = np.zeros((self.height, self.width), dtype=float)
+        scales = [max(16, self.width // 4), max(8, self.width // 8), max(4, self.width // 16), 8, 4]
         weights = [0.5, 0.25, 0.15, 0.07, 0.03]
         
+        yy = np.arange(self.height)[:, None]
+        xx = np.arange(self.width)[None, :]
         for scale, weight in zip(scales, weights):
-            # Generar patrón de ruido a esta escala
-            for y in range(self.height):
-                for x in range(self.width):
-                    # Hash simple para simular ruido coherente
-                    seed_val = (x // scale + (y // scale) * 1000)
-                    np.random.seed(seed_val)
-                    noise = np.random.random()
-                    heightmap[y, x] += noise * weight
+            gh = max(2, math.ceil(self.height / scale) + 1)
+            gw = max(2, math.ceil(self.width / scale) + 1)
+            coarse = self.rng.random((gh, gw))
+            octave = coarse[yy // scale, xx // scale]
+            octave = gaussian_filter(octave, sigma=max(1.0, scale / 6.0))
+            heightmap += octave * weight
         
-        # Normalizar y aplicar gradiente de bordes
-        heightmap = (heightmap - heightmap.min()) / (heightmap.max() - heightmap.min())
-        
-        # Hacer los bordes océano
+        h_min, h_max = heightmap.min(), heightmap.max()
+        if h_max > h_min:
+            heightmap = (heightmap - h_min) / (h_max - h_min)
         border_mask = self._create_border_mask()
-        heightmap *= border_mask
-        
-        # Suavizar
-        from scipy.ndimage import gaussian_filter
-        heightmap = gaussian_filter(heightmap, sigma=2)
-        
-        return heightmap
+        heightmap = gaussian_filter(heightmap * border_mask, sigma=2)
+        return np.clip(heightmap, 0.0, 1.0)
     
     def _create_border_mask(self) -> np.ndarray:
-        """Crea máscara que reduce altura en los bordes"""
-        mask = np.ones((self.height, self.width))
-        border_width = 50
-        
-        for y in range(self.height):
-            for x in range(self.width):
-                dist_to_edge = min(x, y, self.width - x - 1, self.height - y - 1)
-                if dist_to_edge < border_width:
-                    mask[y, x] = dist_to_edge / border_width
-        
-        return mask
+        """Crea máscara vectorizada que reduce altura en los bordes."""
+        border_width = min(50, max(5, min(self.width, self.height) // 10))
+        y = np.arange(self.height)[:, None]
+        x = np.arange(self.width)[None, :]
+        dist_edge = np.minimum(np.minimum(x, self.width - 1 - x), np.minimum(y, self.height - 1 - y))
+        return np.clip(dist_edge / float(border_width), 0.0, 1.0)
     
     def _calculate_temperature(self) -> np.ndarray:
-        """Temperatura basada en latitud y altitud"""
-        temp_map = np.zeros((self.height, self.width))
-        
-        for y in range(self.height):
-            # Latitud: más frío en los polos
-            latitude_factor = abs(y - self.height / 2) / (self.height / 2)
-            base_temp = 30 - (latitude_factor * 40)  # 30°C ecuador, -10°C polos
-            
-            for x in range(self.width):
-                # Altitud: -6°C por cada 1000m (0.6 por cada 0.1 en heightmap)
-                altitude_penalty = self.heightmap[y, x] * 20
-                temp_map[y, x] = base_temp - altitude_penalty
-        
+        """Temperatura vectorizada basada en latitud y altitud."""
+        y = np.arange(self.height)[:, None]
+        lat = np.abs(y - self.height / 2.0) / max(1.0, self.height / 2.0)
+        base_temp = 30.0 - lat * 40.0
+        temp_map = base_temp - self.heightmap * 20.0
         return gaussian_filter(temp_map, sigma=3)
     
     def _calculate_precipitation(self) -> np.ndarray:
-        """Precipitación basada en latitud y proximidad al agua"""
-        precip_map = np.zeros((self.height, self.width))
-        
-        # Zonas ecuatoriales y templadas húmedas
-        for y in range(self.height):
-            latitude = abs(y - self.height / 2) / (self.height / 2)
-            
-            if latitude < 0.15:  # Ecuador
-                base_precip = 2500
-            elif latitude < 0.35:  # Subtrópico seco
-                base_precip = 500
-            elif latitude < 0.6:  # Templado
-                base_precip = 1000
-            else:  # Polar
-                base_precip = 300
-            
-            for x in range(self.width):
-                # Más lluvia en montañas y costas
-                if self.heightmap[y, x] > 0.6:
-                    precip_map[y, x] = base_precip * 1.8
-                elif self.heightmap[y, x] < 0.3:
-                    precip_map[y, x] = base_precip * 0.5
-                else:
-                    precip_map[y, x] = base_precip
-        
-        return gaussian_filter(precip_map, sigma=4)
+        """Precipitación vectorizada basada en latitud y topografía."""
+        y = np.arange(self.height)[:, None]
+        lat = np.abs(y - self.height / 2.0) / max(1.0, self.height / 2.0)
+        base = np.where(lat < 0.15, 2500.0, np.where(lat < 0.35, 500.0, np.where(lat < 0.6, 1000.0, 300.0)))
+        mult = np.where(self.heightmap > 0.6, 1.8, np.where(self.heightmap < 0.3, 0.5, 1.0))
+        return gaussian_filter(base * mult, sigma=4)
     
     def _assign_biomes(self) -> np.ndarray:
-        """Asigna bioma según altura, temperatura y precipitación"""
-        biome_map = np.zeros((self.height, self.width), dtype=int)
-        
-        for y in range(self.height):
-            for x in range(self.width):
-                h = self.heightmap[y, x]
-                t = self.temperature_map[y, x]
-                p = self.precipitation_map[y, x]
-                
-                if h < 0.25:  # Océano
-                    biome_map[y, x] = 0
-                elif h > 0.75:  # Montaña
-                    biome_map[y, x] = 8
-                elif t < -5:  # Tundra
-                    biome_map[y, x] = 1
-                elif t < 5 and p > 800:  # Taiga
-                    biome_map[y, x] = 2
-                elif t > 20 and p > 2000:  # Selva tropical
-                    biome_map[y, x] = 5
-                elif t > 25 and p < 500:  # Desierto
-                    biome_map[y, x] = 6
-                elif t > 15 and p < 800:  # Sabana
-                    biome_map[y, x] = 7
-                elif p > 800:  # Bosque templado
-                    biome_map[y, x] = 4
-                else:  # Pradera
-                    biome_map[y, x] = 3
-        
-        return biome_map
+        """Asigna bioma vectorizado según altura, temperatura y precipitación."""
+        h, t, p = self.heightmap, self.temperature_map, self.precipitation_map
+        biome = np.full((self.height, self.width), 3, dtype=int)  # Grassland default
+        biome[(p > 800)] = 4
+        biome[(t > 15) & (p < 800)] = 7
+        biome[(t > 25) & (p < 500)] = 6
+        biome[(t > 20) & (p > 2000)] = 5
+        biome[(t < 5) & (p > 800)] = 2
+        biome[(t < -5)] = 1
+        biome[(h > 0.75)] = 8
+        biome[(h < 0.25)] = 0
+        return biome
     
     def _calculate_fertility(self) -> np.ndarray:
-        """Fertilidad basada en bioma, altura y ríos"""
-        fertility = np.zeros((self.height, self.width))
-        
-        # Fertilidad base por bioma
-        biome_fertility = {
-            0: 0.0,   # Océano
-            1: 0.1,   # Tundra
-            2: 0.3,   # Taiga
-            3: 0.8,   # Pradera
-            4: 0.7,   # Bosque templado
-            5: 0.9,   # Selva
-            6: 0.1,   # Desierto
-            7: 0.6,   # Sabana
-            8: 0.2    # Montaña
-        }
-        
-        for y in range(self.height):
-            for x in range(self.width):
-                biome = self.biome_map[y, x]
-                fertility[y, x] = biome_fertility.get(biome, 0.5)
-        
-        return fertility
+        """Fertilidad vectorizada basada en bioma."""
+        lut = np.array([0.0, 0.1, 0.3, 0.8, 0.7, 0.9, 0.1, 0.6, 0.2], dtype=float)
+        return lut[self.biome_map].copy()
     
     def generate_rivers(self):
         """Genera ríos realistas desde montañas"""
@@ -626,12 +558,19 @@ class GeologicalManager:
         self.height = height
         self.geosphere = geosphere
         self.active_events = []
+        self.events_in_interval = 0
         
     def update(self, timestep: int):
         """Verifica y genera eventos geológicos"""
         if random.random() < Config.GEOLOGICAL_EVENT_PROBABILITY:
             event_type = random.choice(list(GeologicalEvent))
             self._trigger_event(event_type, timestep)
+            self.events_in_interval += 1
+    
+    def consume_interval_events(self) -> int:
+        count = self.events_in_interval
+        self.events_in_interval = 0
+        return count
     
     def _trigger_event(self, event_type: GeologicalEvent, timestep: int):
         """Dispara un evento geológico"""
@@ -641,12 +580,12 @@ class GeologicalManager:
         if event_type == GeologicalEvent.EARTHQUAKE:
             magnitude = random.uniform(4.0, 8.0)
             self._simulate_earthquake(epicenter_y, epicenter_x, magnitude)
-        
         elif event_type == GeologicalEvent.VOLCANO:
             self._simulate_volcano(epicenter_y, epicenter_x)
-        
         elif event_type == GeologicalEvent.TSUNAMI:
             self._simulate_tsunami(epicenter_y, epicenter_x)
+        elif event_type == GeologicalEvent.GLACIATION:
+            self._simulate_glaciation()
         
         self.active_events.append({
             'type': event_type.value,
@@ -655,7 +594,6 @@ class GeologicalManager:
         })
     
     def _simulate_earthquake(self, y: int, x: int, magnitude: float):
-        """Simula terremoto con daño radial"""
         radius = int(magnitude * 5)
         for dy in range(-radius, radius + 1):
             for dx in range(-radius, radius + 1):
@@ -664,11 +602,11 @@ class GeologicalManager:
                     dist = np.sqrt(dy**2 + dx**2)
                     if dist < radius:
                         damage = magnitude / (1 + dist)
-                        self.geosphere.heightmap[ny, nx] += random.uniform(-0.01, 0.01) * damage
+                        self.geosphere.heightmap[ny, nx] = np.clip(
+                            self.geosphere.heightmap[ny, nx] + random.uniform(-0.01, 0.01) * damage, 0.0, 1.0
+                        )
     
     def _simulate_volcano(self, y: int, x: int):
-        """Simula erupción volcánica"""
-        # Crear montaña volcánica
         radius = 10
         for dy in range(-radius, radius + 1):
             for dx in range(-radius, radius + 1):
@@ -677,8 +615,15 @@ class GeologicalManager:
                     dist = np.sqrt(dy**2 + dx**2)
                     if dist < radius:
                         elevation_increase = (radius - dist) / radius * 0.3
-                        self.geosphere.heightmap[ny, nx] += elevation_increase
-                        self.geosphere.fertility_map[ny, nx] *= 0.1  # Lava destruye fertilidad
+                        self.geosphere.heightmap[ny, nx] = np.clip(
+                            self.geosphere.heightmap[ny, nx] + elevation_increase, 0.0, 1.0
+                        )
+                        self.geosphere.fertility_map[ny, nx] *= 0.1
+
+    def _simulate_glaciation(self):
+        """Enfría globalmente el mapa de temperatura."""
+        self.geosphere.temperature_map -= 1.5
+        self.geosphere.fertility_map = np.clip(self.geosphere.fertility_map * 0.95, 0.0, 1.0)
     
     def _simulate_tsunami(self, y: int, x: int):
         """Simula tsunami en zonas costeras"""
@@ -1173,16 +1118,20 @@ class DiplomacyManager:
         tendency1 = civ1.get_diplomatic_tendency(agents)
         tendency2 = civ2.get_diplomatic_tendency(agents)
         
-        # Modificar umbral de guerra según líderes agresivos
+        # Transiciones diplomáticas realistas (NEUTRAL -> HOSTILE/TRADE -> WAR/ALLIANCE)
         war_threshold = Config.WAR_DECLARATION_THRESHOLD
         if tendency1 < -0.5 and tendency2 < -0.5:
             war_threshold *= 1.5
         
-        # Probabilidad de guerra
-        if current_relation == DiplomacyRelation.HOSTILE and random.random() < war_threshold * proximity_factor:
+        if current_relation == DiplomacyRelation.NEUTRAL:
+            if competition > 0.2 or (tendency1 + tendency2 < -0.6 and random.random() < 0.2):
+                civ1.relations[civ2_id] = DiplomacyRelation.HOSTILE
+                civ2.relations[civ1_id] = DiplomacyRelation.HOSTILE
+            elif random.random() < 0.15 * proximity_factor:
+                self.establish_trade_route(civ1_id, civ2_id, timestep)
+                civ2.relations[civ1_id] = DiplomacyRelation.TRADE
+        elif current_relation == DiplomacyRelation.HOSTILE and random.random() < war_threshold * proximity_factor:
             self._declare_war(civ1_id, civ2_id, timestep)
-        
-        # Probabilidad de alianza
         elif current_relation == DiplomacyRelation.TRADE and random.random() < Config.ALLIANCE_TRUST_THRESHOLD:
             self._form_alliance(civ1_id, civ2_id, timestep)
     
@@ -1395,42 +1344,40 @@ class OptimizedSimulationEngine:
     Motor principal con optimizaciones críticas
     """
     
-    def __init__(self, num_agents: int = 1000):
-        np.random.seed(Config.SIMULATION_SEED)
-        random.seed(Config.SIMULATION_SEED)
+    def __init__(
+        self,
+        num_agents: int = 1000,
+        world_width: int = Config.WORLD_WIDTH,
+        world_height: int = Config.WORLD_HEIGHT,
+        seed: int = Config.SIMULATION_SEED,
+    ):
+        np.random.seed(seed)
+        random.seed(seed)
         
+        self.world_width = world_width
+        self.world_height = world_height
         self.timestep = 0
+        self._next_agent_id = num_agents
         
-        # USAR GEOSFERA MEJORADA (del artifact anterior)
         print("Generando terreno realista...")
-        self.geosphere = ImprovedGeosphere(Config.WORLD_WIDTH, Config.WORLD_HEIGHT)
+        self.geosphere = ImprovedGeosphere(world_width, world_height, seed=seed)
+        self.spatial_grid = SpatialGrid(world_width, world_height)
         
-        # Grid espacial para optimización
-        self.spatial_grid = SpatialGrid(Config.WORLD_WIDTH, Config.WORLD_HEIGHT)
-        
-        # Sistemas
-        self.climate_manager = ClimateManager(Config.WORLD_WIDTH, Config.WORLD_HEIGHT, 
-                                             self.geosphere)
-        self.geological_manager = GeologicalManager(Config.WORLD_WIDTH, Config.WORLD_HEIGHT, 
-                                                     self.geosphere)
-        self.resource_manager = ResourceManager(Config.WORLD_WIDTH, Config.WORLD_HEIGHT)
-        self.ecosystem_manager = EcosystemManager(Config.WORLD_WIDTH, Config.WORLD_HEIGHT)
+        self.climate_manager = ClimateManager(world_width, world_height, self.geosphere)
+        self.geological_manager = GeologicalManager(world_width, world_height, self.geosphere)
+        self.resource_manager = ResourceManager(world_width, world_height)
+        self.ecosystem_manager = EcosystemManager(world_width, world_height)
         self.diplomacy_manager = DiplomacyManager()
         self.technology_manager = TechnologyManager()
         self.religion_manager = ReligionManager()
         
-        # NUEVO: Sistema de expansión territorial
         self.territory_system = TerritoryExpansionSystem(self.geosphere)
-        
-        # NUEVO: Sistema de actualización incremental
         self.update_schedule = IncrementalUpdateSystem()
         
-        # Agentes
         self.agents: Dict[str, Agent] = {}
         self._initialize_agents_smart(num_agents)
         self._initialize_civilizations()
         
-        # Métricas
         self.metrics_history = []
         self.demographic_data = []
         self.migration_matrix = np.zeros((9, 9))
@@ -1525,8 +1472,10 @@ class OptimizedSimulationEngine:
         if self.update_schedule.should_update_demography():
             self._update_demography_optimized()
         
-        # 2. Recursos (siempre)
+        # 2. Recursos y ecosistema renovable
         if self.update_schedule.should_update_resources():
+            self.resource_manager.update(self.geosphere, self.climate_manager)
+            self.ecosystem_manager.update(self.agents, self.timestep)
             self._process_resource_gathering_batch()
         
         # 3. Clima (cada 5 turnos)
@@ -1588,15 +1537,16 @@ class OptimizedSimulationEngine:
                 dead_agents.append(agent.id)
                 continue
             
-            # Natalidad
-            if agent.can_reproduce() and random.random() < Config.BIRTH_RATE_BASE:
+            # Natalidad con ID estrictamente monotónico (evita colisión con fallecidos)
+            if agent.can_reproduce() and len(self.agents) + len(new_agents) < Config.MAX_AGENTS and random.random() < Config.BIRTH_RATE_BASE:
                 new_agent = Agent(
-                    id=f"agent_{len(self.agents) + len(new_agents):06d}",
+                    id=f"agent_{self._next_agent_id:06d}",
                     location=agent.location,
                     civilization_id=agent.civilization_id,
                     age=0,
                     wealth=agent.wealth * 0.1
                 )
+                self._next_agent_id += 1
                 new_agents.append(new_agent)
         
         # Remover muertos
@@ -1655,15 +1605,15 @@ class OptimizedSimulationEngine:
             multipliers = agent.get_resource_multiplier()
             for resource_type, amount in gathered.items():
                 bonus = multipliers.get(resource_type, 1.0)
-                agent.resources[resource_type] = agent.resources.get(resource_type, 0) + amount * bonus
+                gained = amount * bonus
+                agent.resources[resource_type] = agent.resources.get(resource_type, 0) + gained
+            agent.wealth += gathered.get(ResourceType.FOOD, 0) * 0.25 + gathered.get(ResourceType.WOOD, 0) * 0.15
             
-            # Consumo de comida
-            agent.resources[ResourceType.FOOD] = max(0, 
-                agent.resources.get(ResourceType.FOOD, 0) - 2)
+            agent.update_needs(self.climate_manager.weather_condition, self.geosphere.river_map[y, x] > 0)
             
             # Actualizar salud según comida disponible
             if agent.resources.get(ResourceType.FOOD, 0) < 5:
-                agent.health -= 0.05
+                agent.health = max(0.0, agent.health - 0.05)
             else:
                 agent.health = min(1.0, agent.health + 0.02)
     
@@ -1676,24 +1626,21 @@ class OptimizedSimulationEngine:
         for agent in sample:
             y, x = agent.location
             
-            # Factores de migración
+            # Factores de migración (OR lógico, sin sobrescribir factores previos)
             should_migrate = False
             
-            # Clima adverso
             if self.climate_manager.drought_map[y, x] > 0.5:
-                should_migrate = random.random() < 0.4
+                should_migrate = should_migrate or (random.random() < 0.4)
             elif self.climate_manager.flood_map[y, x] > 0.5:
-                should_migrate = random.random() < 0.6
+                should_migrate = should_migrate or (random.random() < 0.6)
             
-            # Guerra
             if agent.civilization_id:
                 civ = self.diplomacy_manager.civilizations.get(agent.civilization_id)
                 if civ and len(civ.at_war_with) > 0:
-                    should_migrate = random.random() < 0.3
+                    should_migrate = should_migrate or (random.random() < 0.3)
             
-            # Baja fertilidad
             if self.geosphere.fertility_map[y, x] < 0.2:
-                should_migrate = random.random() < 0.2
+                should_migrate = should_migrate or (random.random() < 0.2)
             
             if should_migrate:
                 old_biome = self.geosphere.biome_map[y, x]
@@ -1770,63 +1717,108 @@ class OptimizedSimulationEngine:
         self.religion_manager.spread_religion(self.diplomacy_manager.civilizations)
     
     def _collect_extended_metrics(self):
-        """Recopila métricas (simplificado para rendimiento)"""
+        """Recopila métricas completas incluyendo extinción (población 0), eras y satisfacción."""
+        avg_forest = float(np.mean(self.resource_manager.forest_density))
+        avg_soil = float(np.mean(self.resource_manager.soil_quality))
+        geo_step_events = self.geological_manager.consume_interval_events()
+        num_wars = len(self.diplomacy_manager.wars_active)
+        num_alliances = len(self.diplomacy_manager.treaties)
+        num_religions = len(self.religion_manager.religions)
+
         if not self.agents:
+            self.metrics_history.append({
+                'timestep': self.timestep,
+                'population': 0,
+                'avg_age': 0.0,
+                'births': 0,
+                'young_population': 0,
+                'working_age_population': 0,
+                'elderly_population': 0,
+                'total_food': 0.0,
+                'food_supply_demand_ratio': 0.0,
+                'avg_wealth': 0.0,
+                'avg_health': 0.0,
+                'avg_satisfaction': 0.0,
+                'forest_coverage': avg_forest,
+                'soil_quality': avg_soil,
+                'most_attractive_biome': 0,
+                'num_civilizations': len(self.diplomacy_manager.civilizations),
+                'active_wars': num_wars,
+                'war_intensity_index': 0.0,
+                'alliances': num_alliances,
+                'total_technologies': sum(len(c.discovered_technologies) for c in self.diplomacy_manager.civilizations.values()),
+                'stone_age_pct': 0.0,
+                'bronze_age_pct': 0.0,
+                'iron_age_pct': 0.0,
+                'classical_age_pct': 0.0,
+                'medieval_age_pct': 0.0,
+                'num_religions': num_religions,
+                'dominant_religion_influence_pct': 0.0,
+                'current_season': self.climate_manager.current_season.value,
+                'geological_events': geo_step_events,
+            })
             return
         
         agent_list = list(self.agents.values())
-        
-        # Métricas básicas
         ages = [a.age for a in agent_list]
         births_this_turn = sum(1 for a in agent_list if a.age == 0)
-        
-        # Recursos
         total_food = sum(a.resources.get(ResourceType.FOOD, 0) for a in agent_list)
         food_demand = len(agent_list) * 2
         
-        # Ecología
-        avg_forest = np.mean(self.resource_manager.forest_density)
-        avg_soil = np.mean(self.resource_manager.soil_quality)
+        num_civs = max(1, len(self.diplomacy_manager.civilizations))
+        era_counts = {era: 0 for era in TechnologyEra}
+        total_techs = 0
+        for civ in self.diplomacy_manager.civilizations.values():
+            total_techs += len(civ.discovered_technologies)
+            era_counts[civ.current_era] += 1
         
-        # Civilizaciones
-        num_wars = len(self.diplomacy_manager.wars_active)
-        num_alliances = len(self.diplomacy_manager.treaties)
+        war_intensity_index = 0.0
+        for war in self.diplomacy_manager.wars_active:
+            c1 = self.diplomacy_manager.civilizations.get(war['civilizations'][0])
+            c2 = self.diplomacy_manager.civilizations.get(war['civilizations'][1])
+            if c1 and c2:
+                war_intensity_index += c1.military_strength + c2.military_strength
+
+        dominant_religion_pct = 0.0
+        if self.religion_manager.religions:
+            max_fol = max(r.followers for r in self.religion_manager.religions.values())
+            dominant_religion_pct = (max_fol / max(1, len(agent_list))) * 100.0
         
-        total_techs = sum(len(civ.discovered_technologies) 
-                         for civ in self.diplomacy_manager.civilizations.values())
-        
-        num_religions = len(self.religion_manager.religions)
+        satisfactions = [a.get_satisfaction() for a in agent_list[:100]]
+        avg_satisfaction = float(np.mean(satisfactions)) if satisfactions else 0.0
+        biome_totals = self.migration_matrix.sum(axis=0)
+        most_attractive_biome = int(np.argmax(biome_totals)) if biome_totals.sum() > 0 else 0
         
         metrics = {
             'timestep': self.timestep,
             'population': len(self.agents),
-            'avg_age': np.mean(ages) if ages else 0,
+            'avg_age': float(np.mean(ages)),
             'births': births_this_turn,
             'young_population': sum(1 for age in ages if age < 18),
             'working_age_population': sum(1 for age in ages if 18 <= age < 60),
             'elderly_population': sum(1 for age in ages if age >= 60),
             'total_food': total_food,
             'food_supply_demand_ratio': total_food / max(food_demand, 1),
-            'avg_wealth': np.mean([a.wealth for a in agent_list]) if agent_list else 0,
-            'avg_health': np.mean([a.health for a in agent_list]) if agent_list else 0,
-            'avg_satisfaction': 0.0,
+            'avg_wealth': float(np.mean([a.wealth for a in agent_list])),
+            'avg_health': float(np.mean([a.health for a in agent_list])),
+            'avg_satisfaction': avg_satisfaction,
             'forest_coverage': avg_forest,
             'soil_quality': avg_soil,
-            'most_attractive_biome': 0,
+            'most_attractive_biome': most_attractive_biome,
             'num_civilizations': len(self.diplomacy_manager.civilizations),
             'active_wars': num_wars,
-            'war_intensity_index': 0,
+            'war_intensity_index': war_intensity_index,
             'alliances': num_alliances,
             'total_technologies': total_techs,
-            'stone_age_pct': 100.0,
-            'bronze_age_pct': 0.0,
-            'iron_age_pct': 0.0,
-            'classical_age_pct': 0.0,
-            'medieval_age_pct': 0.0,
+            'stone_age_pct': era_counts[TechnologyEra.STONE_AGE] / num_civs * 100.0,
+            'bronze_age_pct': era_counts[TechnologyEra.BRONZE_AGE] / num_civs * 100.0,
+            'iron_age_pct': era_counts[TechnologyEra.IRON_AGE] / num_civs * 100.0,
+            'classical_age_pct': era_counts[TechnologyEra.CLASSICAL_AGE] / num_civs * 100.0,
+            'medieval_age_pct': era_counts[TechnologyEra.MEDIEVAL_AGE] / num_civs * 100.0,
             'num_religions': num_religions,
-            'dominant_religion_influence_pct': 0.0,
+            'dominant_religion_influence_pct': dominant_religion_pct,
             'current_season': self.climate_manager.current_season.value,
-            'geological_events': len(self.geological_manager.active_events)
+            'geological_events': geo_step_events,
         }
         
         self.metrics_history.append(metrics)
@@ -2211,15 +2203,16 @@ class ExtendedSimulationEngine:
                 del self.agents[agent.id]
                 continue
             
-            # Natalidad
-            if agent.can_reproduce() and random.random() < Config.BIRTH_RATE_BASE:
+            # Natalidad con ID estrictamente monotónico (evita colisión con fallecidos)
+            if agent.can_reproduce() and len(self.agents) + len(new_agents) < Config.MAX_AGENTS and random.random() < Config.BIRTH_RATE_BASE:
                 new_agent = Agent(
-                    id=f"agent_{len(self.agents) + len(new_agents):06d}",
+                    id=f"agent_{self._next_agent_id:06d}",
                     location=agent.location,
                     civilization_id=agent.civilization_id,
                     age=0,
                     wealth=agent.wealth * 0.1
                 )
+                self._next_agent_id += 1
                 new_agents.append(new_agent)
         
         # Añadir nuevos agentes
@@ -2473,17 +2466,16 @@ class ExtendedSimulationEngine:
 # VISUALIZADOR EXTENDIDO
 # ==============================================================================
 
-import matplotlib.pyplot as plt
-from matplotlib.gridspec import GridSpec
-
 class ExtendedVisualizer:
     """Visualizador con nuevos gráficos"""
     
-    def __init__(self, sim: ExtendedSimulationEngine):
+    def __init__(self, sim: OptimizedSimulationEngine):
         self.sim = sim
     
-    def plot_demographic_pyramid(self, save_path: Optional[str] = None):
+    def plot_demographic_pyramid(self, save_path: Optional[str] = None, show: bool = False):
         """Pirámide poblacional"""
+        if not MATPLOTLIB_AVAILABLE:
+            return
         ages = [a.age for a in self.sim.agents.values()]
         
         fig, ax = plt.subplots(figsize=(10, 8))
@@ -2495,11 +2487,15 @@ class ExtendedVisualizer:
         
         if save_path:
             plt.savefig(save_path, dpi=150)
-        else:
+        if show:
             plt.show()
+        else:
+            plt.close(fig)
     
-    def plot_migration_heatmap(self, save_path: Optional[str] = None):
+    def plot_migration_heatmap(self, save_path: Optional[str] = None, show: bool = False):
         """Matriz de migraciones entre biomas"""
+        if not MATPLOTLIB_AVAILABLE:
+            return
         fig, ax = plt.subplots(figsize=(10, 8))
         
         im = ax.imshow(self.sim.migration_matrix, cmap='YlOrRd', aspect='auto')
@@ -2511,8 +2507,10 @@ class ExtendedVisualizer:
         
         if save_path:
             plt.savefig(save_path, dpi=150)
-        else:
+        if show:
             plt.show()
+        else:
+            plt.close(fig)
     
     def plot_extended_dashboard(self, save_path: Optional[str] = None):
         """Dashboard completo extendido con TODAS las métricas"""
@@ -3084,17 +3082,9 @@ class SpatialVisualizer:
     
     # Métodos auxiliares
     def _biome_map_to_rgb(self) -> np.ndarray:
-        """Convierte mapa de biomas a RGB"""
-        height, width = self.sim.geosphere.biome_map.shape
-        rgb = np.zeros((height, width, 3))
-        
-        for y in range(height):
-            for x in range(width):
-                biome_id = self.sim.geosphere.biome_map[y, x]
-                color_hex = list(self.biome_colors.values())[biome_id]
-                rgb[y, x] = self._hex_to_rgb(color_hex)
-        
-        return rgb / 255.0
+        """Convierte mapa de biomas a RGB de forma vectorizada."""
+        lut = np.array([self._hex_to_rgb(self.biome_colors[i]) for i in range(9)], dtype=float)
+        return lut[self.sim.geosphere.biome_map] / 255.0
     
     def _hex_to_rgb(self, hex_color: str) -> np.ndarray:
         """Convierte color hexadecimal a RGB"""
@@ -3152,37 +3142,25 @@ class SpatialVisualizer:
 # FUNCIONES DE DEMOSTRACIÓN
 # ==============================================================================
 
-def run_extended_simulation(num_agents: int = 500, num_steps: int = 100):
+def run_extended_simulation(num_agents: int = 500, num_steps: int = 100, output_dir: str = ".", seed: int = Config.SIMULATION_SEED):
     """Ejecuta simulación extendida completa"""
     print("=" * 80)
     print("SIMULADOR DE CIVILIZACIONES EXTENDIDO V2.0")
     print("=" * 80)
-    print("\nCaracterísticas:")
-    print("  ✓ Clima dinámico con estaciones")
-    print("  ✓ Eventos geológicos (terremotos, volcanes, tsunamis)")
-    print("  ✓ Ciclos de recursos renovables")
-    print("  ✓ Ecosistemas vivos con fauna y plagas")
-    print("  ✓ Migraciones poblacionales")
-    print("  ✓ Diplomacia (guerras, alianzas, comercio)")
-    print("  ✓ Evolución tecnológica por eras")
-    print("  ✓ Demografía detallada")
-    print("  ✓ Religiones organizadas")
-    print("=" * 80)
     
-    # Crear simulación
-    sim = OptimizedSimulationEngine(num_agents=num_agents)  # ✅ Optimizada
+    sim = OptimizedSimulationEngine(num_agents=num_agents, seed=seed)
     
-    # Ejecutar
     print(f"\nEjecutando {num_steps} timesteps...")
-    for i in range(num_steps):
+    for _ in range(num_steps):
         sim.run_step()
     
-    # Resultados
     print("\n" + "=" * 80)
     print("RESUMEN FINAL")
     print("=" * 80)
     
-    df = sim.export_metrics()
+    out_path = Path(output_dir)
+    out_path.mkdir(parents=True, exist_ok=True)
+    df = sim.export_metrics(filename=str(out_path / "metrics.csv"))
     
     if df is not None:
         print(f"\nPoblación final: {df['population'].iloc[-1]:,}")
@@ -3197,38 +3175,34 @@ def run_extended_simulation(num_agents: int = 500, num_steps: int = 100):
     
     return sim, df
 
-def run_with_extended_visualization(num_agents: int = 500, num_steps: int = 100):
-    """Ejecuta con visualizaciones extendidas"""
+def run_with_extended_visualization(num_agents: int = 500, num_steps: int = 100, output_dir: str = ".", seed: int = Config.SIMULATION_SEED):
+    """Ejecuta con visualizaciones extendidas guardando en output_dir."""
     print("\nMODO: Visualización Extendida\n")
     
-    sim = OptimizedSimulationEngine(num_agents=num_agents)  # ✅ Optimizada
+    sim = OptimizedSimulationEngine(num_agents=num_agents, seed=seed)
     viz = ExtendedVisualizer(sim)
-    spatial_viz = SpatialVisualizer(sim)  # NUEVO
+    spatial_viz = SpatialVisualizer(sim)
     
-    # Ejecutar simulación
-    for i in range(num_steps):
+    for _ in range(num_steps):
         sim.run_step()
         
-    # Visualizaciones finales
-    print("\nGenerando visualizaciones finales...")
-    
-    # Temporales
-    viz.plot_extended_dashboard(save_path='final_dashboard.png')
-    viz.plot_demographic_pyramid(save_path='demographic_pyramid.png')
-    viz.plot_migration_heatmap(save_path='migration_heatmap.png')
-    viz.plot_wealth_vs_health_scatter(save_path='wealth_vs_health.png')
-    viz.plot_climate_events_timeline(save_path='climate_timeline.png')
-    viz.plot_technology_tree_progress(save_path='tech_progress.png')
-    viz.plot_diplomatic_network(save_path='diplomatic_network.png')
-    
-    # Espaciales (NUEVO)
-    spatial_viz.plot_complete_spatial_dashboard(save_path='final_spatial_dashboard.png')
-    spatial_viz.plot_civilization_control_map(save_path='territorial_control.png')
-    spatial_viz.plot_agent_density_heatmap(save_path='population_density.png')
-    spatial_viz.plot_environmental_stress_map(save_path='environmental_stress.png')
-    spatial_viz.plot_religious_influence_map(save_path='religious_influence.png')
-    
-    print("\nTodas las visualizaciones guardadas!")
+    if MATPLOTLIB_AVAILABLE:
+        out_path = Path(output_dir)
+        out_path.mkdir(parents=True, exist_ok=True)
+        print("\nGenerando visualizaciones finales...")
+        viz.plot_extended_dashboard(save_path=str(out_path / 'final_dashboard.png'))
+        viz.plot_demographic_pyramid(save_path=str(out_path / 'demographic_pyramid.png'))
+        viz.plot_migration_heatmap(save_path=str(out_path / 'migration_heatmap.png'))
+        viz.plot_wealth_vs_health_scatter(save_path=str(out_path / 'wealth_vs_health.png'))
+        viz.plot_climate_events_timeline(save_path=str(out_path / 'climate_timeline.png'))
+        viz.plot_technology_tree_progress(save_path=str(out_path / 'tech_progress.png'))
+        viz.plot_diplomatic_network(save_path=str(out_path / 'diplomatic_network.png'))
+        spatial_viz.plot_complete_spatial_dashboard(save_path=str(out_path / 'final_spatial_dashboard.png'))
+        spatial_viz.plot_civilization_control_map(save_path=str(out_path / 'territorial_control.png'))
+        spatial_viz.plot_agent_density_heatmap(save_path=str(out_path / 'population_density.png'))
+        spatial_viz.plot_environmental_stress_map(save_path=str(out_path / 'environmental_stress.png'))
+        spatial_viz.plot_religious_influence_map(save_path=str(out_path / 'religious_influence.png'))
+        print("\nTodas las visualizaciones guardadas!")
     
     return sim, viz, spatial_viz
 
@@ -3301,13 +3275,18 @@ def interactive_menu_extended():
 # ==============================================================================
 
 if __name__ == "__main__":
-    # Menú interactivo
-    interactive_menu_extended()
-    
-    # O ejecutar directamente:
-    # sim, df = run_extended_simulation(num_agents=500, num_steps=100)
-    # sim, viz, spatial_viz = run_with_extended_visualization(num_agents=500, num_steps=100)
-    
-    # O ejecutar directamente:
-    # sim, df = run_extended_simulation(num_agents=500, num_steps=100)
-    # sim, viz = run_with_extended_visualization(num_agents=500, num_steps=100)
+    parser = argparse.ArgumentParser(description="Procedural Civilization Evolutionary Simulator v2.0")
+    parser.add_argument("--agents", type=int, default=500)
+    parser.add_argument("--steps", type=int, default=100)
+    parser.add_argument("--seed", type=int, default=Config.SIMULATION_SEED)
+    parser.add_argument("--output-dir", default="Resultados")
+    parser.add_argument("--no-plots", action="store_true")
+    parser.add_argument("--interactive", action="store_true")
+    args = parser.parse_args()
+
+    if args.interactive:
+        interactive_menu_extended()
+    elif args.no_plots:
+        run_extended_simulation(num_agents=args.agents, num_steps=args.steps, output_dir=args.output_dir, seed=args.seed)
+    else:
+        run_with_extended_visualization(num_agents=args.agents, num_steps=args.steps, output_dir=args.output_dir, seed=args.seed)

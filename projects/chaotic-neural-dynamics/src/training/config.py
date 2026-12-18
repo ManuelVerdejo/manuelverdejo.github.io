@@ -129,13 +129,15 @@ class TrainingConfig:
     
     def save_yaml(self, filepath: str):
         """Save configuration to YAML file"""
-        os.makedirs(os.path.dirname(filepath), exist_ok=True)
+        os.makedirs(os.path.dirname(filepath) or '.', exist_ok=True)
         
+        system_dict = dict(vars(self.system))
+        system_dict['t_span'] = list(self.system.t_span)
         config_dict = {
-            'system': vars(self.system),
-            'data': vars(self.data),
-            'autoencoder': vars(self.autoencoder),
-            'neural_ode': vars(self.neural_ode),
+            'system': system_dict,
+            'data': dict(vars(self.data)),
+            'autoencoder': dict(vars(self.autoencoder)),
+            'neural_ode': dict(vars(self.neural_ode)),
             'experiment_name': self.experiment_name,
             'use_wandb': self.use_wandb,
             'wandb_project': self.wandb_project,
@@ -154,7 +156,10 @@ class TrainingConfig:
         with open(filepath, 'r') as f:
             config_dict = yaml.safe_load(f)
         
-        system = SystemConfig(**config_dict['system'])
+        system_cfg = dict(config_dict['system'])
+        if 't_span' in system_cfg and system_cfg['t_span'] is not None:
+            system_cfg['t_span'] = tuple(float(x) for x in system_cfg['t_span'])
+        system = SystemConfig(**system_cfg)
         data = DataConfig(**config_dict['data'])
         autoencoder = AutoencoderConfig(**config_dict['autoencoder'])
         neural_ode = NeuralODEConfig(**config_dict['neural_ode'])
@@ -229,6 +234,7 @@ def get_quick_test_config() -> TrainingConfig:
     )
     config.data.n_trajectories_train = 100
     config.data.n_trajectories_val = 20
+    config.data.n_trajectories_test = 20
     config.autoencoder.epochs = 5
     config.neural_ode.epochs = 5
     return config

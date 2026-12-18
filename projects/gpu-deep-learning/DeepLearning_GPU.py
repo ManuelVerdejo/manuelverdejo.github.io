@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 Sistema Avanzado de Análisis No Supervisado con Deep Learning y Aceleración GPU
 ================================================================================
@@ -9,8 +11,8 @@ Autor: Manuel Verdejo García
 Versión: 2.0
 """
 
+import argparse
 import warnings
-warnings.filterwarnings('ignore')
 
 import numpy as np
 import pandas as pd
@@ -32,32 +34,53 @@ from sklearn.neighbors import NearestNeighbors
 from scipy.linalg import eigh
 from scipy.spatial.distance import cdist
 
-# Manifold Learning y Clustering Avanzado
+# Manifold Learning y Clustering Avanzado (opcionales en entornos mínimos/CI)
+try:
+    from umap import UMAP
+    UMAP_AVAILABLE = True
+except ImportError:
+    UMAP = None
+    UMAP_AVAILABLE = False
 
-from umap import UMAP  # <--- Esta es la forma más limpia y recomendable
-import hdbscan
+try:
+    import hdbscan
+    HDBSCAN_AVAILABLE = True
+except ImportError:
+    hdbscan = None
+    HDBSCAN_AVAILABLE = False
 
-# Deep Learning
-import torch
-import torch.nn as nn
-import torch.nn.functional as F
-from torch.utils.data import DataLoader, TensorDataset
-from torchvision import transforms
+# Deep Learning (opcional en entornos mínimos/CI)
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+    from torch.utils.data import DataLoader, TensorDataset
+    TORCH_AVAILABLE = True
+    _NNModuleBase = nn.Module
+except ImportError:
+    torch = None
+    nn = None
+    F = None
+    DataLoader = TensorDataset = None
+    TORCH_AVAILABLE = False
+    _NNModuleBase = object
 
-# Visualización
-import plotly.graph_objects as go
-import plotly.express as px
-from plotly.subplots import make_subplots
-import matplotlib.pyplot as plt
-import seaborn as sns
-import plotly.io as pio
-# Procesamiento de Audio (simulado para ejemplo)
-# import librosa  # Descomentar si se usa audio real
-# from pyAudioAnalysis import audioBasicIO, ShortTermFeatures
+try:
+    from torchvision import transforms
+except ImportError:
+    transforms = None
 
-# Procesamiento EEG (simulado para ejemplo)
-# import mne  # Descomentar si se usan señales EEG reales
-# from PyEEG import hfd, hjorth
+# Visualización (opcional en entornos mínimos/CI)
+try:
+    import plotly.graph_objects as go
+    import plotly.express as px
+    from plotly.subplots import make_subplots
+    PLOTLY_AVAILABLE = True
+except ImportError:
+    go = None
+    px = None
+    make_subplots = None
+    PLOTLY_AVAILABLE = False
 
 # Configuración de logging
 logging.basicConfig(
@@ -66,7 +89,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-pio.renderers.default = "browser" 
+
 # ============================================================================
 # CONFIGURACIÓN Y DATACLASSES
 # ============================================================================
@@ -74,7 +97,7 @@ pio.renderers.default = "browser"
 @dataclass
 class SystemConfig:
     """Configuración global del sistema"""
-    use_gpu: bool = torch.cuda.is_available()
+    use_gpu: bool = False
     n_jobs: int = -1
     random_state: int = 42
     verbose: bool = True
@@ -101,10 +124,14 @@ class SystemConfig:
     outlier_percentile: float = 95.0
     
     def __post_init__(self):
-        if self.use_gpu:
+        if self.use_gpu and TORCH_AVAILABLE and torch.cuda.is_available():
             logger.info(f"GPU disponible: {torch.cuda.get_device_name(0)}")
         else:
-            logger.info("Usando CPU")
+            if self.use_gpu:
+                logger.info("GPU solicitada pero no disponible; usando CPU")
+            else:
+                logger.info("Usando CPU")
+            self.use_gpu = False
 
 
 @dataclass
@@ -162,7 +189,8 @@ class ImageFeatureExtractor(FeatureExtractor):
         
         # PCA para reducción inicial de dimensionalidad
         if self.use_pca:
-            self.pca = PCA(n_components=min(self.n_components, data_flat.shape[1]))
+            n_comp = min(self.n_components, data_flat.shape[0], data_flat.shape[1])
+            self.pca = PCA(n_components=n_comp)
             features = self.pca.fit_transform(data_normalized)
             logger.info(f"PCA: Varianza explicada = {self.pca.explained_variance_ratio_.sum():.3f}")
         else:
@@ -180,11 +208,9 @@ class AudioFeatureExtractor(FeatureExtractor):
         
         Nota: Implementación simplificada. En producción, usar librosa.
         """
-        # Simulación de características de audio
         n_samples = data.shape[0]
-        
-        # Características simuladas: MFCCs (13), spectral features (5)
-        features = np.random.randn(n_samples, 18)
+        rng = np.random.default_rng(42)
+        features = rng.standard_normal((n_samples, 18))
         
         logger.info(f"Audio features extraídas: {features.shape[1]} características")
         return features
@@ -201,9 +227,8 @@ class BiometricFeatureExtractor(FeatureExtractor):
         Nota: Implementación simplificada. En producción, usar PyEEG/MNE.
         """
         n_samples = data.shape[0]
-        
-        # Características simuladas: HFD, Hjorth (2), Entropías (3)
-        features = np.random.randn(n_samples, 6)
+        rng = np.random.default_rng(42)
+        features = rng.standard_normal((n_samples, 6))
         
         logger.info(f"Biometric features extraídas: {features.shape[1]} características")
         return features
@@ -213,14 +238,18 @@ class BiometricFeatureExtractor(FeatureExtractor):
 # DEEP LEARNING: AUTOENCODERS Y CONTRASTIVE LEARNING
 # ============================================================================
 
-class ContrastiveAutoencoder(nn.Module):
+class ContrastiveAutoencoder(_NNModuleBase):
     """
     Autoencoder con capacidad de aprendizaje contrastivo
     Arquitectura profunda para generar embeddings discriminativos
     """
     
     def __init__(self, input_dim: int, latent_dim: int = 64, hidden_dims: List[int] = None):
+        if not TORCH_AVAILABLE:
+            raise ImportError("PyTorch es requerido para ContrastiveAutoencoder.")
         super().__init__()
+        if latent_dim < 2:
+            raise ValueError(f"latent_dim debe ser >= 2, recibido {latent_dim}")
         
         if hidden_dims is None:
             hidden_dims = [512, 256, 128]
@@ -256,10 +285,11 @@ class ContrastiveAutoencoder(nn.Module):
         self.decoder = nn.Sequential(*decoder_layers)
         
         # Projection head para contrastive learning
+        proj_dim = max(1, latent_dim // 2)
         self.projection = nn.Sequential(
             nn.Linear(latent_dim, latent_dim),
             nn.ReLU(),
-            nn.Linear(latent_dim, latent_dim // 2)
+            nn.Linear(latent_dim, proj_dim)
         )
         
     def encode(self, x: torch.Tensor) -> torch.Tensor:
@@ -278,36 +308,39 @@ class ContrastiveAutoencoder(nn.Module):
         return x_recon, z, proj
 
 
-class ContrastiveLoss(nn.Module):
-    """Pérdida contrastiva (SimCLR-style) para aprendizaje de representaciones"""
+class ContrastiveLoss(_NNModuleBase):
+    """Pérdida contrastiva NT-Xent (SimCLR) sobre pares de vistas aumentadas."""
     
     def __init__(self, temperature: float = 0.5):
+        if not TORCH_AVAILABLE:
+            raise ImportError("PyTorch es requerido para ContrastiveLoss.")
         super().__init__()
         self.temperature = temperature
         
-    def forward(self, projections: torch.Tensor) -> torch.Tensor:
+    def forward(self, proj_i: torch.Tensor, proj_j: Optional[torch.Tensor] = None) -> torch.Tensor:
         """
-        Calcula la pérdida contrastiva entre proyecciones
-        
-        Args:
-            projections: Tensor de forma (batch_size, projection_dim)
+        Calcula la pérdida NT-Xent entre dos vistas aumentadas del mismo batch.
         """
-        # Normalizar proyecciones
-        projections = F.normalize(projections, dim=1)
-        
-        # Calcular matriz de similitud
-        similarity_matrix = torch.matmul(projections, projections.T) / self.temperature
-        
-        # Crear máscaras para positivos y negativos
-        batch_size = projections.shape[0]
-        mask = torch.eye(batch_size, device=projections.device).bool()
-        
-        # Calcular pérdida contrastiva
-        exp_sim = torch.exp(similarity_matrix)
-        exp_sim = exp_sim.masked_fill(mask, 0)
-        
-        loss = -torch.log(exp_sim.sum(dim=1) / (exp_sim.sum(dim=1) + 1e-8))
-        return loss.mean()
+        if proj_j is None:
+            proj_j = proj_i
+        z_i = F.normalize(proj_i, dim=1)
+        z_j = F.normalize(proj_j, dim=1)
+        batch_size = z_i.shape[0]
+        if batch_size < 2:
+            return torch.tensor(0.0, device=z_i.device, dtype=z_i.dtype)
+
+        representations = torch.cat([z_i, z_j], dim=0)
+        similarity = torch.matmul(representations, representations.T) / self.temperature
+
+        n2 = 2 * batch_size
+        self_mask = torch.eye(n2, dtype=torch.bool, device=representations.device)
+        similarity = similarity.masked_fill(self_mask, -1e9)
+
+        labels = torch.cat([
+            torch.arange(batch_size, n2, device=representations.device),
+            torch.arange(0, batch_size, device=representations.device),
+        ], dim=0)
+        return F.cross_entropy(similarity, labels)
 
 
 class DeepEmbeddingLearner:
@@ -319,7 +352,10 @@ class DeepEmbeddingLearner:
     def __init__(self, config: SystemConfig):
         self.config = config
         self.model = None
-        self.device = torch.device('cuda' if config.use_gpu else 'cpu')
+        if TORCH_AVAILABLE:
+            self.device = torch.device('cuda' if config.use_gpu and torch.cuda.is_available() else 'cpu')
+        else:
+            self.device = 'cpu'
         self.scaler = RobustScaler()
         
     def train_autoencoder(
@@ -329,37 +365,35 @@ class DeepEmbeddingLearner:
     ) -> np.ndarray:
         """
         Entrena el autoencoder y retorna los embeddings
-        
-        Args:
-            data: Datos de entrada (n_samples, n_features)
-            use_contrastive: Si usar pérdida contrastiva además de reconstrucción
-        
-        Returns:
-            Embeddings del espacio latente (n_samples, latent_dim)
         """
+        if not TORCH_AVAILABLE:
+            raise ImportError("PyTorch es requerido para train_autoencoder.")
+        if len(data) < 2:
+            raise ValueError("Se requieren al menos 2 muestras para entrenar el autoencoder.")
         logger.info("Entrenando Deep Autoencoder con aprendizaje contrastivo...")
         
-        # Normalización robusta
+        torch.manual_seed(self.config.random_state)
+        rng = np.random.default_rng(self.config.random_state)
         data_scaled = self.scaler.fit_transform(data)
         
-        # Crear modelo
         input_dim = data_scaled.shape[1]
         self.model = ContrastiveAutoencoder(
             input_dim=input_dim,
             latent_dim=self.config.autoencoder_latent_dim
         ).to(self.device)
         
-        # Preparar datos
         tensor_data = torch.FloatTensor(data_scaled)
         dataset = TensorDataset(tensor_data)
+        eff_batch = min(self.config.batch_size, len(tensor_data))
+        drop_last = len(tensor_data) > eff_batch and (len(tensor_data) % eff_batch == 1)
         dataloader = DataLoader(
             dataset, 
-            batch_size=self.config.batch_size, 
+            batch_size=eff_batch, 
             shuffle=True,
+            drop_last=drop_last,
             num_workers=0
         )
         
-        # Optimizador y pérdidas
         optimizer = torch.optim.AdamW(
             self.model.parameters(), 
             lr=self.config.learning_rate,
@@ -367,15 +401,15 @@ class DeepEmbeddingLearner:
         )
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
             optimizer, 
-            T_max=self.config.autoencoder_epochs
+            T_max=max(1, self.config.autoencoder_epochs)
         )
         
         reconstruction_loss_fn = nn.MSELoss()
         contrastive_loss_fn = ContrastiveLoss() if use_contrastive else None
         
-        # Entrenamiento
         self.model.train()
         best_loss = float('inf')
+        best_state = {k: v.detach().cpu().clone() for k, v in self.model.state_dict().items()}
         patience = 10
         patience_counter = 0
         
@@ -386,22 +420,23 @@ class DeepEmbeddingLearner:
             
             for batch in dataloader:
                 x = batch[0].to(self.device)
+                if len(x) < 2:
+                    continue
                 
-                # Forward pass
                 x_recon, z, proj = self.model(x)
-                
-                # Pérdida de reconstrucción
                 recon_loss = reconstruction_loss_fn(x_recon, x)
                 
-                # Pérdida contrastiva (opcional)
                 if use_contrastive and contrastive_loss_fn is not None:
-                    contrast_loss = contrastive_loss_fn(proj)
+                    noise_1 = torch.randn_like(x) * 0.05
+                    noise_2 = torch.randn_like(x) * 0.05
+                    _, _, proj_1 = self.model(x + noise_1)
+                    _, _, proj_2 = self.model(x + noise_2)
+                    contrast_loss = contrastive_loss_fn(proj_1, proj_2)
                     total_loss = recon_loss + 0.1 * contrast_loss
                     epoch_contrast_loss += contrast_loss.item()
                 else:
                     total_loss = recon_loss
                 
-                # Backpropagation
                 optimizer.zero_grad()
                 total_loss.backward()
                 torch.nn.utils.clip_grad_norm_(self.model.parameters(), 1.0)
@@ -412,25 +447,27 @@ class DeepEmbeddingLearner:
             
             scheduler.step()
             
-            # Logging
-            avg_loss = epoch_loss / len(dataloader)
+            n_batches = max(1, len(dataloader))
+            avg_loss = epoch_loss / n_batches
             if (epoch + 1) % 10 == 0:
                 logger.info(
                     f"Epoch [{epoch+1}/{self.config.autoencoder_epochs}] "
                     f"Loss: {avg_loss:.4f} "
-                    f"Recon: {epoch_recon_loss/len(dataloader):.4f} "
-                    f"Contrast: {epoch_contrast_loss/len(dataloader):.4f}"
+                    f"Recon: {epoch_recon_loss/n_batches:.4f} "
+                    f"Contrast: {epoch_contrast_loss/n_batches:.4f}"
                 )
             
-            # Early stopping
             if avg_loss < best_loss:
                 best_loss = avg_loss
+                best_state = {k: v.detach().cpu().clone() for k, v in self.model.state_dict().items()}
                 patience_counter = 0
             else:
                 patience_counter += 1
                 if patience_counter >= patience:
                     logger.info(f"Early stopping en epoch {epoch+1}")
                     break
+        
+        self.model.load_state_dict({k: v.to(self.device) for k, v in best_state.items()})
         
         # Generar embeddings finales
         self.model.eval()
@@ -479,45 +516,48 @@ class ManifoldLearner:
         Returns:
             Mejores hiperparámetros encontrados
         """
+        if not UMAP_AVAILABLE:
+            raise ImportError("umap-learn es requerido para optimize_umap_params.")
         logger.info("Optimizando hiperparámetros de UMAP...")
         
         best_score = -1
         best_params = {}
+        max_nn = max(2, len(data) - 1)
+        low_nn = min(n_neighbors_range[0], max_nn)
+        high_nn = min(n_neighbors_range[1], max_nn)
         
-        n_neighbors_values = np.linspace(
-            n_neighbors_range[0], 
-            n_neighbors_range[1], 
-            n_trials, 
-            dtype=int
-        )
+        n_neighbors_values = np.unique(np.linspace(low_nn, high_nn, n_trials, dtype=int))
+        rng = np.random.default_rng(self.config.random_state)
         
         for n_neighbors in n_neighbors_values:
             reducer = UMAP(
-                n_neighbors=int(n_neighbors),
+                n_neighbors=max(2, int(n_neighbors)),
                 min_dist=self.config.umap_min_dist,
                 metric=self.config.umap_metric,
-                n_components=self.config.umap_n_components,
+                n_components=min(self.config.umap_n_components, data.shape[1]),
                 random_state=self.config.random_state,
                 verbose=False
             )
             
             embedding = reducer.fit_transform(data)
             
-            # Evaluar calidad usando silhouette score aproximado
-            # (usando una muestra para velocidad)
             sample_size = min(5000, len(embedding))
-            indices = np.random.choice(len(embedding), sample_size, replace=False)
+            indices = rng.choice(len(embedding), sample_size, replace=False)
             
-            # Clustering rápido para evaluación
             from sklearn.cluster import KMeans
-            kmeans = KMeans(n_clusters=10, random_state=42, n_init=10)
+            eval_k = min(10, len(indices) - 1)
+            if eval_k < 2:
+                continue
+            kmeans = KMeans(n_clusters=eval_k, random_state=self.config.random_state, n_init=10)
             labels = kmeans.fit_predict(embedding[indices])
+            if len(np.unique(labels)) < 2:
+                continue
             
             score = silhouette_score(embedding[indices], labels)
             
             if score > best_score:
                 best_score = score
-                best_params = {'n_neighbors': int(n_neighbors)}
+                best_params = {'n_neighbors': max(2, int(n_neighbors))}
         
         logger.info(f"Mejores parámetros UMAP: {best_params} (score: {best_score:.3f})")
         return best_params
@@ -529,19 +569,15 @@ class ManifoldLearner:
     ) -> np.ndarray:
         """
         Ajusta UMAP y transforma los datos
-        
-        Args:
-            data: Datos de alta dimensionalidad
-            optimize: Si optimizar hiperparámetros
-        
-        Returns:
-            Embedding de baja dimensión
         """
+        if not UMAP_AVAILABLE:
+            raise ImportError("umap-learn es requerido para ManifoldLearner.")
         params = {}
         if optimize:
             params = self.optimize_umap_params(data)
         
-        n_neighbors = params.get('n_neighbors', self.config.umap_n_neighbors)
+        n_neighbors = min(params.get('n_neighbors', self.config.umap_n_neighbors), max(2, len(data) - 1))
+        n_components = min(self.config.umap_n_components, data.shape[1])
         
         logger.info(f"Ejecutando UMAP con n_neighbors={n_neighbors}...")
         
@@ -549,7 +585,7 @@ class ManifoldLearner:
             n_neighbors=n_neighbors,
             min_dist=self.config.umap_min_dist,
             metric=self.config.umap_metric,
-            n_components=self.config.umap_n_components,
+            n_components=n_components,
             random_state=self.config.random_state,
             verbose=self.config.verbose
         )
@@ -586,7 +622,7 @@ class AdvancedClustering:
         """
         logger.info("Calculando heurística Eigengap...")
         
-        # Calcular Laplaciano normalizado
+        # Calcular Laplaciano normalizado simétrico L_sym = I - D^-1/2 A D^-1/2
         degree = np.sum(affinity_matrix, axis=1)
         degree_inv_sqrt = np.diag(1.0 / np.sqrt(degree + 1e-10))
         laplacian = np.eye(len(affinity_matrix)) - degree_inv_sqrt @ affinity_matrix @ degree_inv_sqrt
@@ -595,11 +631,12 @@ class AdvancedClustering:
         eigenvalues, _ = eigh(laplacian)
         eigenvalues = np.sort(eigenvalues)
         
-        # Calcular eigengaps
-        eigengaps = np.diff(eigenvalues[:max_k])
-        
-        # El óptimo es donde el gap es máximo
-        optimal_k = np.argmax(eigengaps) + 2  # +2 porque diff reduce en 1 y queremos el siguiente
+        # Calcular eigengaps ignorando lambda_1 - lambda_0 para exigir K >= 2
+        k_cap = min(max_k, len(eigenvalues))
+        if k_cap <= 2:
+            return 2
+        eigengaps = np.diff(eigenvalues[:k_cap])
+        optimal_k = int(np.argmax(eigengaps[1:]) + 2)
         
         logger.info(f"Eigengap sugiere K={optimal_k}")
         return optimal_k
@@ -677,39 +714,45 @@ class AdvancedClustering:
         """
         logger.info("Ejecutando MiniBatch K-means con optimización de K...")
         
-        best_score = -1
-        best_k = k_range[0]
+        best_score = -1.0
+        k_max = min(k_range[1], max(2, len(data) - 1))
+        k_min = min(k_range[0], k_max)
+        best_k = k_min
         best_labels = None
         
-        scores = []
-        k_values = range(k_range[0], k_range[1] + 1)
+        k_values = range(k_min, k_max + 1)
         
         for k in k_values:
             clusterer = MiniBatchKMeans(
                 n_clusters=k,
                 init='k-means++',
                 random_state=self.config.random_state,
-                batch_size=self.config.batch_size,
+                batch_size=min(self.config.batch_size, len(data)),
                 n_init=10
             )
             labels = clusterer.fit_predict(data)
+            if len(np.unique(labels)) < 2:
+                continue
             
-            # Silhouette score para selección
             score = silhouette_score(data, labels)
-            scores.append(score)
-            
             if score > best_score:
                 best_score = score
                 best_k = k
                 best_labels = labels
         
-        # Métricas finales
-        metrics = {
-            'silhouette': silhouette_score(data, best_labels),
-            'davies_bouldin': davies_bouldin_score(data, best_labels),
-            'calinski_harabasz': calinski_harabasz_score(data, best_labels),
-            'k_scores': dict(zip(k_values, scores))
-        }
+        if best_labels is None:
+            best_labels = np.zeros(len(data), dtype=int)
+            metrics = {
+                'silhouette': np.nan,
+                'davies_bouldin': np.nan,
+                'calinski_harabasz': np.nan,
+            }
+        else:
+            metrics = {
+                'silhouette': float(silhouette_score(data, best_labels)),
+                'davies_bouldin': float(davies_bouldin_score(data, best_labels)),
+                'calinski_harabasz': float(calinski_harabasz_score(data, best_labels)),
+            }
         
         logger.info(f"K-means: K óptimo={best_k}, Silhouette={best_score:.3f}")
         
@@ -724,13 +767,9 @@ class AdvancedClustering:
     def hdbscan_clustering(self, data: np.ndarray) -> ClusteringResults:
         """
         Ejecuta HDBSCAN con detección de outliers
-        
-        Args:
-            data: Datos de entrada
-        
-        Returns:
-            Resultados del clustering con scores GLOSH
         """
+        if not HDBSCAN_AVAILABLE:
+            raise ImportError("hdbscan es requerido para hdbscan_clustering.")
         logger.info("Ejecutando HDBSCAN con detección de outliers...")
         
         clusterer = hdbscan.HDBSCAN(
@@ -741,22 +780,26 @@ class AdvancedClustering:
         )
         
         labels = clusterer.fit_predict(data)
-        
-        # Obtener scores GLOSH
         outlier_scores = clusterer.outlier_scores_
         
-        # Métricas (excluyendo ruido -1)
         mask = labels != -1
-        if mask.sum() > 0:
+        unique_valid = set(labels[mask]) if mask.sum() > 0 else set()
+        if mask.sum() > 0 and len(unique_valid) >= 2:
             metrics = {
-                'silhouette': silhouette_score(data[mask], labels[mask]),
-                'davies_bouldin': davies_bouldin_score(data[mask], labels[mask]),
-                'calinski_harabasz': calinski_harabasz_score(data[mask], labels[mask]),
-                'n_outliers': (labels == -1).sum(),
-                'outlier_percentage': (labels == -1).sum() / len(labels) * 100
+                'silhouette': float(silhouette_score(data[mask], labels[mask])),
+                'davies_bouldin': float(davies_bouldin_score(data[mask], labels[mask])),
+                'calinski_harabasz': float(calinski_harabasz_score(data[mask], labels[mask])),
+                'n_outliers': int((labels == -1).sum()),
+                'outlier_percentage': float((labels == -1).sum() / len(labels) * 100)
             }
         else:
-            metrics = {'error': 'No se encontraron clusters válidos'}
+            metrics = {
+                'silhouette': np.nan,
+                'davies_bouldin': np.nan,
+                'calinski_harabasz': np.nan,
+                'n_outliers': int((labels == -1).sum()),
+                'outlier_percentage': float((labels == -1).sum() / len(labels) * 100),
+            }
         
         n_clusters = len(set(labels)) - (1 if -1 in labels else 0)
         
@@ -829,55 +872,53 @@ class ClusteringEvaluator:
             comparison.append(row)
         
         df = pd.DataFrame(comparison)
-        return df.sort_values('silhouette', ascending=False)
+        if 'silhouette' in df.columns:
+            return df.sort_values('silhouette', ascending=False, na_position='last')
+        return df
     
     @staticmethod
     def robustness_analysis(
         data: np.ndarray,
         clustering_fn: callable,
-        noise_levels: List[float] = [0.0, 0.1, 0.2, 0.3],
-        n_trials: int = 5
+        noise_levels: Optional[List[float]] = None,
+        n_trials: int = 5,
+        seed: int = 42
     ) -> Dict[str, Any]:
         """
         Analiza robustez del clustering frente al ruido
-        
-        Args:
-            data: Datos originales
-            clustering_fn: Función de clustering
-            noise_levels: Niveles de ruido a inyectar
-            n_trials: Número de repeticiones por nivel
-        
-        Returns:
-            Resultados de robustez
         """
+        if noise_levels is None:
+            noise_levels = [0.0, 0.1, 0.2, 0.3]
         logger.info("Realizando análisis de robustez...")
         
+        rng = np.random.default_rng(seed)
+        col_std = np.maximum(data.std(axis=0), 1e-8)
         results = {level: [] for level in noise_levels}
         
         for noise_level in noise_levels:
             for trial in range(n_trials):
-                # Inyectar ruido gaussiano
                 if noise_level > 0:
-                    noise = np.random.normal(0, noise_level * data.std(), data.shape)
+                    noise = rng.normal(0.0, noise_level * col_std, data.shape)
                     noisy_data = data + noise
                 else:
                     noisy_data = data
                 
-                # Ejecutar clustering
                 result = clustering_fn(noisy_data)
-                
-                # Guardar métricas
-                results[noise_level].append(result.metrics.get('silhouette', 0))
+                results[noise_level].append(result.metrics.get('silhouette', np.nan))
         
-        # Calcular estadísticas
         summary = {}
         for level in noise_levels:
-            summary[f'noise_{level}'] = {
-                'mean': np.mean(results[level]),
-                'std': np.std(results[level]),
-                'min': np.min(results[level]),
-                'max': np.max(results[level])
-            }
+            vals = np.asarray(results[level], dtype=float)
+            valid = vals[np.isfinite(vals)]
+            if len(valid) > 0:
+                summary[f'noise_{level}'] = {
+                    'mean': float(np.mean(valid)),
+                    'std': float(np.std(valid)),
+                    'min': float(np.min(valid)),
+                    'max': float(np.max(valid)),
+                }
+            else:
+                summary[f'noise_{level}'] = {'mean': np.nan, 'std': np.nan, 'min': np.nan, 'max': np.nan}
         
         return summary
 
@@ -910,11 +951,15 @@ class OutlierFilter:
         Returns:
             Datos limpios y máscara de outliers
         """
-        # Calcular umbral basado en percentil
-        threshold = np.percentile(outlier_scores, self.config.outlier_percentile)
+        scores = np.asarray(outlier_scores, dtype=float)
+        finite_scores = scores[np.isfinite(scores)]
+        if len(finite_scores) == 0:
+            self.outlier_mask = np.ones(len(data), dtype=bool)
+            return data, self.outlier_mask
+        threshold = float(np.nanpercentile(finite_scores, self.config.outlier_percentile))
         
         # Crear máscara (True = inlier, False = outlier)
-        self.outlier_mask = outlier_scores <= threshold
+        self.outlier_mask = np.where(np.isfinite(scores), scores <= threshold, True)
         
         n_outliers = (~self.outlier_mask).sum()
         logger.info(
@@ -1020,8 +1065,10 @@ class AdvancedVisualizer:
         Returns:
             Figura de Plotly
         """
-        threshold = np.percentile(outlier_scores, threshold_percentile)
-        is_outlier = outlier_scores > threshold
+        scores = np.asarray(outlier_scores, dtype=float)
+        finite_scores = scores[np.isfinite(scores)]
+        threshold = float(np.nanpercentile(finite_scores, threshold_percentile)) if len(finite_scores) > 0 else np.inf
+        is_outlier = np.where(np.isfinite(scores), scores > threshold, False)
         
         fig = make_subplots(
             rows=1, cols=2,
@@ -1354,7 +1401,7 @@ class AdvancedUnsupervisedPipeline:
         
         # ETAPA 8: Visualización
         figures = {}
-        if visualize:
+        if visualize and PLOTLY_AVAILABLE:
             logger.info("\n[ETAPA 8] Generando visualizaciones...")
             
             # Comparación de clustering
@@ -1401,15 +1448,14 @@ class AdvancedUnsupervisedPipeline:
 # EJEMPLO DE USO Y DEMOSTRACIÓN
 # ============================================================================
 
-def demonstrate_pipeline():
+def demonstrate_pipeline(show_figures: bool = False, use_deep_learning: bool = True, visualize: bool = True):
     """
     Función de demostración del pipeline completo
     """
     logger.info("Iniciando demostración del sistema avanzado...\n")
     
-    # Configuración
     config = SystemConfig(
-        use_gpu=False,  # Cambiar a True si hay GPU disponible
+        use_gpu=False,
         umap_n_neighbors=15,
         umap_min_dist=0.05,
         hdbscan_min_cluster_size=10,
@@ -1420,79 +1466,63 @@ def demonstrate_pipeline():
         verbose=True
     )
     
-    # Generar datos sintéticos (simulando Fashion-MNIST)
     logger.info("Generando datos sintéticos para demostración...")
-    np.random.seed(42)
+    rng = np.random.default_rng(42)
     
-    # 5 clusters con diferentes formas
     n_samples_per_cluster = 200
     n_features = 50
     
     data_list = []
     labels_list = []
     
-    # Cluster 1: Gaussiano compacto
-    data_list.append(np.random.randn(n_samples_per_cluster, n_features) * 0.5)
+    data_list.append(rng.standard_normal((n_samples_per_cluster, n_features)) * 0.5)
     labels_list.append(np.zeros(n_samples_per_cluster))
     
-    # Cluster 2: Gaussiano desplazado
-    data_list.append(np.random.randn(n_samples_per_cluster, n_features) * 0.7 + 3)
+    data_list.append(rng.standard_normal((n_samples_per_cluster, n_features)) * 0.7 + 3)
     labels_list.append(np.ones(n_samples_per_cluster))
     
-    # Cluster 3: Forma alargada
-    data_list.append(np.random.randn(n_samples_per_cluster, n_features) * np.array([0.3, 1.5] + [0.5]*(n_features-2)) + 6)
+    data_list.append(rng.standard_normal((n_samples_per_cluster, n_features)) * np.array([0.3, 1.5] + [0.5]*(n_features-2)) + 6)
     labels_list.append(np.ones(n_samples_per_cluster) * 2)
     
-    # Cluster 4: Distribución uniforme
-    data_list.append(np.random.uniform(-2, -0.5, (n_samples_per_cluster, n_features)))
+    data_list.append(rng.uniform(-2, -0.5, (n_samples_per_cluster, n_features)))
     labels_list.append(np.ones(n_samples_per_cluster) * 3)
     
-    # Cluster 5: Gaussiano con alta varianza
-    data_list.append(np.random.randn(n_samples_per_cluster, n_features) * 1.2 + np.array([8]*n_features))
+    data_list.append(rng.standard_normal((n_samples_per_cluster, n_features)) * 1.2 + np.array([8]*n_features))
     labels_list.append(np.ones(n_samples_per_cluster) * 4)
     
-    # Agregar outliers
     n_outliers = 50
-    outliers = np.random.uniform(-10, 15, (n_outliers, n_features))
+    outliers = rng.uniform(-10, 15, (n_outliers, n_features))
     data_list.append(outliers)
-    labels_list.append(np.ones(n_outliers) * -1)  # -1 para outliers
+    labels_list.append(np.ones(n_outliers) * -1)
     
     synthetic_data = np.vstack(data_list)
     synthetic_labels = np.concatenate(labels_list)
     
-    # Mezclar datos
-    indices = np.random.permutation(len(synthetic_data))
+    indices = rng.permutation(len(synthetic_data))
     synthetic_data = synthetic_data[indices]
     synthetic_labels = synthetic_labels[indices]
     
     logger.info(f"Datos sintéticos generados: {synthetic_data.shape}")
     logger.info(f"Distribución de clases: {np.bincount(synthetic_labels.astype(int) + 1)}\n")
     
-    # Crear pipeline
     pipeline = AdvancedUnsupervisedPipeline(config)
-    
-    # Configurar extractor de características (imagen)
     pipeline.set_feature_extractor(ImageFeatureExtractor(use_pca=True, n_components=40))
     
-    # Ejecutar pipeline completo
     results = pipeline.run_full_pipeline(
         data=synthetic_data,
         ground_truth=synthetic_labels,
-        use_deep_learning=True,
+        use_deep_learning=use_deep_learning,
         use_outlier_filtering=True,
-        optimize_umap=False,  # Para velocidad en demo
-        visualize=True
+        optimize_umap=False,
+        visualize=visualize
     )
     
-    # Mostrar visualizaciones
-    if results['figures']:
+    if show_figures and results['figures']:
         logger.info("\nGenerando visualizaciones interactivas...")
-        
         for name, fig in results['figures'].items():
             fig.show()
             logger.info(f"  ✓ Visualización '{name}' generada")
     
-    # Análisis de robustez (opcional)
     logger.info("\n[ANÁLISIS DE ROBUSTEZ]")
     robustness = pipeline.evaluator.robustness_analysis(
         data=results['clean_data'],
@@ -1508,34 +1538,23 @@ def demonstrate_pipeline():
     return results
 
 
-# ============================================================================
-# PUNTO DE ENTRADA
-# ============================================================================
-
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Sistema Avanzado de Análisis No Supervisado con Deep Learning")
+    parser.add_argument("--no-dl", action="store_true", help="Desactivar etapa de autoencoder PyTorch")
+    parser.add_argument("--no-plots", action="store_true", help="No generar figuras Plotly")
+    parser.add_argument("--show", action="store_true", help="Abrir figuras Plotly en navegador")
+    args = parser.parse_args()
+
     print("""
     ╔══════════════════════════════════════════════════════════════════════╗
     ║  Sistema Avanzado de Análisis No Supervisado                        ║
-    ║  ----------------------------------------------------------------    ║
-    ║  Características principales:                                        ║
-    ║  • Deep Learning con Autoencoders y Contrastive Learning            ║
-    ║  • Manifold Learning optimizado (UMAP)                              ║
-    ║  • Clustering comparativo (K-means, Spectral, HDBSCAN)              ║
-    ║  • Detección avanzada de outliers (GLOSH)                           ║
-    ║  • Optimización automática de hiperparámetros                       ║
-    ║  • Visualización interactiva con Plotly                             ║
-    ║  • Soporte para aceleración GPU                                     ║
-    ║  • Evaluación exhaustiva y análisis de robustez                     ║
     ╚══════════════════════════════════════════════════════════════════════╝
     """)
     
-    # Ejecutar demostración
-    results = demonstrate_pipeline()
+    results = demonstrate_pipeline(
+        show_figures=args.show,
+        use_deep_learning=not args.no_dl,
+        visualize=not args.no_plots,
+    )
     
     print("\n✓ Demostración completada exitosamente!")
-    print("\nPara usar este sistema con datos reales:")
-    print("  1. Instanciar AdvancedUnsupervisedPipeline con configuración personalizada")
-    print("  2. Configurar el extractor de características apropiado")
-    print("  3. Ejecutar run_full_pipeline() con tus datos")
-    print("  4. Analizar resultados y visualizaciones")
-    print("\nConsulta la documentación en cada clase para más detalles.")

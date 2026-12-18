@@ -5,13 +5,14 @@ Autor: Manuel Verdejo García
 Versión: 2.0
 """
 
+import json
 import numpy as np
 import pandas as pd
 import logging
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional
+from sklearn.model_selection import train_test_split
 import warnings
-warnings.filterwarnings('ignore')
 
 # Configuración de logging
 logging.basicConfig(
@@ -28,7 +29,7 @@ from src.explainability.lime_explainer import LIMEExplainer
 from src.explainability.counterfactual import DiCEGenerator
 from src.fairness.bias_auditor import BiasAuditor
 from src.evaluation.xai_evaluator import XAIEvaluator
-from src.visualization.dashboard_generator import DashboardGenerator
+from src.visualization.dashboard_generator import DashboardGenerator, extract_max_dp_diff
 from src.utils.config import Config
 from src.utils.metrics import ModelMetrics
 
@@ -77,14 +78,14 @@ class XAIAuditPipeline:
             shap_results = self._explain_with_shap(X_train, X_test)
             self.results['shap'] = shap_results
             
-            # 5. Explicabilidad con LIME
+            # 5. Explicabilidad con LIME (ajustado sobre X_train)
             logger.info("=== FASE 5: Explicabilidad con LIME ===")
-            lime_results = self._explain_with_lime(X_test)
+            lime_results = self._explain_with_lime(X_train, X_test)
             self.results['lime'] = lime_results
             
-            # 6. Generación de contrafactuales
+            # 6. Generación de contrafactuales (ajustado sobre X_train)
             logger.info("=== FASE 6: Explicaciones Contrafactuales (DiCE) ===")
-            counterfactual_results = self._generate_counterfactuals(X_test)
+            counterfactual_results = self._generate_counterfactuals(X_train, X_test)
             self.results['counterfactuals'] = counterfactual_results
             
             # 7. Auditoría de sesgos
@@ -140,24 +141,26 @@ class XAIAuditPipeline:
         return X_train, X_test, y_train, y_test
     
     def _train_model(self, X_train: pd.DataFrame, y_train: pd.Series) -> TabNetClassifier:
-        """Entrena el modelo TabNet"""
+        """Entrena el modelo con split de validación real para early stopping."""
         model = TabNetClassifier(self.config)
-        
-        # Entrenamiento con early stopping
-        history = model.fit(
-            X_train, 
+        X_tr, X_val, y_tr, y_val = train_test_split(
+            X_train,
             y_train,
-            eval_set=[(X_train, y_train)],
+            test_size=0.15,
+            random_state=self.config.data_random_state,
+            stratify=y_train,
+        )
+        model.fit(
+            X_tr,
+            y_tr,
+            eval_set=[(X_val, y_val)],
             max_epochs=self.config.model_max_epochs,
             patience=self.config.model_patience,
             batch_size=self.config.model_batch_size
         )
         
         logger.info(f"Modelo entrenado. Best epoch: {model.best_epoch}")
-        
-        # Guardar modelo
         model.save(Path(self.config.output_base_dir) / "models" / "tabnet_model.pkl")
-        
         return model
     
     def _evaluate_model(self, X_test: pd.DataFrame, y_test: pd.Series) -> Dict:
@@ -200,51 +203,52 @@ class XAIAuditPipeline:
         # CAMBIO AQUÍ: Pasar X_test_sampled en lugar de X_test
         logger.info(f"Calculando SHAP global para {len(X_test_sampled)} instancias...")
         shap_values = shap_explainer.explain(X_test_sampled) # <--- ¡Cambiado!
-        # Importancia global
-        global_importance = shap_explainer.get_global_importance(shap_values)
+        # Importancia global con nombres reales de columnas
+        global_importance = shap_explainer.get_global_importance(shap_values, feature_names=list(X_test.columns))
         
         # Explicaciones locales para ejemplos específicos
         local_explanations = {}
         for idx in self.config.explainability_sample_indices:
-            local_explanations[idx] = shap_explainer.explain_instance(
-                X_test.iloc[idx:idx+1]
-            )
+            if idx < len(X_test):
+                local_explanations[idx] = shap_explainer.explain_instance(
+                    X_test.iloc[idx:idx+1]
+                )
         
-        # Dependence plots para interacciones
         try:
             interactions = shap_explainer.compute_interactions(
-                X_test_sampled, # Usar la muestra para evitar el problema de rendimiento
+                X_test_sampled,
                 max_samples=self.config.explainability_shap['max_interaction_samples']
             )
-        except AttributeError:
-            logger.warning("Omitting SHAP interaction calculation due to KernelExplainer limitation.")
+        except Exception:
+            logger.warning("Omitting SHAP interaction calculation.")
             interactions = None
         
         self.explainers['shap'] = shap_explainer
         
         return {
             'values': shap_values,
+            'sampled_X': X_test_sampled,
             'global_importance': global_importance,
             'local_explanations': local_explanations,
             'interactions': interactions
         }
     
-    def _explain_with_lime(self, X_test: pd.DataFrame) -> Dict:
-        """Genera explicaciones LIME"""
+    def _explain_with_lime(self, X_train: pd.DataFrame, X_test: pd.DataFrame) -> Dict:
+        """Genera explicaciones LIME calibradas con X_train."""
         lime_explainer = LIMEExplainer(
             self.model, 
-            X_test,
+            X_train,
             mode='classification'
         )
         
-        # Explicaciones locales
         local_explanations = {}
         for idx in self.config.explainability_sample_indices:
-            exp = lime_explainer.explain_instance(
-                X_test.iloc[idx],
-                num_features=self.config.explainability_lime['num_features']
-            )
-            local_explanations[idx] = lime_explainer.extract_feature_contributions(exp)
+            if idx < len(X_test):
+                exp = lime_explainer.explain_instance(
+                    X_test.iloc[idx],
+                    num_features=self.config.explainability_lime['num_features']
+                )
+                local_explanations[idx] = lime_explainer.extract_feature_contributions(exp)
         
         self.explainers['lime'] = lime_explainer
         
@@ -252,61 +256,62 @@ class XAIAuditPipeline:
             'local_explanations': local_explanations
         }
     
-    def _generate_counterfactuals(self, X_test: pd.DataFrame) -> Dict:
-        """Genera explicaciones contrafactuales con DiCE"""
+    def _generate_counterfactuals(self, X_train: pd.DataFrame, X_test: pd.DataFrame) -> Dict:
+        """Genera explicaciones contrafactuales con DiCE usando distribución de X_train."""
         dice_generator = DiCEGenerator(
             self.model,
-            X_test,
+            X_train,
             protected_attributes=self.config.protected_attributes
         )
         
         counterfactuals = {}
         for idx in self.config.explainability_sample_indices:
-            cfs = dice_generator.generate(
-                X_test.iloc[idx:idx+1],
-                total_CFs=self.config.explainability_counterfactuals['total_CFs'],
-                desired_class='opposite'
-            )
-            
-            # Evaluar calidad
-            cf_quality = dice_generator.evaluate_quality(cfs)
-            
-            counterfactuals[idx] = {
-                'counterfactuals': cfs,
-                'quality': cf_quality,
-                'cfi_scores': dice_generator.compute_cfi(cfs)
-            }
+            if idx < len(X_test):
+                inst = X_test.iloc[idx:idx+1]
+                cfs = dice_generator.generate(
+                    inst,
+                    total_CFs=self.config.explainability_counterfactuals['total_CFs'],
+                    desired_class='opposite'
+                )
+                cf_quality = dice_generator.evaluate_quality(cfs, X_instance=inst)
+                counterfactuals[idx] = {
+                    'counterfactuals': cfs,
+                    'quality': cf_quality,
+                    'cfi_scores': dice_generator.compute_cfi(cfs, X_instance=inst)
+                }
         
         return counterfactuals
     
     def _audit_fairness(self, X_test: pd.DataFrame, y_test: pd.Series) -> Dict:
-        """Audita sesgos y fairness del modelo"""
+        """Audita sesgos y fairness del modelo usando atributos discretos sin escalar."""
+        eval_df = X_test.copy()
+        prot_cols = [c for c in self.config.protected_attributes if c in getattr(self.data_processor, 'test_protected_df', pd.DataFrame()).columns]
+        for col in prot_cols:
+            eval_df[col] = self.data_processor.test_protected_df[col].values
+
         auditor = BiasAuditor(
             self.model,
-            protected_attributes=self.config.protected_attributes
+            protected_attributes=prot_cols or [c for c in self.config.protected_attributes if c in eval_df.columns]
         )
         
         y_pred = self.model.predict(X_test)
+        fairness_metrics = auditor.compute_fairness_metrics(eval_df, y_test, y_pred)
+        subgroup_fairness = auditor.compute_subgroup_fairness(eval_df, y_test, y_pred)
         
-        # Métricas de fairness
-        fairness_metrics = auditor.compute_fairness_metrics(
-            X_test, y_test, y_pred
-        )
-        
-        # Fairness de subgrupos (interseccionalidad)
-        subgroup_fairness = auditor.compute_subgroup_fairness(
-            X_test, y_test, y_pred
-        )
-        
-        # Descomposición de sesgo con SHAP
         bias_decomposition = None
-        if 'shap' in self.explainers and self.results.get('shap', {}).get('values') is not None:
+        shap_block = self.results.get('shap', {})
+        if 'shap' in self.explainers and shap_block.get('values') is not None:
             try:
+                sampled_X = shap_block.get('sampled_X', X_test)
+                sampled_eval = sampled_X.copy()
+                if hasattr(self.data_processor, 'test_protected_df'):
+                    for col in prot_cols:
+                        sampled_eval[col] = self.data_processor.test_protected_df.loc[sampled_X.index, col].values
                 bias_decomposition_list = []
-                for protected_attr in self.config.protected_attributes:
+                for protected_attr in auditor.protected_attributes:
                     bias_decomp = auditor.decompose_bias_with_shap(
-                        X_test,
-                        self.results['shap']['values'],
+                        sampled_eval,
+                        shap_block['values'],
                         protected_attribute=protected_attr
                     )
                     bias_decomposition_list.append({
@@ -351,19 +356,22 @@ class XAIAuditPipeline:
             self.explainers['lime']
         )
         
-        # Fidelidad
-        fidelity_scores = evaluator.compute_fidelity(X_test)
+        # Fidelidad y estabilidad
+        sampled_X = self.results['shap'].get('sampled_X', X_test)
+        fidelity_scores = evaluator.compute_fidelity(
+            sampled_X,
+            shap_values=self.results['shap']['values'],
+            lime_explanations=self.results['lime']['local_explanations'],
+        )
         
-        # Consistencia entre métodos
         consistency = evaluator.compute_consistency(
             X_test,
             self.results['shap']['values'],
             self.results['lime']['local_explanations']
         )
         
-        # Estabilidad
         stability = evaluator.compute_stability(
-            X_test,
+            sampled_X,
             num_perturbations=self.config.xai_evaluation_stability['n_perturbations']
         )
         
@@ -417,6 +425,14 @@ class XAIAuditPipeline:
         report_gen.generate_markdown_docs(
             Path(self.config.output_base_dir) / "reports" / "documentation.md"
         )
+        summary_path = Path(self.config.output_base_dir) / "reports" / "metrics_summary.json"
+        summary_payload = {
+            'auc': float(self.results.get('metrics', {}).get('auc', 0.0)),
+            'f1': float(self.results.get('metrics', {}).get('f1', 0.0)),
+            'shap_fidelity': float(self.results.get('xai_quality', {}).get('fidelity', {}).get('shap', 0.0)),
+            'max_demographic_parity_diff': extract_max_dp_diff(self.results.get('fairness', {}).get('fairness_metrics', {})),
+        }
+        summary_path.write_text(json.dumps(summary_payload, indent=2), encoding='utf-8')
         
         logger.info("Reportes generados exitosamente")
 
@@ -437,9 +453,10 @@ def main():
         logger.info("PROYECTO COMPLETADO EXITOSAMENTE")
         logger.info("=" * 80)
         logger.info(f"Resultados guardados en: {output_dir}")
+        dp_max = extract_max_dp_diff(results['fairness']['fairness_metrics'])
         logger.info(f"AUC del modelo: {results['metrics']['auc']:.3f}")
         logger.info(f"Fidelidad SHAP: {results['xai_quality']['fidelity']['shap']:.3f}")
-        logger.info(f"Sesgo detectado (DP): {results['fairness']['fairness_metrics']['demographic_parity']['difference']:.3f}")
+        logger.info(f"Sesgo detectado (DP max): {dp_max:.3f}")
         
         return results
         

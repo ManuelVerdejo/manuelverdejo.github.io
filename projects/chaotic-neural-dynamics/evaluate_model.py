@@ -9,10 +9,17 @@ import sys
 sys.path.insert(0, 'src')
 
 import numpy as np
-import matplotlib
-matplotlib.use('Agg')  # Non-interactive backend
-import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import Axes3D
+try:
+    import matplotlib
+    matplotlib.use('Agg')  # Non-interactive backend
+    import matplotlib.pyplot as plt
+    from mpl_toolkits.mplot3d import Axes3D
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    matplotlib = None
+    plt = None
+    Axes3D = None
+    MATPLOTLIB_AVAILABLE = False
 import json
 
 from models.autoencoder import ChaoticAutoencoder, prepare_sequences
@@ -197,7 +204,7 @@ def main():
     plt.savefig('results/figures/multiple_trajectories.png', dpi=150, bbox_inches='tight')
     plt.close()
     
-    print(f"\n   ✓ Created 7 visualizations")
+    print(f"\n   ✓ Created 8 visualizations")
     
     # Create evaluation report
     print("\n7. Generating evaluation report...")
@@ -208,7 +215,7 @@ NEURAL DYNAMICS - EVALUATION REPORT
 {'='*60}
 
 Model Configuration:
-  - Architecture: Hybrid (Conv-LSTM-Transformer)
+  - Architecture: Hybrid (Conv-LSTM)
   - Latent Dimension: 3
   - Training Samples: {len(trajectories)}
   - Test Samples: {len(X_test)}
@@ -232,9 +239,9 @@ Physical Consistency:
   - Prediction Horizon: {metrics['prediction_horizon']:.2f} time units
 
 Compression:
-  - Sequence length: 100 timesteps
+  - Sequence length: 100 timesteps (300 state scalars)
   - Latent dimension: 3
-  - Compression ratio: 97%
+  - Compression ratio: 99% (100x)
 
 {'='*60}
 CONCLUSIONS:
@@ -256,6 +263,8 @@ Visualizations:
   - results/figures/error_heatmap.html
   - results/figures/latent_space.html
   - results/figures/multiple_trajectories.png
+  - results/figures/error_vs_horizon.png
+  - results/figures/latent_3d.png
 
 Metrics:
   - results/metrics/metrics.json
@@ -275,7 +284,7 @@ Metrics:
     print("EVALUATION COMPLETE!")
     print("="*60)
     print("\nAll results saved to:")
-    print("  - results/figures/ (7 visualizations)")
+    print("  - results/figures/ (8 visualizations)")
     print("  - results/metrics/ (JSON + text report)")
     print("\nNext steps:")
     print("  - Open HTML files in browser for interactive plots")

@@ -6,7 +6,7 @@ system:
   a: 0.2
   b: 0.2
   c: 5.7
-  t_span: !!python/tuple
+  t_span:
   - 0.0
   - 50.0
   n_steps: 5000

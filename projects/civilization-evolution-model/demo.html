@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelo Evolutivo de Civilizaciones — Explorador Espacial &amp; Telemetr&iacute;a</title>
+<style>
+:root{--bg:#ffffff;--surface:#ffffff;--ink:#111827;--muted:#6b7280;--border:#e5e7eb;--accent:#1d4ed8;--blue:#0f766e;--ok:#15803d;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.55;}
+.wrap{max-width:1160px;margin:0 auto;padding:28px 22px 56px;}
+.back{font-family:Consolas,monospace;font-size:0.82rem;color:var(--accent);text-decoration:none;}
+header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:24px;}
+h1{font-family:system-ui,-apple-system,sans-serif;font-size:1.8rem;margin:8px 0 6px;font-weight:700;}
+.sub{color:var(--muted);font-size:0.95rem;margin:0;}
+.tabs{display:flex;flex-wrap:wrap;gap:14px;border-bottom:1px solid var(--border);margin-bottom:20px;}
+.tab-btn{border:none;border-bottom:2px solid transparent;background:none;padding:9px 4px;font-size:0.9rem;font-weight:600;color:var(--muted);cursor:pointer;}
+.tab-btn.active{color:var(--ink);border-bottom-color:var(--accent);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:18px 20px;margin-bottom:20px;}
+.panel h2{font-family:system-ui,-apple-system,sans-serif;font-size:1.06rem;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start;}
+.fig-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+figure{margin:0;border:1px solid var(--border);border-radius:5px;padding:10px;background:#fff;}
+figure img{width:100%;height:auto;display:block;}
+figcaption{font-size:0.82rem;color:var(--muted);margin-top:8px;}
+canvas{width:100%;height:auto;display:block;border:1px solid var(--border);}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px;}
+.bar button{border:1px solid var(--border);border-radius:4px;background:#f6f7f9;padding:6px 12px;cursor:pointer;font-size:0.84rem;font-weight:600;}
+.bar button.primary{background:var(--accent);color:#fff;border-color:var(--accent);}
+.stat-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.88rem;}
+.stat-row span:last-child{font-family:Consolas,monospace;font-weight:700;}
+@media(max-width:860px){.grid,.fig-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../../index.html">&larr; Volver al portfolio</a>
+    <h1>Simulaci&oacute;n Estoc&aacute;stica de Civilizaciones (Agentes, Clima y Territorio)</h1>
+    <p class="sub">Resultados reales de ejecuci&oacute;n en Python + mini-simulador territorial de expansi&oacute;n cultural y choque clim&aacute;tico</p>
+  </header>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="sim">1. Simulador Territorial en Vivo</button>
+    <button type="button" class="tab-btn" data-tab="spatial">2. Mapas Espaciales y Diplomacia (PNG Reales)</button>
+    <button type="button" class="tab-btn" data-tab="trends">3. Evoluci&oacute;n Clima, Tech y Poblaci&oacute;n</button>
+  </div>
+
+  <div id="pane-sim" class="tab-pane active">
+    <div class="grid">
+      <section class="panel">
+        <h2>Expansi&oacute;n de 3 Culturas en Rejilla Espacial (32&times;22)</h2>
+        <div class="bar">
+          <button type="button" id="btn-play" class="primary">Pausar</button>
+          <button type="button" id="btn-shock">Choque Clim&aacute;tico</button>
+          <button type="button" id="btn-reset">Reiniciar Mundo</button>
+        </div>
+        <canvas id="civ-cv" width="576" height="396"></canvas>
+      </section>
+      <section class="panel">
+        <h2>M&eacute;tricas Globales del Mundo</h2>
+        <div class="stat-row"><span>A&ntilde;o simulado</span><span id="c-year">0</span></div>
+        <div class="stat-row"><span>&Iacute;ndice de productividad clim&aacute;tica</span><span id="c-clim">1.00</span></div>
+        <div class="stat-row"><span>Dominio Cultura &Aacute;mbar (Comercio)</span><span id="c-0" style="color:#d97706;">0 celdas</span></div>
+        <div class="stat-row"><span>Dominio Cultura Azul (Tecnol&oacute;gica)</span><span id="c-1" style="color:#1d4ed8;">0 celdas</span></div>
+        <div class="stat-row"><span>Dominio Cultura Verde (Agraria)</span><span id="c-2" style="color:#15803d;">0 celdas</span></div>
+        <div class="stat-row"><span>Tierras neutrales / fronterizas</span><span id="c-empty">0 celdas</span></div>
+        <p style="font-size:0.82rem;color:var(--muted);margin-top:14px;">Pulsa <strong>Choque Clim&aacute;tico</strong> para simular sequ&iacute;as prolongadas o perturbaciones estoc&aacute;sticas que contraen la frontera de las civilizaciones y desencadenan migraci&oacute;n.</p>
+      </section>
+    </div>
+  </div>
+
+  <div id="pane-spatial" class="tab-pane">
+    <div class="fig-grid">
+      <figure><img src="Resultados/final_spatial_dashboard.png" alt="Dashboard espacial final"><figcaption>Dashboard espacial integrado: densidad, asentamientos y fronteras.</figcaption></figure>
+      <figure><img src="Resultados/territorial_control.png" alt="Control territorial"><figcaption>Mapa de control territorial y difusi&oacute;n geopol&iacute;tica.</figcaption></figure>
+      <figure><img src="Resultados/diplomatic_network.png" alt="Red diplom&aacute;tica"><figcaption>Grafo de alianzas, tratados y tensiones diplom&aacute;ticas.</figcaption></figure>
+      <figure><img src="Resultados/migration_heatmap.png" alt="Mapa de migraci&oacute;n"><figcaption>Flujos de migraci&oacute;n frente a estr&eacute;s ambiental.</figcaption></figure>
+    </div>
+  </div>
+
+  <div id="pane-trends" class="tab-pane">
+    <div class="fig-grid">
+      <figure><img src="Resultados/final_dashboard.png" alt="Resumen cuantitativo"><figcaption>Resumen macro de poblaci&oacute;n, producci&oacute;n y estabilidad.</figcaption></figure>
+      <figure><img src="Resultados/climate_timeline.png" alt="L&iacute;nea temporal clim&aacute;tica"><figcaption>Oscilaciones clim&aacute;ticas y eventos extremos por &eacute;poca.</figcaption></figure>
+      <figure><img src="Resultados/tech_progress.png" alt="Progreso tecnol&oacute;gico"><figcaption>Curva acumulada de innovaci&oacute;n y difusi&oacute;n tecnol&oacute;gica.</figcaption></figure>
+      <figure><img src="Resultados/environmental_stress.png" alt="Estr&eacute;s ambiental"><figcaption>Indicadores de presi&oacute;n ecol&oacute;gica sobre la capacidad de carga.</figcaption></figure>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById('pane-' + b.dataset.tab).classList.add('active');
+    });
+  });
+
+  const COLS = 32, ROWS = 22, SZ = 18;
+  const COLORS = ['#f9fafb', '#d97706', '#1d4ed8', '#15803d'];
+  let grid = [], year = 0, climate = 1.0, running = true;
+
+  function initGrid() {
+    year = 0; climate = 1.0;
+    grid = Array.from({ length: ROWS }, () => new Array(COLS).fill(0));
+    const seeds = [[4, 5, 1], [5, 6, 1], [6, 25, 2], [7, 24, 2], [16, 15, 3], [17, 16, 3]];
+    seeds.forEach(([r, c, id]) => { grid[r][c] = id; });
+    render();
+  }
+
+  function step() {
+    year += 5;
+    climate = Math.min(1.08, climate + (1.0 - climate) * 0.12);
+    const next = grid.map(r => [...r]);
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cur = grid[r][c];
+        if (cur > 0) {
+          if (climate < 0.68 && Math.random() < 0.25) { next[r][c] = 0; continue; }
+          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+          const [dr, dc] = dirs[Math.floor(Math.random() * 4)];
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+            const pExpand = next[nr][nc] === 0 ? 0.24 * climate : 0.06 * climate;
+            if (Math.random() < pExpand) next[nr][nc] = cur;
+          }
+        }
+      }
+    }
+    grid = next;
+    render();
+  }
+
+  function render() {
+    const cv = document.getElementById('civ-cv');
+    const ctx = cv.getContext('2d');
+    const cnt = [0, 0, 0, 0];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const v = grid[r][c];
+        cnt[v]++;
+        ctx.fillStyle = COLORS[v];
+        ctx.globalAlpha = v === 0 ? 1 : 0.78;
+        ctx.fillRect(c * SZ, r * SZ, SZ, SZ);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = '#ece8e0';
+        ctx.strokeRect(c * SZ, r * SZ, SZ, SZ);
+      }
+    }
+    document.getElementById('c-year').textContent = String(year);
+    document.getElementById('c-clim').textContent = climate.toFixed(2);
+    document.getElementById('c-0').textContent = cnt[1] + ' celdas';
+    document.getElementById('c-1').textContent = cnt[2] + ' celdas';
+    document.getElementById('c-2').textContent = cnt[3] + ' celdas';
+    document.getElementById('c-empty').textContent = cnt[0] + ' celdas';
+  }
+
+  document.getElementById('btn-play').addEventListener('click', () => {
+    running = !running;
+    document.getElementById('btn-play').textContent = running ? 'Pausar' : 'Reanudar';
+  });
+  document.getElementById('btn-shock').addEventListener('click', () => { climate = 0.42; step(); });
+  document.getElementById('btn-reset').addEventListener('click', initGrid);
+
+  initGrid();
+  setInterval(() => { if (running) step(); }, 280);
+})();
+</script>
+</body>
+</html>

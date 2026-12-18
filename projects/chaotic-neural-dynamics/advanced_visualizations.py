@@ -9,14 +9,35 @@ import sys
 sys.path.insert(0, 'src')
 
 import numpy as np
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import Axes3D
-import seaborn as sns
-from matplotlib.animation import FuncAnimation
-import plotly.graph_objects as go
-from plotly.subplots import make_subplots
+try:
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from mpl_toolkits.mplot3d import Axes3D
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    matplotlib = None
+    plt = None
+    Axes3D = None
+    MATPLOTLIB_AVAILABLE = False
+try:
+    import seaborn as sns
+    SEABORN_AVAILABLE = True
+except ImportError:
+    sns = None
+    SEABORN_AVAILABLE = False
+try:
+    from matplotlib.animation import FuncAnimation
+except ImportError:
+    FuncAnimation = None
+try:
+    import plotly.graph_objects as go
+    from plotly.subplots import make_subplots
+    PLOTLY_AVAILABLE = True
+except ImportError:
+    go = None
+    make_subplots = None
+    PLOTLY_AVAILABLE = False
 import json
 
 from models.autoencoder import ChaoticAutoencoder, prepare_sequences
@@ -340,39 +361,49 @@ def viz_5_correlation_matrices(X_test, X_recon, save_dir):
     print("  ✓ Saved correlation_matrices.png")
 
 
+def compute_poincare_points(trajectories: np.ndarray, z_plane: float = 27.0) -> np.ndarray:
+    """Compute upward Poincaré section crossings at Z = z_plane."""
+    points = []
+    for traj in trajectories:
+        for i in range(len(traj) - 1):
+            if traj[i, 2] < z_plane and traj[i + 1, 2] >= z_plane:
+                denom = traj[i + 1, 2] - traj[i, 2]
+                if abs(denom) < 1e-12:
+                    continue
+                alpha = (z_plane - traj[i, 2]) / denom
+                x = traj[i, 0] + alpha * (traj[i + 1, 0] - traj[i, 0])
+                y = traj[i, 1] + alpha * (traj[i + 1, 1] - traj[i, 1])
+                points.append([x, y])
+    if not points:
+        return np.empty((0, 2), dtype=float)
+    return np.asarray(points, dtype=float)
+
+
 def viz_6_poincare_sections(X_test, X_recon, save_dir):
     """Poincaré sections"""
     print("Creating Poincaré sections...")
     
     fig, axes = plt.subplots(1, 2, figsize=(16, 7))
     
-    # Function to compute Poincaré section (Z = 27 plane)
-    def compute_poincare(trajectories, z_plane=27):
-        points = []
-        for traj in trajectories:
-            # Find crossings
-            for i in range(len(traj)-1):
-                if (traj[i, 2] < z_plane and traj[i+1, 2] >= z_plane):
-                    # Linear interpolation
-                    alpha = (z_plane - traj[i, 2]) / (traj[i+1, 2] - traj[i, 2])
-                    x = traj[i, 0] + alpha * (traj[i+1, 0] - traj[i, 0])
-                    y = traj[i, 1] + alpha * (traj[i+1, 1] - traj[i, 1])
-                    points.append([x, y])
-        return np.array(points)
-    
     # True
-    poincare_true = compute_poincare(X_test)
-    axes[0].scatter(poincare_true[:, 0], poincare_true[:, 1], 
-                   s=10, alpha=0.6, c='cyan')
+    poincare_true = compute_poincare_points(X_test)
+    if len(poincare_true) > 0:
+        axes[0].scatter(poincare_true[:, 0], poincare_true[:, 1], 
+                       s=10, alpha=0.6, c='cyan')
+    else:
+        axes[0].text(0.5, 0.5, 'No crossings at Z=27', transform=axes[0].transAxes, ha='center', va='center')
     axes[0].set_xlabel('X', fontsize=12)
     axes[0].set_ylabel('Y', fontsize=12)
     axes[0].set_title('True Poincaré Section (Z=27)', fontsize=13, fontweight='bold')
     axes[0].grid(True, alpha=0.3)
     
     # Predicted
-    poincare_pred = compute_poincare(X_recon)
-    axes[1].scatter(poincare_pred[:, 0], poincare_pred[:, 1], 
-                   s=10, alpha=0.6, c='magenta')
+    poincare_pred = compute_poincare_points(X_recon)
+    if len(poincare_pred) > 0:
+        axes[1].scatter(poincare_pred[:, 0], poincare_pred[:, 1], 
+                       s=10, alpha=0.6, c='magenta')
+    else:
+        axes[1].text(0.5, 0.5, 'No crossings at Z=27', transform=axes[1].transAxes, ha='center', va='center')
     axes[1].set_xlabel('X', fontsize=12)
     axes[1].set_ylabel('Y', fontsize=12)
     axes[1].set_title('Predicted Poincaré Section (Z=27)', fontsize=13, fontweight='bold')
@@ -557,12 +588,15 @@ def viz_9_statistical_summary(X_test, X_recon, save_dir):
     
     # 8. Q-Q plot
     ax = fig.add_subplot(gs[1, 3])
-    from scipy import stats
+    q_min, q_max = np.inf, -np.inf
     for dim, name, color in zip([0, 1, 2], ['X', 'Y', 'Z'], ['red', 'green', 'blue']):
         true_sorted = np.sort(X_test[:, :, dim].flatten())
         pred_sorted = np.sort(X_recon[:, :, dim].flatten())
+        q_min = min(q_min, float(true_sorted[0]), float(pred_sorted[0]))
+        q_max = max(q_max, float(true_sorted[-1]), float(pred_sorted[-1]))
         ax.scatter(true_sorted[::10], pred_sorted[::10], s=1, alpha=0.5, label=name, color=color)
-    ax.plot([-20, 20], [-20, 20], 'k--', linewidth=2, label='Perfect')
+    if np.isfinite(q_min) and np.isfinite(q_max):
+        ax.plot([q_min, q_max], [q_min, q_max], 'k--', linewidth=2, label='Perfect')
     ax.set_xlabel('True Values')
     ax.set_ylabel('Predicted Values')
     ax.set_title('Q-Q Plot', fontweight='bold')
@@ -631,23 +665,24 @@ def viz_10_latent_space_analysis(latent_codes, save_dir):
         ax.set_title('Latent Space 3D', fontsize=13, fontweight='bold')
         plt.colorbar(scatter, ax=ax, label='Sample Index')
     
-    # 2D projections
+    # 2D projections across row 0 col 2 and row 1 col 2 / col 0? Wait: use gs[0, 2], gs[1, 2] and gs[2, 2] cleanly without overwriting
+    # Place L1-L2 projection in gs[0, 2] and pairwise L1-L3/L2-L3 in gs[1, 2] overlay or inset without overwriting
     projections = [(0, 1), (0, 2), (1, 2)]
     labels = [('L1', 'L2'), ('L1', 'L3'), ('L2', 'L3')]
-    
-    for idx, (proj, lab) in enumerate(zip(projections, labels)):
-        ax = fig.add_subplot(gs[0, 2])
-        if idx == 0:
-            ax.scatter(latent_codes[:, proj[0]], latent_codes[:, proj[1]], 
-                      s=10, alpha=0.5, c=np.arange(len(latent_codes)), cmap='viridis')
+    proj_slots = [gs[0, 2], gs[1, 2]]
+    for idx, (proj, lab) in enumerate(zip(projections[:2], labels[:2])):
+        if proj[0] < latent_codes.shape[1] and proj[1] < latent_codes.shape[1]:
+            ax = fig.add_subplot(proj_slots[idx])
+            ax.scatter(latent_codes[:, proj[0]], latent_codes[:, proj[1]],
+                       s=10, alpha=0.5, c=np.arange(len(latent_codes)), cmap='viridis')
             ax.set_xlabel(lab[0], fontsize=10)
             ax.set_ylabel(lab[1], fontsize=10)
             ax.set_title(f'{lab[0]}-{lab[1]} Projection', fontsize=11, fontweight='bold')
             ax.grid(True, alpha=0.3)
-    
-    # Histograms for each dimension
-    for dim in range(min(3, latent_codes.shape[1])):
-        ax = fig.add_subplot(gs[1, 2] if dim == 1 else (gs[2, 0] if dim == 0 else gs[2, 1]))
+
+    # Histograms for each dimension (gs[2, 0] and gs[2, 1])
+    for dim in range(min(2, latent_codes.shape[1])):
+        ax = fig.add_subplot(gs[2, dim])
         ax.hist(latent_codes[:, dim], bins=50, alpha=0.7, edgecolor='black')
         ax.set_xlabel(f'Latent Dim {dim+1}', fontsize=10)
         ax.set_ylabel('Frequency', fontsize=10)
@@ -694,8 +729,8 @@ def viz_11_reconstruction_quality_grid(X_test, X_recon, save_dir):
         if i == 0:
             ax.set_title('True 3D', fontsize=10, fontweight='bold')
         ax.view_init(elev=20, azim=45)
-        ax.text(0.02, 0.98, 0, f'Sample {i+1}', transform=ax.transAxes,
-                fontsize=10, fontweight='bold', va='top')
+        ax.text2D(0.02, 0.98, f'Sample {i+1}', transform=ax.transAxes,
+                  fontsize=10, fontweight='bold', va='top')
         
         # 3D predicted
         ax = fig.add_subplot(n_samples, 4, i*4+2, projection='3d')

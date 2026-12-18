@@ -349,6 +349,8 @@ class BiasAuditor:
         """
         logger.info(f"Descomponiendo sesgo para {protected_attribute} usando SHAP")
         
+        if len(X) != len(shap_values):
+            raise ValueError(f"Desajuste de filas en decompose_bias_with_shap: X={len(X)}, shap_values={len(shap_values)}")
         if protected_attribute not in X.columns:
             logger.error(f"Atributo {protected_attribute} no encontrado")
             return pd.DataFrame()
@@ -362,24 +364,22 @@ class BiasAuditor:
         reference_value = self.reference_groups.get(protected_attribute, unique_values[0])
         protected_value = [v for v in unique_values if v != reference_value][0]
         
-        mask_prot = X[protected_attribute] == protected_value
-        mask_ref = X[protected_attribute] == reference_value
+        mask_prot = np.asarray(X[protected_attribute] == protected_value)
+        mask_ref = np.asarray(X[protected_attribute] == reference_value)
         
-        # SHAP promedio por grupo
         shap_prot = shap_values[mask_prot].mean(axis=0)
         shap_ref = shap_values[mask_ref].mean(axis=0)
-        
-        # Diferencia
         shap_diff = shap_prot - shap_ref
+        total_abs = float(np.abs(shap_diff).sum())
+        pct = (np.abs(shap_diff) / total_abs * 100.0) if total_abs > 0 else np.zeros_like(shap_diff)
         
-        # Crear DataFrame de descomposición
         decomposition = pd.DataFrame({
             'feature': X.columns,
             'shap_protected': shap_prot,
             'shap_reference': shap_ref,
             'shap_difference': shap_diff,
             'abs_contribution': np.abs(shap_diff),
-            'contribution_pct': np.abs(shap_diff) / np.abs(shap_diff).sum() * 100
+            'contribution_pct': pct,
         }).sort_values('abs_contribution', ascending=False)
         
         # Identificar tipo de contribución
@@ -416,10 +416,12 @@ class BiasAuditor:
                 from scipy.stats import chi2_contingency
                 
                 contingency = pd.crosstab(X[feature], X[protected_attribute])
+                denom_dim = min(contingency.shape) - 1
+                if denom_dim <= 0 or contingency.sum().sum() == 0:
+                    return False
                 chi2, _, _, _ = chi2_contingency(contingency)
                 n = contingency.sum().sum()
-                cramers_v = np.sqrt(chi2 / (n * (min(contingency.shape) - 1)))
-                
+                cramers_v = np.sqrt(chi2 / (n * denom_dim))
                 return cramers_v > correlation_threshold
         except Exception:
             return False

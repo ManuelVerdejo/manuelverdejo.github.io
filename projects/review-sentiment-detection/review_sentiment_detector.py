@@ -1,534 +1,421 @@
-# Sistema Avanzado de Análisis de Sentimientos
-# Implementa conceptos de Minería de Opiniones Basadas en Aspectos y Técnicas Comparativas
-import nltk
-import numpy as np
-import pandas as pd
-from nltk.corpus import stopwords
-from nltk.tokenize import word_tokenize, sent_tokenize
-from nltk.tag import pos_tag
-from sklearn.datasets import load_files
-from sklearn.model_selection import train_test_split, GridSearchCV
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.svm import SVC
-from sklearn.naive_bayes import MultinomialNB
-from sklearn.ensemble import VotingClassifier
-from sklearn.pipeline import Pipeline
-from sklearn.metrics import classification_report, accuracy_score, confusion_matrix
-import re
-import seaborn as sns
-import matplotlib.pyplot as plt
-from collections import defaultdict, Counter
-import math
+r"""
+Sistema Avanzado de Análisis de Sentimientos y Minería de Opiniones (ABSA)
+=========================================================================
+Combina VotingClassifier (SVC + MultinomialNB) sobre TF-IDF, manejo de negaciones
+con reinicio por puntuación, orientación semántica consciente de negación y
+detección comparativa basada en límites de palabra (\b...\b).
+"""
 
-# Descargar recursos necesarios de NLTK
-def download_nltk_resources():
-    """Descarga recursos de NLTK de forma robusta"""
+import argparse
+import math
+import re
+from sklearn.datasets import load_files
+from sklearn.ensemble import VotingClassifier
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics import accuracy_score, classification_report
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import Pipeline
+from sklearn.svm import SVC
+
+try:
+    import nltk
+    from nltk.corpus import stopwords
+    from nltk.tag import pos_tag
+    from nltk.tokenize import sent_tokenize, word_tokenize
+    NLTK_AVAILABLE = True
+except Exception:
+    nltk = None
+    stopwords = None
+    pos_tag = None
+    sent_tokenize = None
+    word_tokenize = None
+    NLTK_AVAILABLE = False
+
+DEFAULT_ENGLISH_STOPWORDS = frozenset({
+    "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "has", "he",
+    "in", "is", "it", "its", "of", "on", "that", "the", "to", "was", "were", "will", "with",
+})
+
+
+def download_nltk_resources() -> None:
+    """Lazy NLTK resource downloader (only invoked explicitly when requested)."""
+    if not NLTK_AVAILABLE:
+        return
     resources = {
-        'stopwords': 'corpora/stopwords',
-        'movie_reviews': 'corpora/movie_reviews', 
-        'punkt': 'tokenizers/punkt',
-        'punkt_tab': 'tokenizers/punkt_tab',
-        'averaged_perceptron_tagger': 'taggers/averaged_perceptron_tagger',
-        'averaged_perceptron_tagger_eng': 'taggers/averaged_perceptron_tagger_eng',
-        'wordnet': 'corpora/wordnet'
+        "stopwords": "corpora/stopwords",
+        "movie_reviews": "corpora/movie_reviews",
+        "punkt": "tokenizers/punkt",
+        "punkt_tab": "tokenizers/punkt_tab",
+        "averaged_perceptron_tagger": "taggers/averaged_perceptron_tagger",
+        "averaged_perceptron_tagger_eng": "taggers/averaged_perceptron_tagger_eng",
     }
-    
     for resource, path in resources.items():
         try:
             nltk.data.find(path)
         except LookupError:
             try:
-                print(f"Descargando {resource}...")
                 nltk.download(resource, quiet=True)
-            except Exception as e:
-                print(f"Error al descargar {resource}: {e}")
+            except Exception:
                 continue
 
-# Ejecutar descarga
-download_nltk_resources()
+
+def _simple_sent_tokenize(text: str) -> list[str]:
+    if NLTK_AVAILABLE and sent_tokenize is not None:
+        try:
+            return sent_tokenize(text)
+        except LookupError:
+            pass
+    return [s.strip() for s in re.split(r"[.!?]+", text) if s.strip()]
+
+
+def _simple_word_tokenize(text: str) -> list[str]:
+    if NLTK_AVAILABLE and word_tokenize is not None:
+        try:
+            return word_tokenize(text)
+        except LookupError:
+            pass
+    return re.findall(r"\w+|[.!?,]", text)
+
+
+def _has_word_or_phrase(text_lower: str, pattern: str) -> bool:
+    return re.search(r"\b" + re.escape(pattern.lower()) + r"\b", text_lower) is not None
+
 
 class AspectBasedSentimentAnalyzer:
     """
-    Implementa minería de opiniones basadas en aspectos según el modelo de 5-tuplas:
-    (entidad, aspecto, orientación, titular, tiempo)
+    Implementa minería de opiniones basadas en aspectos (entidad, aspecto, orientación)
+    con manejo de negaciones, orientación semántica y post-procesamiento comparativo.
     """
-    
+
     def __init__(self):
-        # Palabras de referencia para orientación semántica (PMI) - EXPANDIDAS
         self.positive_seeds = [
-            # Palabras directas positivas
-            'excellent', 'amazing', 'great', 'wonderful', 'fantastic', 'perfect', 
-            'outstanding', 'brilliant', 'superb', 'magnificent', 'exceptional',
-            # Términos comparativos positivos - NUEVA MEJORA
-            'better', 'superior', 'improved', 'enhanced', 'upgraded', 'advanced',
-            'finest', 'top', 'premium', 'higher', 'greater', 'stronger'
+            "excellent", "amazing", "great", "wonderful", "fantastic", "perfect",
+            "outstanding", "brilliant", "superb", "magnificent", "exceptional",
+            "finest", "top", "premium", "higher", "stronger", "enjoyable", "compelling",
         ]
         self.negative_seeds = [
-            # Palabras directas negativas
-            'poor', 'terrible', 'awful', 'horrible', 'bad', 'worst',
-            'dreadful', 'appalling', 'disappointing', 'mediocre', 'subpar',
-            # Términos comparativos negativos - NUEVA MEJORA
-            'worse', 'inferior', 'weaker', 'lower', 'lesser', 'reduced',
-            'downgraded', 'declined', 'deteriorated'
+            "poor", "terrible", "awful", "horrible", "bad", "worst",
+            "dreadful", "appalling", "disappointing", "mediocre", "subpar",
+            "weaker", "lower", "lesser", "reduced", "downgraded", "boring",
         ]
-        
-        # Palabras clave para oraciones comparativas (según el documento)
+        self.comparative_positive_terms = {"better", "best", "superior", "improved", "enhanced", "upgraded"}
+        self.comparative_negative_terms = {"worse", "worst", "inferior", "declined", "deteriorated"}
+
         self.comparative_keywords = [
-            'better', 'worse', 'best', 'worst', 'superior', 'inferior',
-            'greater', 'less', 'more', 'most', 'least', 'same', 'similar',
-            'different', 'ahead', 'exceed', 'wins', 'number one'
+            "better", "worse", "best", "worst", "superior", "inferior",
+            "greater", "less", "more", "most", "least", "same", "similar",
+            "different", "ahead", "exceed", "wins", "number one",
         ]
-        
-        # Palabras de negación para mejorar la clasificación
-        self.negation_words = ['not', 'never', 'no', 'none', 'neither', 'nothing', 
-                              'nobody', 'nowhere', 'hardly', 'scarcely', 'barely']
-        
-        self.stop_words = set(stopwords.words('english'))
-        
-        # NUEVA MEJORA: Pesos para ajustar clasificación de comparaciones
-        self.comparative_sentiment_adjustments = {
-            'better': 2.0,     # Fuertemente positivo
-            'best': 2.5,       # Muy positivo
-            'superior': 2.0,   # Fuertemente positivo
-            'improved': 1.5,   # Positivo
-            'enhanced': 1.5,   # Positivo
-            'worse': -2.0,     # Fuertemente negativo
-            'worst': -2.5,     # Muy negativo
-            'inferior': -2.0,  # Fuertemente negativo
-            'declined': -1.5,  # Negativo
-            'deteriorated': -1.5  # Negativo
+        self.negation_words = {
+            "not", "never", "no", "none", "neither", "nothing",
+            "nobody", "nowhere", "hardly", "scarcely", "barely",
         }
-        
-    def preprocess_text(self, text):
-        """Preprocesamiento avanzado del texto"""
-        document = str(text)
-        # Mantener signos de puntuación relevantes para el análisis
-        document = re.sub(r'[^a-zA-Z\s\.\!\?]', ' ', document)
-        document = re.sub(r'\s+', ' ', document)
-        return document.lower().strip()
-    
-    def extract_aspects_and_opinions(self, text):
-        """
-        Extrae aspectos y opiniones usando POS tagging
-        Implementa el Paso 1 del algoritmo no supervisado del documento
-        """
-        try:
-            sentences = sent_tokenize(text)
-        except Exception as e:
-            print(f"Error en segmentación de oraciones: {e}")
-            # Fallback a división por puntos
-            sentences = text.split('.')
-        
-        aspects_opinions = []
-        
-        for sentence in sentences:
+        self.comparative_sentiment_adjustments = {
+            "better": 2,
+            "best": 2,
+            "superior": 2,
+            "improved": 1,
+            "enhanced": 1,
+            "worse": -2,
+            "worst": -2,
+            "inferior": -2,
+            "declined": -1,
+            "deteriorated": -1,
+        }
+
+        if NLTK_AVAILABLE and stopwords is not None:
             try:
-                tokens = word_tokenize(sentence.lower())
-                pos_tags = pos_tag(tokens)
-            except Exception as e:
-                print(f"Error en tokenización/POS tagging: {e}")
-                # Fallback simple sin POS tagging
-                tokens = sentence.lower().split()
-                pos_tags = [(token, 'NN') for token in tokens]  # Asumir sustantivos
-            
-            # Extraer adjetivo + sustantivo y adverbio + adjetivo
-            for i in range(len(pos_tags) - 1):
-                current_word, current_pos = pos_tags[i]
-                next_word, next_pos = pos_tags[i + 1]
-                
-                # Adjetivo seguido de sustantivo
-                if current_pos.startswith('JJ') and next_pos.startswith('NN'):
-                    aspects_opinions.append((f"{current_word} {next_word}", 'aspect_opinion'))
-                
-                # Adverbio seguido de adjetivo
-                elif current_pos.startswith('RB') and next_pos.startswith('JJ'):
-                    aspects_opinions.append((f"{current_word} {next_word}", 'opinion_modifier'))
-        
-        return aspects_opinions
-    
-    def calculate_semantic_orientation(self, phrase, corpus_stats=None):
-        """
-        Calcula la orientación semántica usando PMI MEJORADO
-        Implementa las ecuaciones (1), (2) y (3) del documento con mejoras para comparaciones
-        """
-        phrase_lower = phrase.lower()
-        
-        if corpus_stats is None:
-            # MEJORA: Detección mejorada de patrones positivos y negativos
-            positive_score = 0
-            negative_score = 0
-            
-            # Contar palabras de semilla directas
-            for word in self.positive_seeds:
-                if word in phrase_lower:
-                    positive_score += 2  # Peso doble para coincidencias exactas
-            
-            for word in self.negative_seeds:
-                if word in phrase_lower:
-                    negative_score += 2
-            
-            # NUEVA MEJORA: Patrones comparativos contextuales
-            comparative_positive_patterns = [
-                ('better than', 3), ('superior to', 3), ('improved from', 2),
-                ('better', 1.5), ('superior', 1.5), ('improved', 1.5)
-            ]
-            
-            comparative_negative_patterns = [
-                ('worse than', 3), ('inferior to', 3), ('declined from', 2),
-                ('worse', 1.5), ('inferior', 1.5), ('deteriorated', 1.5)
-            ]
-            
-            # Buscar patrones comparativos positivos
-            for pattern, weight in comparative_positive_patterns:
-                if pattern in phrase_lower:
-                    positive_score += weight
-            
-            # Buscar patrones comparativos negativos  
-            for pattern, weight in comparative_negative_patterns:
-                if pattern in phrase_lower:
-                    negative_score += weight
-            
-            # MEJORA: Considerar adjetivos intensificadores
-            intensifiers = ['very', 'extremely', 'incredibly', 'remarkably', 'truly', 'really']
-            intensifier_boost = 1.0
-            for intensifier in intensifiers:
-                if intensifier in phrase_lower:
-                    intensifier_boost = 1.5
-                    break
-            
-            positive_score *= intensifier_boost
-            negative_score *= intensifier_boost
-            
-            # Evitar división por cero añadiendo 0.01 como menciona el documento
-            positive_hits = max(positive_score * 100 + 0.01, 0.01)
-            negative_hits = max(negative_score * 100 + 0.01, 0.01)
-            
-            # Ecuación (3) del documento: SO(phrase) = log2(hits(phrase NEAR "excellent") / hits(phrase NEAR "poor"))
-            semantic_orientation = math.log2(positive_hits / negative_hits)
-            return semantic_orientation
-        
-        return 0
-    
-    def detect_comparative_sentences(self, text):
-        """
-        Detecta oraciones comparativas usando las palabras clave del documento
-        Implementa la detección de los 4 tipos de comparación
-        """
-        try:
-            sentences = sent_tokenize(text)
-        except Exception as e:
-            print(f"Error en segmentación: {e}")
-            # Fallback a división por puntos
-            sentences = text.split('.')
-            
-        comparative_sentences = []
-        
+                self.stop_words = set(stopwords.words("english"))
+            except LookupError:
+                self.stop_words = set(DEFAULT_ENGLISH_STOPWORDS)
+        else:
+            self.stop_words = set(DEFAULT_ENGLISH_STOPWORDS)
+
+    def preprocess_text(self, text) -> str:
+        """Decode bytes cleanly (UTF-8) and normalize punctuation/whitespace."""
+        if isinstance(text, (bytes, bytearray)):
+            document = text.decode("utf-8", errors="replace")
+        else:
+            document = str(text)
+        document = re.sub(r"[^a-zA-Z\s\.\!\?,]", " ", document)
+        document = re.sub(r"\s+", " ", document)
+        return document.lower().strip()
+
+    def extract_aspects_and_opinions(self, text: str) -> list[tuple[str, str]]:
+        sentences = _simple_sent_tokenize(text)
+        aspects_opinions = []
         for sentence in sentences:
-            sentence_lower = sentence.lower()
-            for keyword in self.comparative_keywords:
-                if keyword in sentence_lower:
-                    # Clasificar tipo de comparación
-                    if any(word in sentence_lower for word in ['better', 'worse', 'superior', 'inferior']):
-                        comp_type = 'Desigual'
-                    elif any(word in sentence_lower for word in ['same', 'similar', 'equal']):
-                        comp_type = 'Equitativa'
-                    elif any(word in sentence_lower for word in ['best', 'worst', 'most', 'least']):
-                        comp_type = 'Superlativa'
-                    else:
-                        comp_type = 'No gradual'
-                    
-                    comparative_sentences.append({
-                        'sentence': sentence,
-                        'type': comp_type,
-                        'keyword': keyword
-                    })
-                    break
-        
-        return comparative_sentences
-    
-    def handle_negation(self, text):
-        """
-        Maneja palabras de negación para mejorar la clasificación
-        """
-        try:
-            words = word_tokenize(text.lower())
-        except Exception as e:
-            print(f"Error en tokenización: {e}")
-            # Fallback a división simple por espacios
-            words = text.lower().split()
-        
+            tokens = _simple_word_tokenize(sentence.lower())
+            if NLTK_AVAILABLE and pos_tag is not None:
+                try:
+                    pos_tags = pos_tag(tokens)
+                except LookupError:
+                    pos_tags = [(t, "NN") for t in tokens]
+            else:
+                pos_tags = [(t, "NN") for t in tokens]
+
+            for i in range(len(pos_tags) - 1):
+                w1, p1 = pos_tags[i]
+                w2, p2 = pos_tags[i + 1]
+                if p1.startswith("JJ") and p2.startswith("NN"):
+                    aspects_opinions.append((f"{w1} {w2}", "aspect_opinion"))
+                elif p1.startswith("RB") and p2.startswith("JJ"):
+                    aspects_opinions.append((f"{w1} {w2}", "opinion_modifier"))
+        return aspects_opinions
+
+    def handle_negation(self, text: str) -> str:
+        """Prefix negated tokens with NOT_ until punctuation resets negation scope."""
+        words = _simple_word_tokenize(text.lower())
         negated_text = []
         negate = False
-        
         for word in words:
             if word in self.negation_words:
                 negate = True
                 negated_text.append(word)
-            elif word in ['.', '!', '?', ',']:
+            elif word in {".", "!", "?", ","}:
                 negate = False
                 negated_text.append(word)
+            elif negate:
+                negated_text.append(f"NOT_{word}")
             else:
-                if negate:
-                    negated_text.append(f"NOT_{word}")
+                negated_text.append(word)
+        return " ".join(negated_text)
+
+    def adjust_comparative_sentiment(self, text: str) -> str:
+        """Boost non-negated comparative words using exact token matching (preserves NOT_*)."""
+        tokens = text.split()
+        out_tokens = []
+        for tok in tokens:
+            out_tokens.append(tok)
+            if tok.startswith("NOT_") or tok.startswith("not_"):
+                continue
+            clean = tok.lower()
+            weight = self.comparative_sentiment_adjustments.get(clean, 0)
+            if weight > 0:
+                out_tokens.extend([f"{clean}_positive"] * weight)
+            elif weight < 0:
+                out_tokens.extend([f"{clean}_negative"] * abs(weight))
+        return " ".join(out_tokens)
+
+    def preprocess_full(self, text) -> str:
+        """Unified preprocessing pipeline applied identically at train and inference time."""
+        clean = self.preprocess_text(text)
+        negated = self.handle_negation(clean)
+        return self.adjust_comparative_sentiment(negated)
+
+    def calculate_semantic_orientation(self, phrase: str) -> float:
+        """Compute negation-aware log2 semantic orientation using word-boundary tokens."""
+        clean = self.preprocess_text(phrase)
+        negated_tokens = self.handle_negation(clean).split()
+
+        pos_score = 0.0
+        neg_score = 0.0
+        pos_set = set(self.positive_seeds) | self.comparative_positive_terms
+        neg_set = set(self.negative_seeds) | self.comparative_negative_terms
+        intensifiers = {"very", "extremely", "incredibly", "remarkably", "truly", "really"}
+
+        boost = 1.0
+        for tok in negated_tokens:
+            if tok in intensifiers:
+                boost = 1.5
+                continue
+            is_negated = tok.startswith("NOT_")
+            base = tok[4:] if is_negated else tok
+            if base in pos_set:
+                if is_negated:
+                    neg_score += 2.0 * boost
                 else:
-                    negated_text.append(word)
-        
-        return ' '.join(negated_text)
-    
-    def adjust_comparative_sentiment(self, text):
+                    pos_score += 2.0 * boost
+                boost = 1.0
+            elif base in neg_set:
+                if is_negated:
+                    pos_score += 1.5 * boost
+                else:
+                    neg_score += 2.0 * boost
+                boost = 1.0
+
+        # Contextual comparative phrases (e.g. "better than", "worse than") on clean non-negated text
+        for pat, w in (("better than", 2.0), ("superior to", 2.0), ("improved from", 1.5)):
+            if _has_word_or_phrase(clean, pat) and not _has_word_or_phrase(clean, "not " + pat):
+                pos_score += w
+        for pat, w in (("worse than", 2.0), ("inferior to", 2.0), ("declined from", 1.5)):
+            if _has_word_or_phrase(clean, pat) and not _has_word_or_phrase(clean, "not " + pat):
+                neg_score += w
+
+        positive_hits = max(pos_score * 100.0 + 0.01, 0.01)
+        negative_hits = max(neg_score * 100.0 + 0.01, 0.01)
+        return math.log2(positive_hits / negative_hits)
+
+    def detect_comparative_sentences(self, text: str) -> list[dict]:
+        sentences = _simple_sent_tokenize(text)
+        comparative_sentences = []
+        for sentence in sentences:
+            sentence_lower = sentence.lower()
+            for keyword in self.comparative_keywords:
+                if _has_word_or_phrase(sentence_lower, keyword):
+                    if any(_has_word_or_phrase(sentence_lower, w) for w in ("better", "worse", "superior", "inferior")):
+                        comp_type = "Desigual"
+                    elif any(_has_word_or_phrase(sentence_lower, w) for w in ("same", "similar", "equal")):
+                        comp_type = "Equitativa"
+                    elif any(_has_word_or_phrase(sentence_lower, w) for w in ("best", "worst", "most", "least")):
+                        comp_type = "Superlativa"
+                    else:
+                        comp_type = "No gradual"
+                    comparative_sentences.append({"sentence": sentence, "type": comp_type, "keyword": keyword})
+                    break
+        return comparative_sentences
+
+    def apply_comparative_post_processing(
+        self,
+        text: str,
+        initial_prediction: int,
+        semantic_orientation: float,
+        probabilities=None,
+    ) -> int:
         """
-        NUEVA MEJORA: Ajusta el texto para darle más peso a comparaciones positivas
+        Post-process model predictions using initial_prediction as the primary anchor.
+        Returns 0 (Negative), 1 (Positive), or 2 (Neutral).
         """
-        adjusted_text = text.lower()
-        
-        for comparative_word, weight in self.comparative_sentiment_adjustments.items():
-            if comparative_word in adjusted_text:
-                if weight > 0:
-                    # Para palabras positivas, repetir para darle más peso
-                    repetitions = int(abs(weight))
-                    boost_words = f" {comparative_word}_POSITIVE " * repetitions
-                    adjusted_text = adjusted_text.replace(comparative_word, comparative_word + boost_words)
-                elif weight < 0:
-                    # Para palabras negativas, marcar claramente
-                    repetitions = int(abs(weight))
-                    boost_words = f" {comparative_word}_NEGATIVE " * repetitions  
-                    adjusted_text = adjusted_text.replace(comparative_word, comparative_word + boost_words)
-        
-        return adjusted_text
-    
-    def apply_comparative_post_processing(self, text, initial_prediction, semantic_orientation):
-        """
-        NUEVA MEJORA: Post-procesa predicciones usando reglas comparativas específicas
-        Incluye clasificación NEUTRAL para orientaciones cercanas a cero
-        """
-        text_lower = text.lower()
-        
-        # NUEVA MEJORA: Umbral para sentimiento neutral
-        NEUTRAL_THRESHOLD = 2.0  # Si SO está entre -2 y +2, considerar neutral
-        
-        # Reglas de corrección para comparaciones positivas claras
-        positive_comparative_patterns = [
-            'better than', 'superior', 'improved', 'enhanced', 'upgraded',
-            'more advanced', 'higher quality', 'greater'
-        ]
-        
-        negative_comparative_patterns = [
-            'worse than', 'inferior', 'declined', 'deteriorated', 
-            'lower quality', 'less impressive'
-        ]
-        
-        # Patrones neutrales específicos
+        text_lower = self.preprocess_text(text)
         neutral_patterns = [
-            'similar to', 'same as', 'comparable', 'equivalent', 'equal',
-            'different but', 'neither good nor bad', 'average', 'okay', 'fine',
-            'similar', 'comparable to', 'like other', 'typical'  # Añadido "similar" directo
+            "similar to", "same as", "comparable", "equivalent", "equal",
+            "neither good nor bad", "average", "okay", "nothing special",
+            "similar", "like other", "typical",
         ]
-        
-        # Contar patrones
-        positive_count = sum(1 for pattern in positive_comparative_patterns if pattern in text_lower)
-        negative_count = sum(1 for pattern in negative_comparative_patterns if pattern in text_lower)
-        neutral_count = sum(1 for pattern in neutral_patterns if pattern in text_lower)
-        
-        # NUEVA LÓGICA: Clasificación tripartita (Positivo/Neutral/Negativo)
-        
-        # 1. PRIORIDAD ALTA: Si hay patrones neutrales claros
-        if neutral_count > 0:
-            return 2  # NEUTRAL
-        
-        # 2. PRIORIDAD ALTA: Si SO está en zona neutral Y no hay predominio claro
-        if abs(semantic_orientation) <= NEUTRAL_THRESHOLD:
-            if positive_count <= negative_count + 1 and negative_count <= positive_count + 1:  # Empate o diferencia mínima
-                return 2  # NEUTRAL
-        
-        # 3. Si la orientación semántica es fuertemente positiva y hay patrones comparativos positivos
-        if (semantic_orientation > 10 and positive_count > negative_count and 
-            any(pattern in text_lower for pattern in positive_comparative_patterns)):
-            return 1  # Forzar a positivo
-        
-        # 4. Si la orientación semántica es fuertemente negativa y hay patrones comparativos negativos  
-        elif (semantic_orientation < -10 and negative_count > positive_count and
-              any(pattern in text_lower for pattern in negative_comparative_patterns)):
-            return 0  # Forzar a negativo
-        
-        # 5. CASO ESPECIAL: "similar" sin otros indicadores fuertes = NEUTRAL
-        if 'similar' in text_lower and abs(semantic_orientation) <= 5.0:
-            return 2  # NEUTRAL
-        
-        # 6. Zona neutral por orientación semántica débil (expandida)
-        elif abs(semantic_orientation) <= NEUTRAL_THRESHOLD:
-            return 2  # NEUTRAL
-        
-        # 7. En otros casos, usar orientación semántica como guía
-        if semantic_orientation > NEUTRAL_THRESHOLD:
-            return 1  # Positivo
-        elif semantic_orientation < -NEUTRAL_THRESHOLD:
-            return 0  # Negativo
-        else:
-            return 2  # Neutral por defecto
+        neutral_hits = sum(1 for p in neutral_patterns if _has_word_or_phrase(text_lower, p))
 
-def create_advanced_pipeline():
-    """
-    VERSIÓN RÁPIDA: Pipeline optimizado para velocidad manteniendo mejoras
-    """
-    # Vectorizador simplificado pero efectivo
+        # 1. Strong explicit neutral comparative cues + weak SO -> Neutral
+        if neutral_hits > 0 and abs(semantic_orientation) <= 3.0:
+            return 2
+
+        # 2. Low-confidence model tie combined with near-zero semantic orientation -> Neutral
+        if probabilities is not None and len(probabilities) >= 2:
+            margin = abs(float(probabilities[1]) - float(probabilities[0]))
+            if margin < 0.15 and abs(semantic_orientation) <= 2.0:
+                return 2
+
+        # 3. Weak semantic orientation with explicit "fine" / mixed signals -> Neutral
+        if abs(semantic_orientation) <= 0.5 and _has_word_or_phrase(text_lower, "fine"):
+            return 2
+
+        # 4. Honor the trained VotingClassifier prediction by default
+        return int(initial_prediction)
+
+
+def create_advanced_pipeline(random_state: int = 42) -> Pipeline:
+    """Create TF-IDF + soft-voting ensemble pipeline (SVC + MultinomialNB)."""
     vectorizer = TfidfVectorizer(
-        stop_words='english',
-        ngram_range=(1, 2),  # Solo bigramas para velocidad
-        max_features=10000,  # Valor fijo optimizado
-        min_df=1,           
-        max_df=0.9,         
+        stop_words="english",
+        ngram_range=(1, 2),
+        max_features=10000,
+        min_df=1,
+        max_df=0.95,
         sublinear_tf=True,
-        token_pattern=r'(?u)\b\w\w+\b|_POSITIVE|_NEGATIVE'
+        token_pattern=r"(?u)\b[a-zA-Z_]{2,}\b",
     )
-    
-    # Solo SVM (más rápido que ensemble y bueno con características complejas)
-    classifier = SVC(kernel='rbf', C=10.0, gamma='scale', probability=True)
-    
-    # Pipeline simplificado
-    pipeline = Pipeline([
-        ('vectorizer', vectorizer),
-        ('classifier', classifier)
-    ])
-    
-    return pipeline
+    svc = SVC(kernel="linear", C=2.0, probability=True, random_state=random_state)
+    nb = MultinomialNB(alpha=0.5)
+    ensemble = VotingClassifier(
+        estimators=[("svc", svc), ("nb", nb)],
+        voting="soft",
+    )
+    return Pipeline([("vectorizer", vectorizer), ("classifier", ensemble)])
 
-def main():
-    """Función principal que ejecuta el análisis completo"""
-    print("=== Sistema Avanzado de Análisis de Sentimientos ===")
-    print("Implementando técnicas de Minería de Opiniones Basadas en Aspectos\n")
-    
-    # Inicializar el analizador
+
+def generate_synthetic_reviews(n_per_class: int = 40, seed: int = 42) -> tuple[list[str], list[int]]:
+    """Deterministic offline synthetic movie review corpus for standalone execution/testing."""
+    rng = __import__("random").Random(seed)
+    pos_templates = [
+        "The movie was excellent with amazing acting and superb cinematography.",
+        "A brilliant and wonderful film, much better than the previous sequel.",
+        "Outstanding direction, fantastic soundtrack, and truly compelling story.",
+        "This film is superior to most releases this year and genuinely enjoyable.",
+        "Magnificent performances and a great script made this an unforgettable movie.",
+    ]
+    neg_templates = [
+        "The plot was terrible and awful with poor pacing and boring dialogue.",
+        "Disappointing sequel, much worse than the original and inferior in every way.",
+        "Horrible editing, dreadful acting, and one of the worst films I saw.",
+        "A mediocre and subpar movie that was not interesting and not entertaining.",
+        "Weak story, lower production quality, and a terrible ending.",
+    ]
+    X, y = [], []
+    for _ in range(n_per_class):
+        X.append(rng.choice(pos_templates))
+        y.append(1)
+        X.append(rng.choice(neg_templates))
+        y.append(0)
+    return X, y
+
+
+def run_pipeline(synthetic: bool = False, max_samples: int | None = None, seed: int = 42) -> dict:
     analyzer = AspectBasedSentimentAnalyzer()
-    
-    # Cargar datos
-    print("Cargando dataset de reseñas de películas...")
-    try:
-        movie_reviews = load_files(nltk.data.find('corpora/movie_reviews'))
-        X, y = movie_reviews.data, movie_reviews.target
-        print(f"Dataset cargado: {len(X)} documentos")
-    except Exception as e:
-        print(f"Error al cargar el dataset: {e}")
-        return
-    
-    # Preprocesamiento avanzado
-    print("\nRealizando preprocesamiento avanzado...")
-    processed_documents = []
-    
-    for i, doc in enumerate(X[:500]):  # Reducido de 1000 a 500 para velocidad
-        text = analyzer.preprocess_text(doc)
-        # MEJORAS APLICADAS: Aplicar manejo de negación Y ajuste comparativo
-        text_with_negation = analyzer.handle_negation(text)
-        text_with_comparative_boost = analyzer.adjust_comparative_sentiment(text_with_negation)
-        processed_documents.append(text_with_comparative_boost)
-        
-        if (i + 1) % 200 == 0:
-            print(f"Procesados {i + 1} documentos...")
-    
-    y_subset = y[:500]
-    
-    # Dividir datos
+
+    source = "synthetic"
+    if not synthetic and NLTK_AVAILABLE:
+        try:
+            movie_reviews = load_files(nltk.data.find("corpora/movie_reviews"), encoding="utf-8", decode_error="replace", random_state=seed)
+            X_raw, y = list(movie_reviews.data), list(movie_reviews.target)
+            source = "nltk_movie_reviews"
+        except Exception:
+            X_raw, y = generate_synthetic_reviews(n_per_class=60, seed=seed)
+    else:
+        X_raw, y = generate_synthetic_reviews(n_per_class=60, seed=seed)
+
+    if max_samples is not None and max_samples > 0:
+        X_raw = X_raw[:max_samples]
+        y = y[:max_samples]
+
+    processed_docs = [analyzer.preprocess_full(doc) for doc in X_raw]
     X_train, X_test, y_train, y_test = train_test_split(
-        processed_documents, y_subset, test_size=0.2, random_state=42, stratify=y_subset
+        processed_docs, y, test_size=0.2, random_state=seed, stratify=y
     )
-    
-    # Crear y entrenar pipeline avanzado
-    print("\nCreando pipeline avanzado con ensemble de clasificadores...")
-    pipeline = create_advanced_pipeline()
-    
-    # VERSIÓN ULTRA RÁPIDA: Sin Grid Search, usando parámetros pre-optimizados
-    print("Entrenando modelo con parámetros optimizados...")
+
+    pipeline = create_advanced_pipeline(random_state=seed)
     pipeline.fit(X_train, y_train)
-    
-    print("Parámetros utilizados: C=10.0, gamma=scale, max_features=10000, ngram_range=(1,2)")
-    
-    # Usar pipeline directamente
-    grid_search = pipeline  # Para mantener compatibilidad con el resto del código
-    
-    # Evaluación del modelo
-    y_pred = grid_search.predict(X_test)
-    accuracy = accuracy_score(y_test, y_pred)
-    
-    print(f"\n=== RESULTADOS DEL MODELO ===")
-    print(f"Precisión en test: {accuracy:.4f}")
-    print(f"\nReporte de clasificación:")
-    print(classification_report(y_test, y_pred, target_names=['Negativo', 'Positivo']))
-    print(f"\nNOTA: El post-procesamiento añade clasificación NEUTRAL para orientaciones semánticas entre -2.0 y +2.0")
-    
-    # Análisis de aspectos en ejemplos
-    print(f"\n=== ANÁLISIS DE ASPECTOS Y COMPARACIONES ===")
-    
+    y_pred = pipeline.predict(X_test)
+    acc = float(accuracy_score(y_test, y_pred))
+
+    print(f"Dataset source: {source} ({len(processed_docs)} docs) | Test Accuracy: {acc:.4f}")
+    print(classification_report(y_test, y_pred, target_names=["Negativo", "Positivo"], zero_division=0))
+
     sample_reviews = [
         "The movie was excellent with great acting but poor sound quality",
-        "This film is better than the previous one, with superior cinematography", 
+        "This film is better than the previous one, with superior cinematography",
         "The plot was terrible and the worst I've ever seen",
-        "Similar to other movies but with different approach to storytelling",
-        # NUEVOS EJEMPLOS para probar clasificación NEUTRAL
-        "The movie was okay, neither particularly good nor bad",
         "It's similar to other films in the genre, nothing special",
-        "The acting was fine, the plot was average, overall just okay"
+        "The movie was okay, neither good nor bad",
     ]
-    
-    for i, review in enumerate(sample_reviews, 1):
-        print(f"\nReseña {i}: '{review}'")
-        
-        # Predicción de sentimiento con MEJORAS aplicadas
-        processed_review = analyzer.handle_negation(review)
-        boosted_review = analyzer.adjust_comparative_sentiment(processed_review)
-        initial_prediction = grid_search.predict([boosted_review])[0]
-        
-        # Calcular orientación semántica para post-procesamiento
-        so_score = analyzer.calculate_semantic_orientation(review)
-        
-        # NUEVA MEJORA: Aplicar post-procesamiento comparativo CON NEUTRAL
-        final_prediction = analyzer.apply_comparative_post_processing(
-            review, initial_prediction, so_score
-        )
-        
-        # Mapear códigos a etiquetas
-        sentiment_labels = {0: "Negativo", 1: "Positivo", 2: "Neutral"}
-        sentiment = sentiment_labels.get(final_prediction, "Positivo" if final_prediction == 1 else "Negativo")
-        
-        correction_applied = ""
-        if final_prediction != initial_prediction:
-            if final_prediction == 2:
-                correction_applied = " (CLASIFICADO COMO NEUTRAL)"
-            else:
-                correction_applied = " (CORREGIDO)"
-        
-        print(f"Sentimiento general: {sentiment}{correction_applied}")
-        
-        # Mostrar predicción inicial para comparación
-        initial_sentiment = "Positivo" if initial_prediction == 1 else "Negativo"
-        print(f"Predicción inicial del modelo: {initial_sentiment}")
-        
-        # NUEVA INFO: Mostrar información de depuración para entender la clasificación
-        if abs(so_score) <= 2.0:
-            print(f"Orientación semántica en zona NEUTRAL: {so_score:.3f} (umbral: ±2.0)")
-        
-        # Detectar patrones para explicación
-        neutral_found = any(pattern in review.lower() for pattern in [
-            'similar', 'comparable', 'same as', 'equivalent', 'average', 'okay', 'fine'
-        ])
-        
-        if neutral_found and final_prediction == 2:
-            print(f"Patrones neutrales detectados en el texto")
-        
-        # Mostrar texto procesado para debugging
-        print(f"Texto procesado: {boosted_review[:100]}...")
-        
-        # Extracción de aspectos
-        aspects = analyzer.extract_aspects_and_opinions(review)
-        if aspects:
-            print(f"Aspectos encontrados: {[asp[0] for asp in aspects]}")
-        
-        # Detección de comparaciones
-        comparisons = analyzer.detect_comparative_sentences(review)
-        if comparisons:
-            for comp in comparisons:
-                print(f"Comparación detectada: {comp['type']} - '{comp['keyword']}'")
-        
-        # Orientación semántica (ya calculada arriba)
-        print(f"Orientación semántica (SO): {so_score:.3f}")
+    sample_outputs = []
+    for review in sample_reviews:
+        proc = analyzer.preprocess_full(review)
+        init_pred = int(pipeline.predict([proc])[0])
+        probs = pipeline.predict_proba([proc])[0]
+        so = analyzer.calculate_semantic_orientation(review)
+        final_pred = analyzer.apply_comparative_post_processing(review, init_pred, so, probabilities=probs)
+        sample_outputs.append({
+            "review": review,
+            "initial_prediction": init_pred,
+            "final_prediction": final_pred,
+            "semantic_orientation": round(so, 3),
+        })
+
+    return {"source": source, "accuracy": acc, "samples": sample_outputs}
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="ABSA Sentiment Detector (VotingClassifier + Semantic Orientation)")
+    parser.add_argument("--synthetic", action="store_true", help="Run on deterministic offline synthetic reviews.")
+    parser.add_argument("--download-nltk", action="store_true", help="Download required NLTK corpora before running.")
+    parser.add_argument("--max-samples", type=int, default=None)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+
+    if args.download_nltk:
+        download_nltk_resources()
+    run_pipeline(synthetic=args.synthetic, max_samples=args.max_samples, seed=args.seed)
+
 
 if __name__ == "__main__":
     main()

@@ -35,7 +35,7 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Manuel Verdejo García",
-        "jobTitle": "Data Analyst | Business Intelligence & Machine Learning Specialist",
+        "jobTitle": "Mathematician & Data Analyst",
         "url": "https://manuelverdejo.github.io/index_en.html",
         "sameAs": [
             "https://www.linkedin.com/in/manuel-verdejo-garc%C3%ADa-8483b7260",
@@ -46,12 +46,12 @@
     }
     </script>
 
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%23171c26'/%3E%3Ctext x='50' y='63' font-family='sans-serif' font-size='34' font-weight='bold' fill='%23ea580c' text-anchor='middle'%3EMVG%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%23111827'/%3E%3Ctext x='50' y='63' font-family='system-ui, sans-serif' font-size='40' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EMV%3C/text%3E%3C/svg%3E">
 
     <!-- Google Fonts: Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Styles & Deferred Scripts -->
     <link rel="stylesheet" href="css/styles.css">
@@ -60,9 +60,6 @@
     <script src="js/app.js" defer></script>
 </head>
 <body>
-    <!-- Interactive Vector Field Background Canvas -->
-    <canvas id="vector-field-bg" aria-hidden="true"></canvas>
-
     <!-- Skip Link for Accessibility -->
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
@@ -70,7 +67,7 @@
     <nav class="navbar" id="navbar">
         <div class="nav-content">
             <a href="#home" class="nav-brand">
-                <span>MVG<span class="nav-brand-dot">.</span></span>
+                <span>Manuel Verdejo</span>
             </a>
             <ul class="nav-links" id="nav-links">
                 <li><a href="#home">Home</a></li>
@@ -81,7 +78,7 @@
             </ul>
             <div class="controls">
                 <button type="button" class="control-btn" id="theme-toggle" aria-label="Toggle theme">
-                    <span class="theme-icon">🌙</span>
+                    <span class="theme-icon" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></span>
                 </button>
                 <a href="index.html" class="control-btn" id="lang-toggle" aria-label="Switch to Spanish">
                     <span>ES</span>
@@ -99,48 +96,25 @@
         <section id="home" class="hero-section">
             <div class="container">
                 <div class="hero-content">
-                    <div class="availability-pill">
-                        <span class="availability-dot" aria-hidden="true"></span>
-                        <span>Open to roles &amp; consulting · Remote / Hybrid · Spain &amp; Europe</span>
-                    </div>
+                    <p class="hero-kicker">Huelva, Spain</p>
                     <h1 class="hero-title">Manuel Verdejo García</h1>
-                    <p class="hero-role">Mathematician | Data Analyst, Business Intelligence &amp; Machine Learning Specialist</p>
+                    <p class="hero-role">Mathematician &amp; Data Analyst</p>
                     <p class="hero-description">
-                        Helping teams cut operational costs and make data-driven decisions: from automated SQL ETL pipelines and executive Power BI dashboards to explainable Machine Learning models in production.
+                        Mathematics graduate from the University of Seville. I work across data analysis, statistics, and Business Intelligence: SQL reporting, Power BI models, and predictive modeling in Python and R for logistics, risk, and operations.
                     </p>
                     <div class="hero-actions">
                         <a href="#proyectos" class="btn btn-primary">
-                            <span>Explore Projects</span>
+                            <span>View projects</span>
                         </a>
-                        <button type="button" class="btn btn-secondary" data-action="open-pdf" data-pdf-url="cv/CV_Data_Analyst_Manuel_Verdejo_Garcia.pdf" data-pdf-title="Curriculum Vitae — Manuel Verdejo García">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-                            <span>Preview CV</span>
+                        <button type="button" class="hero-link-btn" data-action="open-pdf" data-pdf-url="cv/CV_Data_Analyst_Manuel_Verdejo_Garcia.pdf" data-pdf-title="Curriculum Vitae — Manuel Verdejo García">
+                            <span>Preview CV (PDF)</span>
                         </button>
-                        <a href="cv/CV_Data_Analyst_Manuel_Verdejo_Garcia.pdf" class="btn btn-secondary" download>
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-                                <polyline points="7 10 12 15 17 10"/>
-                                <line x1="12" y1="15" x2="12" y2="3"/>
-                            </svg>
-                            <span>Download CV (PDF)</span>
+                        <a href="cv/CV_Data_Analyst_Manuel_Verdejo_Garcia.pdf" class="hero-link-btn" download>
+                            <span>Download CV</span>
                         </a>
-                        <a href="#contacto" class="btn btn-secondary">
+                        <a href="#contacto" class="hero-link-btn">
                             <span>Contact</span>
                         </a>
-                    </div>
-                    <div class="hero-stats">
-                        <div class="hero-stat-item">
-                            <span class="hero-stat-value">27 Projects</span>
-                            <span class="hero-stat-label">SQL, ML, Logistics, XAI, BI &amp; Optimization</span>
-                        </div>
-                        <div class="hero-stat-item">
-                            <span class="hero-stat-value">63 Certifications</span>
-                            <span class="hero-stat-label">Google, Coursera, BILIB &amp; Specialized Tracks</span>
-                        </div>
-                        <div class="hero-stat-item">
-                            <span class="hero-stat-value">SQL · Python · Power BI · R</span>
-                            <span class="hero-stat-label">Core analytics stack</span>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -150,15 +124,15 @@
         <section id="sobre-mi" class="section">
             <div class="container">
                 <div class="section-header">
-                    <h2 class="section-title">Profile, Experience &amp; Tech Stack</h2>
+                    <h2 class="section-title">Experience &amp; tools</h2>
                     <p class="section-description">
-                        Mathematician (University of Seville · Huelva, Spain) experienced in predictive analytics, SQL ETL automation, Power BI executive dashboards, and browser-based analytical tools.
+                        Mathematical background combined with work in fleet analytics, SQL reporting, Power BI, and data consulting.
                     </p>
                 </div>
 
                 <div class="about-grid">
                     <div class="about-panel">
-                        <h3 class="about-panel-title">Education &amp; Professional Experience</h3>
+                        <h3 class="about-panel-title">Education &amp; experience</h3>
                         <div class="education-badge">
                             <div>
                                 <div class="education-degree">B.Sc. in Mathematics</div>
@@ -171,14 +145,14 @@
                                 <div class="experience-role">Data Analyst</div>
                                 <div class="experience-meta">Transmoro S.L · September 2025 – Present</div>
                                 <p class="experience-desc">
-                                    Predictive Python ML model for fleet fuel monitoring and anomaly alerting; Power BI cost-benefit logistics models automating invoice allocation and insurance auditing; interactive web calculator (HTML/JS) for trip cost and route comparison.
+                                    Python model for fleet fuel monitoring and anomaly alerts; Power BI reports for route profitability, invoice checks, and insurance audits; HTML/JS web calculator to compare trip costs and alternate routes.
                                 </p>
                             </div>
                             <div class="experience-item">
                                 <div class="experience-role">Data Analyst</div>
                                 <div class="experience-meta">E-ASY · October 2024 – May 2025</div>
                                 <p class="experience-desc">
-                                    Nonlinear regression, PCA, and clustering for customer/product segmentation; interactive Power BI KPI dashboards; SQL ETL automation and data-driven consulting recommendations.
+                                    Nonlinear regression, PCA, and clustering for customer and product segmentation; Power BI dashboards; SQL ETL workflows and reporting for digital consulting clients.
                                 </p>
                             </div>
                         </div>
@@ -186,37 +160,16 @@
 
                     <div class="stack-cards-grid">
                         <div class="stack-card">
-                            <h3 class="stack-card-title">Programming &amp; Databases</h3>
-                            <div class="project-tag-list" style="margin-bottom:0;">
-                                <span class="tag-item">Python</span>
-                                <span class="tag-item">SQL</span>
-                                <span class="tag-item">R</span>
-                                <span class="tag-item">MATLAB</span>
-                                <span class="tag-item">JavaScript (ES6+)</span>
-                                <span class="tag-item">HTML / CSS</span>
-                            </div>
+                            <h3 class="stack-card-title">Programming &amp; databases</h3>
+                            <p class="skill-line">Python, SQL, R, MATLAB, JavaScript, HTML &amp; CSS</p>
                         </div>
                         <div class="stack-card">
-                            <h3 class="stack-card-title">Business Intelligence &amp; Visualization</h3>
-                            <div class="project-tag-list" style="margin-bottom:0;">
-                                <span class="tag-item">Power BI</span>
-                                <span class="tag-item">DAX</span>
-                                <span class="tag-item">Power Query</span>
-                                <span class="tag-item">Plotly</span>
-                                <span class="tag-item">Advanced Excel</span>
-                                <span class="tag-item">React</span>
-                            </div>
+                            <h3 class="stack-card-title">Business Intelligence &amp; visualization</h3>
+                            <p class="skill-line">Power BI, DAX, Power Query, Plotly, Excel &amp; React</p>
                         </div>
                         <div class="stack-card">
-                            <h3 class="stack-card-title">Statistical Modeling, ML &amp; XAI</h3>
-                            <div class="project-tag-list" style="margin-bottom:0;">
-                                <span class="tag-item">XGBoost &amp; LightGBM</span>
-                                <span class="tag-item">Prophet</span>
-                                <span class="tag-item">JAX &amp; Diffrax</span>
-                                <span class="tag-item">SHAP &amp; LIME</span>
-                                <span class="tag-item">DoubleML</span>
-                                <span class="tag-item">PCA &amp; Clustering</span>
-                            </div>
+                            <h3 class="stack-card-title">Statistics &amp; Machine Learning</h3>
+                            <p class="skill-line">XGBoost, LightGBM, Prophet, JAX, Diffrax, SHAP, LIME, DoubleML, PCA &amp; clustering</p>
                         </div>
                     </div>
                 </div>
@@ -229,14 +182,14 @@
                 <div class="section-header">
                     <h2 class="section-title">Projects</h2>
                     <p class="section-description">
-                        Open technical repository featuring applied projects with source code on GitHub, PDF manuals, Power BI workbooks, and live browser-executable demos.
+                        Open-source repositories on GitHub, PDF reports, Power BI files, and interactive demos in the browser.
                     </p>
                 </div>
 
                 <div class="featured-showcase">
                     <div class="featured-section-header">
-                        <h3 class="featured-section-title">Featured Case Studies</h3>
-                        <span class="featured-section-sub">SQL Engineering, Fleet ML, Explainable AI, Credit Scoring, AutoML &amp; Neural ODEs</span>
+                        <h3 class="featured-section-title">Featured projects</h3>
+                        <span class="featured-section-sub">SQL, fleet analytics, XAI, credit scoring, AutoML &amp; Neural ODEs</span>
                     </div>
                     <div class="featured-grid" id="featured-grid"></div>
                 </div>
@@ -292,9 +245,9 @@
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                             <span>Grid</span>
                         </button>
-                        <button type="button" class="view-switch-btn" id="view-table-btn" aria-label="Analytical Table View">
+                        <button type="button" class="view-switch-btn" id="view-table-btn" aria-label="List View">
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                            <span>Analytical Table</span>
+                            <span>List</span>
                         </button>
                     </div>
                 </div>
@@ -330,18 +283,18 @@
         <section id="certificaciones" class="section">
             <div class="container">
                 <div class="section-header">
-                    <h2 class="section-title">Professional Certifications</h2>
+                    <h2 class="section-title">Training &amp; certifications</h2>
                     <p class="section-description">
-                        63 verifiable official credentials across data analysis, machine learning, SQL, R, Business Intelligence, cloud computing, and project management.
+                        63 completed courses in data analysis, SQL, Python, R, Power BI, cloud computing, and project management.
                     </p>
                 </div>
 
                 <div class="featured-certs-block">
-                    <h3 class="archive-subtitle" style="margin-top:0;">Key Credentials</h3>
+                    <h3 class="archive-subtitle" style="margin-top:0;">Main credentials</h3>
                     <div class="featured-certs-grid" id="featured-certs-grid"></div>
                 </div>
 
-                <h3 class="archive-subtitle">Full Training Archive (63 certifications)</h3>
+                <h3 class="archive-subtitle">All certificates (63)</h3>
 
                 <div class="toolbar">
                     <div class="search-box">
@@ -372,9 +325,9 @@
         <section id="contacto" class="section">
             <div class="container">
                 <div class="contact-card">
-                    <h2 class="contact-title">Contact &amp; Collaboration</h2>
+                    <h2 class="contact-title">Contact</h2>
                     <p class="contact-text">
-                        Available for Data Analyst and Data Scientist roles, Business Intelligence solutions, and technical consulting.
+                        If you would like to discuss a role, an analytics project, or any repository on this site, feel free to reach out by email or LinkedIn.
                     </p>
                     <div class="contact-links-grid">
                         <button type="button" class="contact-link-btn" data-action="copy-email" title="Copy email address">
@@ -402,7 +355,7 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <p>&copy; 2026 Manuel Verdejo García. Technical Portfolio in Mathematics, Data Science &amp; Business Intelligence.</p>
+            <p>&copy; 2026 Manuel Verdejo García · Huelva, Spain</p>
         </div>
     </footer>
 

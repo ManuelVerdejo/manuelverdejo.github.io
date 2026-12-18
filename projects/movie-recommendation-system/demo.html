@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistema de Recomendaci&oacute;n H&iacute;brido — SVD + TF-IDF</title>
+<style>
+:root{--bg:#ffffff;--surface:#ffffff;--ink:#111827;--muted:#6b7280;--border:#e5e7eb;--accent:#1d4ed8;--blue:#0f766e;--ok:#15803d;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.55;}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 22px 56px;}
+.back{font-family:Consolas,monospace;font-size:0.82rem;color:var(--accent);text-decoration:none;}
+.back:hover{text-decoration:underline;}
+header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:24px;}
+h1{font-family:system-ui,-apple-system,sans-serif;font-size:1.8rem;margin:8px 0 6px;font-weight:700;}
+.sub{color:var(--muted);font-size:0.95rem;margin:0;}
+.grid{display:grid;grid-template-columns:1fr 1.25fr;gap:24px;align-items:start;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:20px 22px;margin-bottom:20px;}
+.panel h2{font-family:system-ui,-apple-system,sans-serif;font-size:1.08rem;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.movie-list{display:flex;flex-direction:column;gap:8px;}
+.movie-btn{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border);border-radius:5px;background:#f9fafb;padding:9px 12px;text-align:left;cursor:pointer;font-size:0.88rem;color:var(--ink);}
+.movie-btn.selected{border-color:var(--accent);background:#eff6ff;font-weight:600;}
+.movie-btn span.tags{font-family:Consolas,monospace;font-size:0.75rem;color:var(--muted);}
+.ctrl{margin:16px 0;}
+.ctrl label{display:flex;justify-content:space-between;font-size:0.85rem;font-weight:600;color:var(--muted);margin-bottom:5px;}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent);}
+.toggle{display:flex;align-items:center;gap:8px;font-size:0.86rem;cursor:pointer;padding:8px 10px;background:var(--bg);border:1px solid var(--border);}
+.rec-row{padding:11px 0;border-bottom:1px solid var(--border);}
+.rec-row:last-child{border-bottom:none;}
+.rec-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;}
+.rec-title{font-weight:600;font-size:0.95rem;}
+.rec-score{font-family:Consolas,monospace;font-size:0.85rem;color:var(--accent);font-weight:700;}
+.rec-meta{font-size:0.78rem;color:var(--muted);margin-bottom:6px;}
+.stack-bar{height:7px;background:#ece8e0;display:flex;overflow:hidden;}
+.seg-cf{background:var(--accent);}
+.seg-cb{background:var(--blue);}
+.legend{display:flex;gap:16px;font-size:0.78rem;color:var(--muted);margin-bottom:12px;}
+@media(max-width:860px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../../index.html">&larr; Volver al portfolio</a>
+    <h1>Motor de Recomendaci&oacute;n H&iacute;brido (SVD Colaborativo + TF-IDF)</h1>
+    <p class="sub">Selecciona tus pel&iacute;culas vistas, ajusta el factor de mezcla &alpha; y simula escenarios Cold-Start en tiempo real</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>1. Historial de usuario &amp; ponderaci&oacute;n</h2>
+      <div class="movie-list" id="seed-list"></div>
+
+      <div class="ctrl">
+        <label><span>Peso Colaborativo (SVD &alpha;) vs. Contenido (TF-IDF)</span><span id="v-alpha">&alpha; = 0.65</span></label>
+        <input type="range" id="alpha" min="0" max="1" step="0.05" value="0.65">
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" id="cold-start">
+        <span><strong>Simular Usuario Cold-Start</strong> (anula historial colaborativo y activa fallback por contenido + popularidad bayesiana)</span>
+      </label>
+    </section>
+
+    <section class="panel">
+      <h2>2. Top-8 Recomendaciones Re-Rankeadas</h2>
+      <div class="legend">
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--accent);margin-right:5px;"></span>Se&ntilde;al SVD Colaborativa</span>
+        <span><span style="display:inline-block;width:10px;height:10px;background:var(--blue);margin-right:5px;"></span>Similitud TF-IDF G&eacute;neros/Sinopsis</span>
+      </div>
+      <div id="rec-output"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Vectores latentes: [sci-fi/accion, drama/crimen, comedia/ligero, autor/mindbend]
+  const CATALOG = [
+    { id: 1, title: 'Inception (2010)', genres: 'Sci-Fi · Thriller', vec: [0.85, 0.25, 0.05, 0.92], pop: 0.94, seed: true },
+    { id: 2, title: 'The Matrix (1999)', genres: 'Sci-Fi · Acción', vec: [0.95, 0.18, 0.05, 0.78], pop: 0.92, seed: true },
+    { id: 3, title: 'The Godfather (1972)', genres: 'Crime · Drama', vec: [0.05, 0.98, 0.02, 0.65], pop: 0.96, seed: false },
+    { id: 4, title: 'Toy Story (1995)', genres: 'Animation · Comedy', vec: [0.15, 0.15, 0.95, 0.18], pop: 0.90, seed: false },
+    { id: 5, title: 'Interstellar (2014)', genres: 'Sci-Fi · Drama', vec: [0.82, 0.55, 0.04, 0.88], pop: 0.93 },
+    { id: 6, title: 'Blade Runner 2049 (2017)', genres: 'Sci-Fi · Neo-Noir', vec: [0.80, 0.45, 0.02, 0.95], pop: 0.84 },
+    { id: 7, title: 'Pulp Fiction (1994)', genres: 'Crime · Thriller', vec: [0.18, 0.92, 0.25, 0.72], pop: 0.95 },
+    { id: 8, title: 'Goodfellas (1990)', genres: 'Crime · Biography', vec: [0.04, 0.96, 0.08, 0.55], pop: 0.91 },
+    { id: 9, title: 'WALL-E (2008)', genres: 'Animation · Sci-Fi', vec: [0.58, 0.25, 0.75, 0.42], pop: 0.89 },
+    { id: 10, title: 'Arrival (2016)', genres: 'Sci-Fi · Mystery', vec: [0.68, 0.58, 0.02, 0.94], pop: 0.86 },
+    { id: 11, title: 'The Grand Budapest Hotel (2014)', genres: 'Comedy · Drama', vec: [0.10, 0.45, 0.82, 0.64], pop: 0.85 },
+    { id: 12, title: 'Ex Machina (2014)', genres: 'Sci-Fi · Psychological', vec: [0.74, 0.40, 0.04, 0.90], pop: 0.83 },
+    { id: 13, title: 'Heat (1995)', genres: 'Action · Crime', vec: [0.42, 0.88, 0.02, 0.50], pop: 0.87 },
+    { id: 14, title: 'Up (2009)', genres: 'Animation · Adventure', vec: [0.22, 0.42, 0.88, 0.28], pop: 0.88 }
+  ];
+
+  const selected = new Set([1, 2]);
+
+  function cosine(a, b) {
+    let dot = 0, na = 0, nb = 0;
+    for (let i = 0; i < a.length; i++) { dot += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; }
+    return dot / (Math.sqrt(na) * Math.sqrt(nb) || 1);
+  }
+
+  function renderSeeds() {
+    const box = document.getElementById('seed-list');
+    box.innerHTML = CATALOG.slice(0, 6).map(m => {
+      const on = selected.has(m.id);
+      return `<button type="button" class="movie-btn ${on ? 'selected' : ''}" data-id="${m.id}">
+        <span>${on ? '[Elegida] ' : '+ '}${m.title}</span>
+        <span class="tags">${m.genres}</span>
+      </button>`;
+    }).join('');
+    box.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = Number(btn.dataset.id);
+        if (selected.has(id) && selected.size > 1) selected.delete(id);
+        else selected.add(id);
+        renderSeeds();
+        recommend();
+      });
+    });
+  }
+
+  function recommend() {
+    const cold = document.getElementById('cold-start').checked;
+    const alpha = cold ? 0.0 : Number(document.getElementById('alpha').value);
+    document.getElementById('v-alpha').textContent = cold ? 'α = 0.00 (Cold-Start)' : 'α = ' + alpha.toFixed(2);
+
+    const profile = [0, 0, 0, 0];
+    selected.forEach(id => {
+      const m = CATALOG.find(x => x.id === id);
+      m.vec.forEach((v, i) => { profile[i] += v / selected.size; });
+    });
+
+    const scored = CATALOG.filter(m => !selected.has(m.id)).map(m => {
+      const sim = cosine(profile, m.vec);
+      const cfRaw = cold ? 0 : Math.min(1, 0.72 * sim + 0.28 * m.pop);
+      const cbRaw = cold ? (0.45 * sim + 0.55 * m.pop) : sim;
+      const cfPart = alpha * cfRaw;
+      const cbPart = (1 - alpha) * cbRaw;
+      return { ...m, total: cfPart + cbPart, cfPart, cbPart };
+    }).sort((a, b) => b.total - a.total).slice(0, 8);
+
+    const out = document.getElementById('rec-output');
+    out.innerHTML = scored.map((r, idx) => {
+      const cfW = Math.round(r.cfPart * 100);
+      const cbW = Math.round(r.cbPart * 100);
+      return `<div class="rec-row">
+        <div class="rec-head">
+          <span class="rec-title">${idx + 1}. ${r.title}</span>
+          <span class="rec-score">${(r.total * 100).toFixed(1)} pts</span>
+        </div>
+        <div class="rec-meta">${r.genres} &middot; SVD ${(r.cfPart * 100).toFixed(1)} + TF-IDF ${(r.cbPart * 100).toFixed(1)}</div>
+        <div class="stack-bar"><div class="seg-cf" style="width:${cfW}%"></div><div class="seg-cb" style="width:${cbW}%"></div></div>
+      </div>`;
+    }).join('');
+  }
+
+  document.getElementById('alpha').addEventListener('input', recommend);
+  document.getElementById('cold-start').addEventListener('change', recommend);
+
+  renderSeeds();
+  recommend();
+})();
+</script>
+</body>
+</html>

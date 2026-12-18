@@ -1,6 +1,6 @@
 # Procedural Civilization Evolutionary Simulator
 
-Agent- and grid-based procedural civilization simulator modeling dynamic climate, geological events, Voronoi territories, demographic pyramids, migrations, diplomacy, wars, trade, religions, and technological eras.
+Agent- and grid-based procedural civilization simulator modeling dynamic climate, geological events, spatial territory expansion, demographic pyramids, migrations, diplomacy, wars, trade, religions, and technological eras.
 
 ## Simulation Outputs
 
@@ -20,6 +20,6 @@ Agent- and grid-based procedural civilization simulator modeling dynamic climate
 
 ## Quick Start
 ```bash
-pip install numpy pandas scipy matplotlib seaborn networkx
-python civilization_simulator.py
+pip install numpy pandas scipy matplotlib networkx
+python civilization_simulator.py --agents 500 --steps 100 --seed 42 --no-plots
 ```

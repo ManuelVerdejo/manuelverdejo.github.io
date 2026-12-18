@@ -1,11 +1,10 @@
 numpy
 pandas
 scipy
-matplotlib
-seaborn
 plotly
 scikit-learn
 torch
 torchvision
 umap-learn
 hdbscan
+pytest

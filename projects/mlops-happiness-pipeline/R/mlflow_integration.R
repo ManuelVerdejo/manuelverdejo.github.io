@@ -21,8 +21,8 @@ log_experiment_to_mlflow <- function(model_name, model, metrics, params) {
     mlflow_log_model(model, artifact_path = "model")
     
     # Log de artefactos adicionales
-    if (file.exists("plots/feature_importance.png")) {
-      mlflow_log_artifact("plots/feature_importance.png")
+    if (file.exists("plots/variable_importance.png")) {
+      mlflow_log_artifact("plots/variable_importance.png")
     }
     
     # Tags

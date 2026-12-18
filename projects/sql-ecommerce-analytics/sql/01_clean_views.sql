@@ -28,7 +28,7 @@ WITH ranked_orders AS (
         updated_at,
         ROW_NUMBER() OVER (
             PARTITION BY order_id
-            ORDER BY updated_at DESC
+            ORDER BY updated_at DESC, rowid DESC
         ) AS rn
     FROM raw_orders
 )

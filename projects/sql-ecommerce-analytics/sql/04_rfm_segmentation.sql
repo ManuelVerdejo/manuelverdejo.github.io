@@ -19,9 +19,9 @@ rfm_scores AS (
         recency_days,
         frequency,
         monetary_eur,
-        NTILE(4) OVER (ORDER BY recency_days DESC) AS r_score,
-        NTILE(4) OVER (ORDER BY frequency ASC) AS f_score,
-        NTILE(4) OVER (ORDER BY monetary_eur ASC) AS m_score
+        NTILE(4) OVER (ORDER BY recency_days DESC, customer_id ASC) AS r_score,
+        NTILE(4) OVER (ORDER BY frequency ASC, customer_id ASC) AS f_score,
+        NTILE(4) OVER (ORDER BY monetary_eur ASC, customer_id ASC) AS m_score
     FROM rfm_base
 ),
 rfm_labeled AS (
@@ -42,7 +42,7 @@ SELECT
     ROUND(AVG(recency_days), 1) AS avg_recency_days,
     ROUND(AVG(frequency), 2) AS avg_frequency,
     ROUND(SUM(monetary_eur), 2) AS total_revenue_eur,
-    ROUND(SUM(monetary_eur) * 100.0 / SUM(SUM(monetary_eur)) OVER (), 2) AS revenue_share_pct
+    ROUND(SUM(monetary_eur) * 100.0 / NULLIF(SUM(SUM(monetary_eur)) OVER (), 0), 2) AS revenue_share_pct
 FROM rfm_labeled
 GROUP BY rfm_segment
 ORDER BY total_revenue_eur DESC;

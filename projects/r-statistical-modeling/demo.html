@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modelado Estad&iacute;stico en R — LOESS, Bootstrap (R=500) &amp; K-Means PCA</title>
+<style>
+:root{--bg:#ffffff;--surface:#ffffff;--ink:#111827;--muted:#6b7280;--border:#e5e7eb;--accent:#1d4ed8;--blue:#0f766e;--ok:#15803d;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.55;}
+.wrap{max-width:1140px;margin:0 auto;padding:28px 22px 56px;}
+.back{font-family:Consolas,monospace;font-size:0.82rem;color:var(--accent);text-decoration:none;}
+header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:24px;}
+h1{font-family:system-ui,-apple-system,sans-serif;font-size:1.8rem;margin:8px 0 6px;font-weight:700;}
+.sub{color:var(--muted);font-size:0.95rem;margin:0;}
+.tabs{display:flex;gap:16px;border-bottom:1px solid var(--border);margin-bottom:20px;}
+.tab-btn{border:none;border-bottom:2px solid transparent;background:none;padding:9px 4px;font-size:0.92rem;font-weight:600;color:var(--muted);cursor:pointer;}
+.tab-btn.active{color:var(--ink);border-bottom-color:var(--accent);}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:18px 20px;margin-bottom:20px;}
+.panel h2{font-family:system-ui,-apple-system,sans-serif;font-size:1.06rem;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.ctrl{margin-bottom:14px;}
+.ctrl label{display:flex;justify-content:space-between;font-size:0.84rem;font-weight:600;color:var(--muted);margin-bottom:4px;}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent);}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.kpi{background:#f9fafb;border:1px solid var(--border);border-radius:5px;padding:11px 13px;}
+.kpi .lbl{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);}
+.kpi .val{font-family:Consolas,monospace;font-size:1.22rem;font-weight:700;margin-top:4px;}
+@media(max-width:860px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../../index.html">&larr; Volver al portfolio</a>
+    <h1>Modelado Estad&iacute;stico en R: LOESS, Bootstrap &amp; K-Means PCA</h1>
+    <p class="sub">Laboratorio conjunto para los m&oacute;dulos en R: suavizado local tric&uacute;bico (span), inferencia por remuestreo no param&eacute;trico y selecci&oacute;n de cl&uacute;steres</p>
+  </header>
+
+  <div class="tabs">
+    <button type="button" class="tab-btn active" data-tab="loess">1. Regresi&oacute;n LOESS &amp; Bootstrap (R=500)</button>
+    <button type="button" class="tab-btn" data-tab="cluster">2. PCA Biplot &amp; K-Means Silhouette</button>
+  </div>
+
+  <div id="pane-loess" class="tab-pane active">
+    <div class="grid">
+      <section class="panel">
+        <h2>Ajuste LOESS tric&uacute;bico vs. M&iacute;nimos Cuadrados</h2>
+        <div class="ctrl"><label><span>Ancho de banda LOESS (span)</span><span id="v-span">0.45</span></label><input type="range" id="span" min="0.20" max="0.90" step="0.05" value="0.45"></div>
+        <svg id="svg-loess" viewBox="0 0 540 290" style="width:100%;height:auto;display:block;"></svg>
+      </section>
+      <section class="panel">
+        <h2>Distribuci&oacute;n Bootstrap de la Pendiente (R = 500)</h2>
+        <button type="button" id="btn-boot" style="border:1px solid var(--border);background:var(--bg);padding:6px 12px;cursor:pointer;font-size:0.84rem;margin-bottom:10px;">Re-ejecutar R=500 r&eacute;plicas Bootstrap</button>
+        <svg id="svg-boot" viewBox="0 0 420 220" style="width:100%;height:auto;display:block;"></svg>
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">Media Bootstrap (&beta;&#770;)</div><div class="val" id="k-bmean">1.84</div></div>
+          <div class="kpi"><div class="lbl">IC Percentil 95%</div><div class="val" id="k-bci">[1.42, 2.26]</div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="pane-cluster" class="tab-pane">
+    <div class="grid">
+      <section class="panel">
+        <h2>Proyecci&oacute;n PCA (Dim1 54.2% &times; Dim2 28.6%) + K-Means</h2>
+        <div class="ctrl"><label><span>N&uacute;mero de cl&uacute;steres (k)</span><span id="v-k">3</span></label><input type="range" id="kcl" min="2" max="5" step="1" value="3"></div>
+        <svg id="svg-pca" viewBox="0 0 540 300" style="width:100%;height:auto;display:block;"></svg>
+      </section>
+      <section class="panel">
+        <h2>Criterio de Selecci&oacute;n: Coeficiente Silhouette Medio</h2>
+        <svg id="svg-sil" viewBox="0 0 420 250" style="width:100%;height:auto;display:block;"></svg>
+        <div class="kpis">
+          <div class="kpi"><div class="lbl">Silhouette Medio (k actual)</div><div class="val" id="k-sil">0.58</div></div>
+          <div class="kpi"><div class="lbl">K &Oacute;ptimo detectado</div><div class="val" style="color:var(--ok);">k = 3</div></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById('pane-' + b.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Deterministic dataset for LOESS & Bootstrap
+  let s = 99;
+  const rng = () => { s = (s * 48271) % 2147483647; return s / 2147483647; };
+  const pts = [];
+  for (let i = 0; i < 48; i++) {
+    const x = 0.5 + (i / 47) * 9.0;
+    const y = 3.2 + 1.55 * x + 2.4 * Math.sin(x * 0.72) + (rng() - 0.5) * 2.5;
+    pts.push({ x, y });
+  }
+
+  function loessPredict(xq, span) {
+    const k = Math.max(4, Math.round(span * pts.length));
+    const sorted = [...pts].map(p => ({ ...p, d: Math.abs(p.x - xq) })).sort((a, b) => a.d - b.d).slice(0, k);
+    const maxD = sorted[sorted.length - 1].d || 1e-6;
+    let sw = 0, swx = 0, swy = 0, swxx = 0, swxy = 0;
+    sorted.forEach(p => {
+      const u = Math.min(1, p.d / maxD);
+      const w = Math.pow(1 - Math.pow(u, 3), 3);
+      sw += w; swx += w * p.x; swy += w * p.y; swxx += w * p.x * p.x; swxy += w * p.x * p.y;
+    });
+    const mx = swx / sw, my = swy / sw;
+    const slope = (swxy - sw * mx * my) / (swxx - sw * mx * mx || 1e-9);
+    return my + slope * (xq - mx);
+  }
+
+  function drawLoess() {
+    const span = Number(document.getElementById('span').value);
+    document.getElementById('v-span').textContent = span.toFixed(2);
+    const pad = { l: 42, r: 16, t: 16, b: 30 };
+    const W = 540 - pad.l - pad.r, H = 290 - pad.t - pad.b;
+    const sx = x => pad.l + ((x - 0.2) / 9.6) * W;
+    const sy = y => pad.t + H - ((y - 1) / 21) * H;
+
+    let svg = `<line x1="${pad.l}" y1="${pad.t + H}" x2="${pad.l + W}" y2="${pad.t + H}" stroke="#cbd5e1"/>`;
+    svg += `<line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${pad.t + H}" stroke="#cbd5e1"/>`;
+    pts.forEach(p => { svg += `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="3.2" fill="#52525b" opacity="0.65"/>`; });
+
+    // OLS line
+    const mx = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+    const my = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+    let num = 0, den = 0;
+    pts.forEach(p => { num += (p.x - mx) * (p.y - my); den += (p.x - mx) ** 2; });
+    const b = num / den, a = my - b * mx;
+    svg += `<line x1="${sx(0.5).toFixed(1)}" y1="${sy(a + b * 0.5).toFixed(1)}" x2="${sx(9.5).toFixed(1)}" y2="${sy(a + b * 9.5).toFixed(1)}" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="5,4"/>`;
+
+    // LOESS curve
+    let d = '';
+    for (let i = 0; i <= 50; i++) {
+      const xq = 0.5 + (i / 50) * 9.0;
+      const yq = loessPredict(xq, span);
+      d += `${i === 0 ? 'M' : 'L'}${sx(xq).toFixed(1)},${sy(yq).toFixed(1)} `;
+    }
+    svg += `<path d="${d}" fill="none" stroke="#1d4ed8" stroke-width="2.6"/>`;
+    document.getElementById('svg-loess').innerHTML = svg;
+  }
+
+  function runBootstrap() {
+    const slopes = [];
+    for (let r = 0; r < 500; r++) {
+      let sx = 0, sy = 0, sxx = 0, sxy = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[Math.floor(Math.random() * pts.length)];
+        sx += p.x; sy += p.y; sxx += p.x * p.x; sxy += p.x * p.y;
+      }
+      const n = pts.length;
+      const b = (sxy - (sx * sy) / n) / (sxx - (sx * sx) / n || 1e-9);
+      slopes.push(b);
+    }
+    slopes.sort((a, b) => a - b);
+    const meanB = slopes.reduce((a, b) => a + b, 0) / slopes.length;
+    const ciLo = slopes[Math.floor(0.025 * slopes.length)];
+    const ciHi = slopes[Math.floor(0.975 * slopes.length)];
+    document.getElementById('k-bmean').textContent = meanB.toFixed(3);
+    document.getElementById('k-bci').textContent = `[${ciLo.toFixed(2)}, ${ciHi.toFixed(2)}]`;
+
+    const bins = 18, minB = slopes[0], maxB = slopes[slopes.length - 1], step = (maxB - minB) / bins || 0.01;
+    const counts = new Array(bins).fill(0);
+    slopes.forEach(v => { counts[Math.min(bins - 1, Math.floor((v - minB) / step))]++; });
+    const maxC = Math.max(...counts);
+    const W = 380, H = 175, bw = W / bins;
+    let svg = '';
+    counts.forEach((c, i) => {
+      const h = (c / maxC) * (H - 12);
+      const mid = minB + (i + 0.5) * step;
+      const inCi = mid >= ciLo && mid <= ciHi;
+      svg += `<rect x="${(20 + i * bw + 1).toFixed(1)}" y="${(190 - h).toFixed(1)}" width="${(bw - 2).toFixed(1)}" height="${h.toFixed(1)}" fill="${inCi ? '#1d4ed8' : '#cbd5e1'}"/>`;
+    });
+    svg += `<line x1="20" y1="190" x2="400" y2="190" stroke="#71717a"/>`;
+    svg += `<text x="210" y="210" text-anchor="middle" font-size="10.5" fill="#52525b" font-family="Consolas,monospace">Pendiente Bootstrap (azul = IC 95%)</text>`;
+    document.getElementById('svg-boot').innerHTML = svg;
+  }
+
+  // PCA + K-Means data (3 natural clusters)
+  const pcaPts = [];
+  const centers = [[-2.0, 0.8], [0.4, -1.2], [2.1, 0.9]];
+  centers.forEach(c => {
+    for (let i = 0; i < 24; i++) {
+      pcaPts.push({ x: c[0] + (rng() - 0.5) * 1.4, y: c[1] + (rng() - 0.5) * 1.3 });
+    }
+  });
+  const SIL_CURVE = { 2: 0.49, 3: 0.62, 4: 0.46, 5: 0.39 };
+  const COLS = ['#1d4ed8', '#0f766e', '#d97706', '#7c3aed', '#dc2626'];
+
+  function drawPCA() {
+    const k = Number(document.getElementById('kcl').value);
+    document.getElementById('v-k').textContent = String(k);
+    document.getElementById('k-sil').textContent = SIL_CURVE[k].toFixed(2);
+
+    const centroids = Array.from({ length: k }, (_, i) => ({ x: Math.cos(i * 2 * Math.PI / k) * 1.5, y: Math.sin(i * 2 * Math.PI / k) * 1.0 }));
+    const labels = new Array(pcaPts.length).fill(0);
+    for (let it = 0; it < 15; it++) {
+      pcaPts.forEach((p, idx) => {
+        let best = 0, bd = 1e9;
+        centroids.forEach((c, ci) => { const d = (p.x - c.x) ** 2 + (p.y - c.y) ** 2; if (d < bd) { bd = d; best = ci; } });
+        labels[idx] = best;
+      });
+      centroids.forEach((c, ci) => {
+        let sx = 0, sy = 0, cnt = 0;
+        pcaPts.forEach((p, idx) => { if (labels[idx] === ci) { sx += p.x; sy += p.y; cnt++; } });
+        if (cnt > 0) { c.x = sx / cnt; c.y = sy / cnt; }
+      });
+    }
+
+    const sx = x => 270 + x * 72, sy = y => 150 - y * 62;
+    let svg = `<line x1="25" y1="150" x2="515" y2="150" stroke="#ece8e0"/><line x1="270" y1="18" x2="270" y2="282" stroke="#ece8e0"/>`;
+    pcaPts.forEach((p, i) => {
+      svg += `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="4.2" fill="${COLS[labels[i] % COLS.length]}" opacity="0.8"/>`;
+    });
+    centroids.forEach(c => {
+      svg += `<circle cx="${sx(c.x).toFixed(1)}" cy="${sy(c.y).toFixed(1)}" r="7" fill="none" stroke="#18181b" stroke-width="2.2"/>`;
+    });
+    document.getElementById('svg-pca').innerHTML = svg;
+
+    // Silhouette bar curve
+    let sSvg = `<line x1="40" y1="210" x2="395" y2="210" stroke="#71717a"/>`;
+    [2, 3, 4, 5].forEach((kv, i) => {
+      const val = SIL_CURVE[kv];
+      const bx = 65 + i * 82, bh = (val / 0.75) * 165;
+      const active = kv === k;
+      sSvg += `<rect x="${bx}" y="${(210 - bh).toFixed(1)}" width="42" height="${bh.toFixed(1)}" fill="${active ? '#1d4ed8' : '#cbd5e1'}"/>`;
+      sSvg += `<text x="${bx + 21}" y="${(204 - bh).toFixed(1)}" text-anchor="middle" font-size="11" font-family="Consolas,monospace" fill="#18181b">${val.toFixed(2)}</text>`;
+      sSvg += `<text x="${bx + 21}" y="228" text-anchor="middle" font-size="11" font-family="Consolas,monospace" fill="#52525b">k=${kv}</text>`;
+    });
+    document.getElementById('svg-sil').innerHTML = sSvg;
+  }
+
+  document.getElementById('span').addEventListener('input', drawLoess);
+  document.getElementById('btn-boot').addEventListener('click', runBootstrap);
+  document.getElementById('kcl').addEventListener('input', drawPCA);
+
+  drawLoess();
+  runBootstrap();
+  drawPCA();
+})();
+</script>
+</body>
+</html>

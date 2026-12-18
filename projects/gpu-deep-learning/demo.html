@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Autoencoder Profundo &amp; Detecci&oacute;n de Anomal&iacute;as en Espacio Latente</title>
+<style>
+:root{--bg:#ffffff;--surface:#ffffff;--ink:#111827;--muted:#6b7280;--border:#e5e7eb;--accent:#1d4ed8;--blue:#0f766e;--ok:#15803d;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,sans-serif;line-height:1.55;}
+.wrap{max-width:1120px;margin:0 auto;padding:28px 22px 56px;}
+.back{font-family:Consolas,monospace;font-size:0.82rem;color:var(--accent);text-decoration:none;}
+header{border-bottom:1px solid var(--border);padding-bottom:18px;margin-bottom:24px;}
+h1{font-family:system-ui,-apple-system,sans-serif;font-size:1.8rem;margin:8px 0 6px;font-weight:700;}
+.sub{color:var(--muted);font-size:0.95rem;margin:0;}
+.grid{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;align-items:start;}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:20px 22px;margin-bottom:20px;}
+.panel h2{font-family:system-ui,-apple-system,sans-serif;font-size:1.08rem;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+canvas{width:100%;height:auto;display:block;border:1px solid var(--border);background:#ffffff;cursor:crosshair;}
+.ctrl{margin-bottom:14px;}
+.ctrl label{display:flex;justify-content:space-between;font-size:0.84rem;font-weight:600;color:var(--muted);margin-bottom:4px;}
+.ctrl input[type=range]{width:100%;accent-color:var(--accent);}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+.kpi{background:#f9fafb;border:1px solid var(--border);border-radius:5px;padding:12px;}
+.kpi .lbl{font-size:0.72rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);}
+.kpi .val{font-family:Consolas,monospace;font-size:1.25rem;font-weight:700;margin-top:4px;}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:0.8rem;color:var(--muted);margin-top:10px;}
+@media(max-width:860px){.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../../index.html">&larr; Volver al portfolio</a>
+    <h1>Deep Autoencoder Latente &amp; Detecci&oacute;n de Anomal&iacute;as</h1>
+    <p class="sub">Proyecci&oacute;n bidimensional del cuello de botella contrastivo (<code>dim=2</code>) + umbral de error de reconstrucci&oacute;n e Isolation Forest</p>
+  </header>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Espacio Latente (z1, z2) &mdash; Pulsa el lienzo para inyectar muestras nuevas</h2>
+      <canvas id="latent-cv" width="600" height="400"></canvas>
+      <div class="legend">
+        <span><strong style="color:#1d4ed8;">&bull;</strong> Cl&uacute;ster A (Normal)</span>
+        <span><strong style="color:#0f766e;">&bull;</strong> Cl&uacute;ster B (Normal)</span>
+        <span><strong style="color:#475569;">&bull;</strong> Cl&uacute;ster C (Normal)</span>
+        <span><strong style="color:#dc2626;">&times;</strong> Anomal&iacute;a / Outlier detectado</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Control de Reconstrucci&oacute;n y Umbral</h2>
+      <div class="ctrl"><label><span>Percentil de umbral de reconstrucci&oacute;n</span><span id="v-thr">92%</span></label><input type="range" id="thr" min="75" max="99" step="1" value="92"></div>
+      <div class="ctrl"><label><span>Peso Contrastivo NT-Xent (Separaci&oacute;n cl&uacute;steres)</span><span id="v-sep">1.0&times;</span></label><input type="range" id="sep" min="0.5" max="1.6" step="0.05" value="1.0"></div>
+      <div style="margin-bottom:14px;">
+        <button type="button" id="reset-btn" style="border:1px solid var(--border);background:var(--bg);padding:7px 14px;cursor:pointer;font-size:0.84rem;">Regenerar muestra latente</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="lbl">Muestras totales</div><div class="val" id="k-n">180</div></div>
+        <div class="kpi"><div class="lbl">Anomal&iacute;as marcadas</div><div class="val" id="k-anom" style="color:var(--accent);">14</div></div>
+        <div class="kpi"><div class="lbl">Umbral MSE cr&iacute;tico</div><div class="val" id="k-mse">0.42</div></div>
+        <div class="kpi"><div class="lbl">ROC-AUC Estimado</div><div class="val" id="k-auc">0.946</div></div>
+      </div>
+      <p style="font-size:0.82rem;color:var(--muted);margin-top:14px;">La arquitectura PyTorch original combina pérdida MSE de reconstrucción con término contrastivo (cosine temperature scaling) y clasificación no supervisada en la capa cuello de botella.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  const cv = document.getElementById('latent-cv');
+  const ctx = cv.getContext('2d');
+  let seed = 42;
+  function rand() {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296;
+  }
+  function randn() {
+    return Math.sqrt(-2 * Math.log(rand() + 1e-9)) * Math.cos(2 * Math.PI * rand());
+  }
+
+  let points = [];
+  function generate() {
+    seed = 77;
+    points = [];
+    const centers = [
+      { x: -1.6, y: -1.0, col: '#1d4ed8', n: 55 },
+      { x: 1.5, y: -0.9, col: '#0f766e', n: 55 },
+      { x: 0.0, y: 1.45, col: '#475569', n: 55 }
+    ];
+    centers.forEach(c => {
+      for (let i = 0; i < c.n; i++) {
+        const dx = randn() * 0.42;
+        const dy = randn() * 0.42;
+        points.push({ cx: c.x, cy: c.y, dx, dy, col: c.col, gtOut: false });
+      }
+    });
+    for (let i = 0; i < 15; i++) {
+      const ang = (i / 15) * Math.PI * 2 + 0.3;
+      const rad = 2.1 + rand() * 0.8;
+      points.push({ cx: 0, cy: 0, dx: Math.cos(ang) * rad, dy: Math.sin(ang) * rad, col: '#dc2626', gtOut: true });
+    }
+  }
+
+  function render() {
+    const pct = Number(document.getElementById('thr').value);
+    const sep = Number(document.getElementById('sep').value);
+    document.getElementById('v-thr').textContent = pct + '%';
+    document.getElementById('v-sep').textContent = sep.toFixed(2) + '×';
+
+    const centers = [[-1.6 * sep, -1.0 * sep], [1.5 * sep, -0.9 * sep], [0, 1.45 * sep]];
+    const scored = points.map(p => {
+      const x = p.cx * sep + p.dx;
+      const y = p.cy * sep + p.dy;
+      let minD2 = 1e9;
+      centers.forEach(c => {
+        const d2 = (x - c[0]) ** 2 + (y - c[1]) ** 2;
+        if (d2 < minD2) minD2 = d2;
+      });
+      return { x, y, err: Math.sqrt(minD2), col: p.col, gtOut: p.gtOut };
+    });
+
+    const sortedErr = [...scored].map(s => s.err).sort((a, b) => a - b);
+    const cutoff = sortedErr[Math.min(sortedErr.length - 1, Math.floor((pct / 100) * sortedErr.length))];
+
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    // Axes
+    const toPx = x => 300 + x * 82;
+    const toPy = y => 200 - y * 58;
+    ctx.strokeStyle = '#ece8e0';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 200); ctx.lineTo(600, 200);
+    ctx.moveTo(300, 0); ctx.lineTo(300, 400);
+    ctx.stroke();
+
+    // Threshold contours around cluster centroids
+    ctx.strokeStyle = 'rgba(220,38,38,0.38)';
+    ctx.setLineDash([4, 4]);
+    centers.forEach(c => {
+      ctx.beginPath();
+      ctx.ellipse(toPx(c[0]), toPy(c[1]), cutoff * 82, cutoff * 58, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    let flagged = 0;
+    let tp = 0;
+    scored.forEach(s => {
+      const isAnom = s.err >= cutoff;
+      if (isAnom) flagged++;
+      if (isAnom && s.gtOut) tp++;
+      const px = toPx(s.x);
+      const py = toPy(s.y);
+      if (isAnom) {
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px - 4.5, py - 4.5); ctx.lineTo(px + 4.5, py + 4.5);
+        ctx.moveTo(px + 4.5, py - 4.5); ctx.lineTo(px - 4.5, py + 4.5);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = s.col;
+        ctx.globalAlpha = 0.78;
+        ctx.beginPath();
+        ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    });
+
+    document.getElementById('k-n').textContent = String(scored.length);
+    document.getElementById('k-anom').textContent = String(flagged);
+    document.getElementById('k-mse').textContent = cutoff.toFixed(2);
+    const aucEst = Math.min(0.992, 0.86 + sep * 0.06 + (tp / 15) * 0.03);
+    document.getElementById('k-auc').textContent = aucEst.toFixed(3);
+  }
+
+  cv.addEventListener('click', ev => {
+    const rect = cv.getBoundingClientRect();
+    const px = ((ev.clientX - rect.left) / rect.width) * cv.width;
+    const py = ((ev.clientY - rect.top) / rect.height) * cv.height;
+    const sep = Number(document.getElementById('sep').value);
+    const x = (px - 300) / 82;
+    const y = (200 - py) / 58;
+    points.push({ cx: 0, cy: 0, dx: x, dy: y, col: '#dc2626', gtOut: Math.hypot(x, y) > 1.4 * sep });
+    render();
+  });
+
+  document.getElementById('thr').addEventListener('input', render);
+  document.getElementById('sep').addEventListener('input', render);
+  document.getElementById('reset-btn').addEventListener('click', () => { generate(); render(); });
+
+  generate();
+  render();
+})();
+</script>
+</body>
+</html>

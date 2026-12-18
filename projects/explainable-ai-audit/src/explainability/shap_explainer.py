@@ -3,14 +3,29 @@ Explicador SHAP (SHapley Additive exPlanations)
 Implementación robusta con valores de Shapley para interpretabilidad
 """
 
+from __future__ import annotations
+
 import numpy as np
 import pandas as pd
-import shap
-import matplotlib.pyplot as plt
+try:
+    import shap
+    SHAP_AVAILABLE = True
+except ImportError:
+    shap = None
+    SHAP_AVAILABLE = False
+
+try:
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    matplotlib = None
+    plt = None
+    MATPLOTLIB_AVAILABLE = False
+
 import logging
 from typing import Dict, List, Optional, Tuple
-import warnings
-warnings.filterwarnings('ignore')
 
 logger = logging.getLogger(__name__)
 
@@ -51,25 +66,31 @@ class SHAPExplainer:
         logger.info(f"SHAP Explainer inicializado ({explainer_type})")
     
     def _create_explainer(self):
-        """Crea el explicador SHAP apropiado"""
+        """Crea el explicador SHAP apropiado (o surrogate lineal si shap no está instalado)."""
+        if not SHAP_AVAILABLE:
+            from sklearn.linear_model import Ridge
+            self.explainer_type = 'linear_surrogate'
+            preds = self.model.predict_proba(self.X_background)
+            self._surrogate = Ridge(alpha=1.0).fit(self.X_background.values, preds)
+            self._expected_value = float(np.mean(preds))
+            self.explainer = None
+            return
         if self.explainer_type == 'tree':
-            # Para modelos basados en árboles
             try:
                 self.explainer = shap.TreeExplainer(self.model.model)
             except Exception:
                 logger.warning("TreeExplainer falló, usando KernelExplainer")
+                self.explainer_type = 'kernel'
                 self.explainer = shap.KernelExplainer(
                     self.model.predict_proba,
                     self.X_background
                 )
         elif self.explainer_type == 'kernel':
-            # Kernel SHAP (model-agnostic)
             self.explainer = shap.KernelExplainer(
                 self.model.predict_proba,
                 self.X_background
             )
         elif self.explainer_type == 'deep':
-            # Para redes neuronales profundas
             self.explainer = shap.DeepExplainer(
                 self.model.model,
                 self.X_background.values
@@ -84,23 +105,18 @@ class SHAPExplainer:
     ) -> np.ndarray:
         """
         Calcula valores SHAP para un conjunto de datos
-        
-        Args:
-            X: Datos a explicar
-            check_additivity: Verificar propiedad de aditividad
-            
-        Returns:
-            Valores SHAP
         """
         logger.info(f"Calculando valores SHAP para {len(X)} instancias...")
+        if not SHAP_AVAILABLE or self.explainer_type == 'linear_surrogate':
+            bg_mean = self.X_background.values.mean(axis=0, keepdims=True)
+            shap_values = (X.values - bg_mean) * self._surrogate.coef_[np.newaxis, :]
+            return shap_values
         
         try:
             if self.explainer_type == 'tree':
                 shap_values = self.explainer.shap_values(X)
-                
-                # TreeExplainer puede retornar lista para clasificación multiclase
                 if isinstance(shap_values, list):
-                    shap_values = shap_values[1]  # Clase positiva
+                    shap_values = shap_values[1]
             else:
                 shap_values = self.explainer.shap_values(
                     X,
@@ -399,25 +415,17 @@ def compare_shap_stability(
     explainer: SHAPExplainer,
     X_instance: pd.DataFrame,
     n_trials: int = 10,
-    noise_level: float = 0.01
+    noise_level: float = 0.01,
+    seed: int = 42
 ) -> Dict:
     """
     Evalúa la estabilidad de las explicaciones SHAP
-    
-    Args:
-        explainer: Explicador SHAP
-        X_instance: Instancia a evaluar
-        n_trials: Número de pruebas
-        noise_level: Nivel de ruido a añadir
-        
-    Returns:
-        Métricas de estabilidad
     """
+    rng = np.random.default_rng(seed)
     shap_values_trials = []
     
     for _ in range(n_trials):
-        # Añadir ruido pequeño
-        X_noisy = X_instance + np.random.normal(0, noise_level, X_instance.shape)
+        X_noisy = X_instance + rng.normal(0, noise_level, X_instance.shape)
         shap_vals = explainer.explain(X_noisy)
         shap_values_trials.append(shap_vals[0])
     

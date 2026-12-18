@@ -1,148 +1,175 @@
-
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="UTF-8">
-        <title>Informe de Análisis BMW</title>
-        <style>
-            body {
-                font-family: Arial, sans-serif;
-                max-width: 1200px;
-                margin: 0 auto;
-                padding: 20px;
-                background-color: #f5f5f5;
-            }
-            h1 {
-                color: #1a73e8;
-                border-bottom: 3px solid #1a73e8;
-                padding-bottom: 10px;
-            }
-            h2 {
-                color: #333;
-                margin-top: 30px;
-                border-left: 5px solid #1a73e8;
-                padding-left: 10px;
-            }
-            .section {
-                background-color: white;
-                padding: 20px;
-                margin: 20px 0;
-                border-radius: 8px;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-            }
-            .metric {
-                display: inline-block;
-                margin: 10px 20px 10px 0;
-                padding: 15px;
-                background-color: #e8f0fe;
-                border-radius: 5px;
-            }
-            .metric-value {
-                font-size: 24px;
-                font-weight: bold;
-                color: #1a73e8;
-            }
-            .metric-label {
-                font-size: 12px;
-                color: #666;
-            }
-            ul {
-                line-height: 1.8;
-            }
-            .footer {
-                margin-top: 50px;
-                text-align: center;
-                color: #666;
-                font-size: 12px;
-            }
-        </style>
-    </head>
-    <body>
-        <h1>📊 INFORME DE ANÁLISIS DE VENTAS BMW (2010-2024)</h1>
-        <p><strong>Fecha de generación:</strong> 2025-10-22 15:16:11</p>
-
-        <div class="section">
-            <h2>📈 Métricas Generales</h2>
-            <div class="metric">
-                <div class="metric-value">50,000</div>
-                <div class="metric-label">Registros Analizados</div>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe de Análisis BMW (2010–2024)</title>
+    <style>
+        :root {
+            --bg: #ffffff; --surface: #ffffff; --raised: #f6f7f9; --border: #e5e7eb;
+            --ink: #111827; --sec: #374151; --muted: #6b7280;
+            --accent: #1d4ed8; --blue: #1d4ed8; --sage: #0f766e;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+        a { color: inherit; text-decoration: none; }
+        .topbar { background: var(--bg); border-bottom: 1px solid var(--border); padding: 1rem 1.5rem; position: sticky; top: 0; z-index: 20; }
+        .topbar-inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .btn { background: var(--surface); border: 1px solid var(--border); color: var(--ink); padding: 0.45rem 0.9rem; border-radius: 5px; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+        .btn:hover { border-color: var(--accent); color: var(--accent); }
+        .container { max-width: 1120px; margin: 0 auto; padding: 2rem 1.5rem 3rem; }
+        .note-box { background: var(--raised); border: 1px solid var(--border); border-radius: 6px; padding: 0.85rem 1.1rem; font-size: 0.88rem; color: var(--sec); margin-bottom: 1.5rem; }
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.75rem; }
+        .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1rem 1.15rem; }
+        .kpi-label { font-family: monospace; font-size: 0.72rem; text-transform: uppercase; color: var(--muted); }
+        .kpi-value { font-size: 1.55rem; font-weight: 700; color: var(--ink); margin-top: 0.2rem; }
+        .tabs { display: flex; gap: 1.25rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; flex-wrap: wrap; }
+        .tab-btn { background: none; border: none; border-bottom: 2px solid transparent; padding: 0.55rem 0.1rem; font-size: 0.9rem; font-weight: 500; color: var(--muted); cursor: pointer; font-family: inherit; }
+        .tab-btn.active { color: var(--ink); font-weight: 700; border-bottom-color: var(--accent); }
+        .panel { display: none; }
+        .panel.active { display: block; }
+        .cols-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 1.25rem; }
+        .card h2 { font-size: 1.02rem; margin-bottom: 0.75rem; color: var(--ink); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+        th, td { padding: 0.55rem 0.4rem; border-bottom: 1px solid var(--border); text-align: left; }
+        th { font-family: monospace; font-size: 0.72rem; text-transform: uppercase; color: var(--muted); }
+        td:last-child, th:last-child { text-align: right; font-family: monospace; }
+        .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.25rem; margin-top: 1rem; }
+        .fig { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; display: block; }
+        .fig img { width: 100%; display: block; background: #fff; }
+        .fig-cap { padding: 0.65rem 0.9rem; font-size: 0.82rem; color: var(--sec); font-weight: 500; border-top: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div>
+                <h1 style="font-size:1.18rem;font-weight:700;">Análisis de Ventas BMW (2010–2024)</h1>
+                <p style="font-size:0.84rem;color:var(--muted);">Segmentación de mercado, depreciación, PCA y regresión</p>
             </div>
-            <div class="metric">
-                <div class="metric-value">11</div>
-                <div class="metric-label">Modelos Únicos</div>
+            <a href="../../../index.html" class="btn">&#8592; Volver al Portfolio</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="note-box">
+            <strong>Nota sobre los datos:</strong> Los 50.000 registros simulados siguen distribuciones independientes prácticamente uniformes entre regiones, motorizaciones y precios; por ello, el ajuste en test devuelve un R² próximo a 0 al no haber señal artificial.
+        </div>
+
+        <section class="kpi-grid">
+            <div class="kpi"><div class="kpi-label">Registros Analizados</div><div class="kpi-value">50,000</div></div>
+            <div class="kpi"><div class="kpi-label">Modelos Únicos</div><div class="kpi-value">11</div></div>
+            <div class="kpi"><div class="kpi-label">Regiones Globales</div><div class="kpi-value">6</div></div>
+            <div class="kpi"><div class="kpi-label">Precio Promedio</div><div class="kpi-value">$75,035</div></div>
+        </section>
+
+        <nav class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="resumen">Resumen y Tablas</button>
+            <button type="button" class="tab-btn" data-tab="temporal">Temporal, Región y Outliers</button>
+            <button type="button" class="tab-btn" data-tab="segmentacion">Segmentación y PCA</button>
+            <button type="button" class="tab-btn" data-tab="ml">Depreciación y ML</button>
+        </nav>
+
+        <section class="panel active" id="tab-resumen">
+            <div class="cols-2">
+                <div class="card">
+                    <h2>Top 5 Modelos por Volumen</h2>
+                    <table>
+                        <thead><tr><th>Modelo</th><th>Unidades</th></tr></thead>
+                        <tbody>
+                            <tr><td>7 Series</td><td>23,786,466</td></tr>
+                            <tr><td>i8</td><td>23,423,891</td></tr>
+                            <tr><td>X1</td><td>23,406,060</td></tr>
+                            <tr><td>3 Series</td><td>23,281,303</td></tr>
+                            <tr><td>i3</td><td>23,133,849</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card">
+                    <h2>Distribución por Región</h2>
+                    <table>
+                        <thead><tr><th>Región</th><th>Cuota</th></tr></thead>
+                        <tbody>
+                            <tr><td>Asia</td><td>17.0% (42.97M)</td></tr>
+                            <tr><td>Europe</td><td>16.8% (42.56M)</td></tr>
+                            <tr><td>North America</td><td>16.7% (42.40M)</td></tr>
+                            <tr><td>Middle East</td><td>16.7% (42.33M)</td></tr>
+                            <tr><td>Africa</td><td>16.4% (41.57M)</td></tr>
+                            <tr><td>South America</td><td>16.4% (41.55M)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-            <div class="metric">
-                <div class="metric-value">6</div>
-                <div class="metric-label">Regiones</div>
+            <div class="card">
+                <h2>Distribución por Combustible y Hallazgos</h2>
+                <p style="font-size:0.9rem;color:var(--sec);">
+                    <strong>Motorización:</strong> Hybrid 25.5% · Petrol 25.0% · Electric 24.9% · Diesel 24.6%. El precio medio apenas varía (-0.1%) mientras el volumen agregado avanza +3.5% en el período.
+                </p>
             </div>
-            <div class="metric">
-                <div class="metric-value">$75,035</div>
-                <div class="metric-label">Precio Promedio</div>
+        </section>
+
+        <section class="panel" id="tab-temporal">
+            <div class="fig-grid">
+                <a class="fig" href="../figures/04_temporal_analysis.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/04_temporal_analysis.png" alt="Evolución temporal de ventas">
+                    <div class="fig-cap">Evolución temporal de ventas (2010–2024)</div>
+                </a>
+                <a class="fig" href="../figures/05_geographic_analysis.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/05_geographic_analysis.png" alt="Distribución geográfica">
+                    <div class="fig-cap">Comparativa geográfica por continente</div>
+                </a>
+                <a class="fig" href="../figures/01_outliers_detection.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/01_outliers_detection.png" alt="Detección de outliers">
+                    <div class="fig-cap">Detección de valores atípicos (IQR / Z-Score)</div>
+                </a>
+                <a class="fig" href="../figures/03_correlation_matrix.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/03_correlation_matrix.png" alt="Matriz de correlación">
+                    <div class="fig-cap">Matriz de correlación entre variables numéricas</div>
+                </a>
             </div>
-        </div>
+        </section>
 
-        <div class="section">
-            <h2>🏆 Top 5 Modelos Más Vendidos</h2>
-            <ul>
-    <li><strong>7 Series:</strong> 23,786,466 unidades</li>
-<li><strong>i8:</strong> 23,423,891 unidades</li>
-<li><strong>X1:</strong> 23,406,060 unidades</li>
-<li><strong>3 Series:</strong> 23,281,303 unidades</li>
-<li><strong>i3:</strong> 23,133,849 unidades</li>
+        <section class="panel" id="tab-segmentacion">
+            <div class="fig-grid">
+                <a class="fig" href="../figures/10_market_segmentation.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/10_market_segmentation.png" alt="Segmentación K-Means">
+                    <div class="fig-cap">Segmentación de mercado mediante Clustering K-Means</div>
+                </a>
+                <a class="fig" href="../figures/14_pca_analysis.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/14_pca_analysis.png" alt="Análisis PCA">
+                    <div class="fig-cap">Análisis de Componentes Principales (PCA)</div>
+                </a>
+            </div>
+        </section>
 
-            </ul>
-        </div>
+        <section class="panel" id="tab-ml">
+            <div class="fig-grid">
+                <a class="fig" href="../figures/11_depreciation_analysis.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/11_depreciation_analysis.png" alt="Curvas de depreciación">
+                    <div class="fig-cap">Curvas de depreciación emparejadas por modelo</div>
+                </a>
+                <a class="fig" href="../figures/12_ml_price_prediction.png" target="_blank" rel="noopener noreferrer">
+                    <img src="../figures/12_ml_price_prediction.png" alt="Predicción ML de precios">
+                    <div class="fig-cap">Evaluación ML con ColumnTransformer y OneHotEncoder</div>
+                </a>
+            </div>
+        </section>
+    </main>
 
-        <div class="section">
-            <h2>🌍 Distribución por Región</h2>
-            <ul>
-    <li><strong>Asia:</strong> 42,974,277 unidades (17.0%)</li>
-<li><strong>Europe:</strong> 42,555,138 unidades (16.8%)</li>
-<li><strong>North America:</strong> 42,402,629 unidades (16.7%)</li>
-<li><strong>Middle East:</strong> 42,326,620 unidades (16.7%)</li>
-<li><strong>Africa:</strong> 41,565,252 unidades (16.4%)</li>
-<li><strong>South America:</strong> 41,551,818 unidades (16.4%)</li>
-
-            </ul>
-        </div>
-
-        <div class="section">
-            <h2>⚡ Tipos de Combustible</h2>
-            <ul>
-    <li><strong>Hybrid:</strong> 64,532,097 unidades (25.5%)</li>
-<li><strong>Petrol:</strong> 63,324,154 unidades (25.0%)</li>
-<li><strong>Electric:</strong> 63,157,665 unidades (24.9%)</li>
-<li><strong>Diesel:</strong> 62,361,818 unidades (24.6%)</li>
-
-            </ul>
-        </div>
-
-        <div class="section">
-            <h2>🎨 Colores Más Populares</h2>
-            <ul>
-    <li><strong>Red:</strong> 42,750,183 unidades</li>
-<li><strong>Silver:</strong> 42,674,022 unidades</li>
-<li><strong>White:</strong> 42,272,954 unidades</li>
-<li><strong>Grey:</strong> 41,995,141 unidades</li>
-<li><strong>Blue:</strong> 41,972,741 unidades</li>
-
-            </ul>
-        </div>
-
-        <div class="section">
-            <h2>💡 Conclusiones Clave</h2>
-            <ul>
-                <li>El modelo más vendido es <strong>7 Series</strong> con 23,786,466 unidades</li>
-                <li>La región con mayor volumen es <strong>Asia</strong> (17.0%)</li>
-                <li>El tipo de combustible dominante es <strong>Hybrid</strong> (25.5%)</li>
-                <li>El precio promedio ha cambiado <strong>-0.1%</strong> en el período analizado</li>
-                <li>Las ventas han experimentado un cambio de <strong>+3.5%</strong> desde 2010</li>
-            </ul>
-        </div>
-
-        <div class="footer">
-            <p>Análisis Automatizado de Ventas BMW • Generado con Python</p>
-        </div>
-    </body>
-    </html>
-    
+    <script>
+        (function () {
+            var btns = document.querySelectorAll('.tab-btn');
+            var panels = document.querySelectorAll('.panel');
+            btns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    btns.forEach(function (b) { b.classList.remove('active'); });
+                    panels.forEach(function (p) { p.classList.remove('active'); });
+                    btn.classList.add('active');
+                    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

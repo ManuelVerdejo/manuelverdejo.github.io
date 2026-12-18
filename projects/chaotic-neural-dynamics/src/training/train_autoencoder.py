@@ -6,9 +6,22 @@ Handles data loading, training, and model saving
 import os
 import argparse
 import numpy as np
-import matplotlib.pyplot as plt
+try:
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    matplotlib = None
+    plt = None
+    MATPLOTLIB_AVAILABLE = False
 from sklearn.model_selection import train_test_split
-import tensorflow as tf
+try:
+    import tensorflow as tf
+    TF_AVAILABLE = True
+except ImportError:
+    tf = None
+    TF_AVAILABLE = False
 
 # Add parent directory to path
 import sys
@@ -80,11 +93,12 @@ def visualize_reconstructions(
     autoencoder: ChaoticAutoencoder,
     X_test: np.ndarray,
     n_samples: int = 5,
-    save_path: str = None
+    save_path: str = None,
+    seed: int = 42
 ):
     """Visualize original vs reconstructed trajectories"""
-    # Sample random trajectories
-    indices = np.random.choice(len(X_test), n_samples, replace=False)
+    rng = np.random.default_rng(seed)
+    indices = rng.choice(len(X_test), min(n_samples, len(X_test)), replace=False)
     X_sample = X_test[indices]
     
     # Reconstruct
@@ -241,8 +255,8 @@ def main():
         callbacks=callbacks
     )
     
-    # Save final model
-    model_path = os.path.join(args.output_dir, f'{args.save_name}_final.h5')
+    # Save final weights
+    model_path = os.path.join(args.output_dir, f'{args.save_name}_final.weights.h5')
     autoencoder.save(model_path)
     
     # Save normalization parameters

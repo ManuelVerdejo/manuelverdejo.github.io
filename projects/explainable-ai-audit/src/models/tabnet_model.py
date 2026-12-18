@@ -5,11 +5,26 @@ Arquitectura de Deep Learning para Datos Tabulares con Interpretabilidad Inheren
 
 import numpy as np
 import pandas as pd
-import torch
-import torch.nn as nn
-from pytorch_tabnet.tab_model import TabNetClassifier as PyTabNetClassifier
-from sklearn.metrics import roc_auc_score
+try:
+    import torch
+    import torch.nn as nn
+    TORCH_AVAILABLE = True
+except ImportError:
+    torch = None
+    nn = None
+    TORCH_AVAILABLE = False
+
+try:
+    from pytorch_tabnet.tab_model import TabNetClassifier as PyTabNetClassifier
+    TABNET_AVAILABLE = TORCH_AVAILABLE
+except ImportError:
+    PyTabNetClassifier = None
+    TABNET_AVAILABLE = False
+
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import roc_auc_score, accuracy_score
 import logging
+from pathlib import Path
 from typing import Tuple, Optional, List, Dict
 import joblib
 
@@ -56,23 +71,40 @@ class TabNetClassifier:
         virtual_batch_size: int = 128
     ):
         """
-        Entrena el modelo TabNet
-        
-        Args:
-            X_train: Features de entrenamiento
-            y_train: Target de entrenamiento
-            eval_set: Conjunto de validación [(X_val, y_val)]
-            max_epochs: Número máximo de épocas
-            patience: Paciencia para early stopping
-            batch_size: Tamaño de batch
-            virtual_batch_size: Tamaño de batch virtual para Ghost Batch Normalization
-            
-        Returns:
-            Historia del entrenamiento
+        Entrena TabNet (o fallback RandomForestClassifier si pytorch-tabnet/torch no está instalado).
         """
         logger.info("Iniciando entrenamiento de TabNet...")
-        
-        # Inicializar modelo
+        X_train_np = X_train.values if isinstance(X_train, pd.DataFrame) else np.asarray(X_train)
+        y_train_np = y_train.values if isinstance(y_train, pd.Series) else np.asarray(y_train)
+
+        if not TABNET_AVAILABLE:
+            logger.warning("pytorch-tabnet/torch no disponible; usando fallback RandomForestClassifier.")
+            fallback = RandomForestClassifier(
+                n_estimators=max(50, min(200, max_epochs * 2)),
+                max_depth=10,
+                random_state=42,
+                n_jobs=-1,
+            )
+            fallback.fit(X_train_np, y_train_np)
+            self.model = fallback
+            self._is_fallback = True
+            self.best_epoch = 1
+            self.feature_importances_ = fallback.feature_importances_
+            eval_X, eval_y = (
+                (
+                    eval_set[0][0].values if isinstance(eval_set[0][0], pd.DataFrame) else eval_set[0][0],
+                    eval_set[0][1].values if isinstance(eval_set[0][1], pd.Series) else eval_set[0][1],
+                )
+                if eval_set
+                else (X_train_np, y_train_np)
+            )
+            val_proba = fallback.predict_proba(eval_X)[:, 1]
+            val_auc = roc_auc_score(eval_y, val_proba) if len(np.unique(eval_y)) > 1 else 0.5
+            self.history = {'val_auc': [float(val_auc)]}
+            logger.info(f"Fallback entrenado. Val AUC: {val_auc:.4f}")
+            return self.history
+
+        self._is_fallback = False
         self.model = PyTabNetClassifier(
             n_d=self.n_d,
             n_a=self.n_a,
@@ -83,21 +115,13 @@ class TabNetClassifier:
             lambda_sparse=self.lambda_sparse,
             optimizer_fn=torch.optim.Adam,
             optimizer_params=dict(lr=2e-2),
-            scheduler_params={
-                "step_size": 50,
-                "gamma": 0.9
-            },
+            scheduler_params={"step_size": 50, "gamma": 0.9},
             scheduler_fn=torch.optim.lr_scheduler.StepLR,
-            mask_type='entmax',  # Para mejor sparsity
+            mask_type='entmax',
             verbose=1,
             device_name='auto'
         )
         
-        # Preparar datos
-        X_train_np = X_train.values if isinstance(X_train, pd.DataFrame) else X_train
-        y_train_np = y_train.values if isinstance(y_train, pd.Series) else y_train
-        
-        # Preparar eval_set
         eval_set_np = None
         if eval_set is not None:
             eval_set_np = [(
@@ -105,12 +129,12 @@ class TabNetClassifier:
                 y.values if isinstance(y, pd.Series) else y
             ) for X, y in eval_set]
         
-        # Entrenar
+        eval_name = ['val'] if eval_set_np else None
         self.model.fit(
             X_train=X_train_np,
             y_train=y_train_np,
             eval_set=eval_set_np,
-            eval_name=['train'] if eval_set_np else None,
+            eval_name=eval_name,
             eval_metric=['auc', 'accuracy'],
             max_epochs=max_epochs,
             patience=patience,
@@ -120,16 +144,14 @@ class TabNetClassifier:
             drop_last=False
         )
         
-        # Guardar historia
         self.history = self.model.history
         self.best_epoch = self.model.best_epoch
-        
-        # Calcular importancias de características
         self.feature_importances_ = self.model.feature_importances_
-        
         logger.info(f"Entrenamiento completado. Best epoch: {self.best_epoch}")
-        logger.info(f"Best AUC: {max(self.history['train_auc']):.4f}")
-        
+        if hasattr(self.history, 'history'):
+            auc_keys = [k for k in self.history.history if 'auc' in k]
+            if auc_keys:
+                logger.info(f"Best AUC ({auc_keys[0]}): {max(self.history[auc_keys[0]]):.4f}")
         return self.history
     
     def predict(self, X: pd.DataFrame) -> np.ndarray:
@@ -193,10 +215,14 @@ class TabNetClassifier:
             raise ValueError("El modelo debe ser entrenado primero")
         
         X_np = X_instance.values if isinstance(X_instance, pd.DataFrame) else X_instance
-        
-        # Obtener máscaras de atención
+        if getattr(self, '_is_fallback', False) or not TABNET_AVAILABLE:
+            fi = self.feature_importances_ if self.feature_importances_ is not None else np.zeros(X_np.shape[1])
+            return {
+                'feature_importance': fi,
+                'attention_masks': np.ones_like(X_np[0]),
+                'prediction': self.predict_proba(X_instance)[0]
+            }
         explain_matrix, masks = self.model.explain(X_np)
-        
         return {
             'feature_importance': explain_matrix[0],
             'attention_masks': masks[0],
@@ -206,35 +232,27 @@ class TabNetClassifier:
     def get_attention_masks(self, X: pd.DataFrame) -> np.ndarray:
         """
         Obtiene las máscaras de atención para un conjunto de datos
-        
-        Args:
-            X: Features
-            
-        Returns:
-            Máscaras de atención
         """
         X_np = X.values if isinstance(X, pd.DataFrame) else X
+        if getattr(self, '_is_fallback', False) or not TABNET_AVAILABLE:
+            return np.ones_like(X_np)
         _, masks = self.model.explain(X_np)
         return masks
     
     def save(self, path: str):
-        """
-        Guarda el modelo
-        
-        Args:
-            path: Ruta donde guardar
-        """
+        """Guarda el modelo y metadata."""
         if self.model is None:
             raise ValueError("No hay modelo para guardar")
-        
-        # Guardar modelo de PyTorch
-        self.model.save_model(path)
-        
-        # Guardar metadata adicional
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        if getattr(self, '_is_fallback', False) or not TABNET_AVAILABLE:
+            joblib.dump(self.model, str(path))
+        else:
+            self.model.save_model(str(path))
         metadata = {
             'feature_importances': self.feature_importances_,
             'best_epoch': self.best_epoch,
             'history': self.history,
+            'is_fallback': getattr(self, '_is_fallback', False),
             'config': {
                 'n_d': self.n_d,
                 'n_a': self.n_a,
@@ -243,28 +261,27 @@ class TabNetClassifier:
             }
         }
         joblib.dump(metadata, str(path).replace('.pkl', '_metadata.pkl'))
-        
         logger.info(f"Modelo guardado en: {path}")
     
     def load(self, path: str):
-        """
-        Carga un modelo guardado
-        
-        Args:
-            path: Ruta del modelo
-        """
-        self.model = PyTabNetClassifier()
-        self.model.load_model(path)
-        
-        # Cargar metadata
+        """Carga un modelo guardado."""
+        meta_path = str(path).replace('.pkl', '_metadata.pkl')
+        is_fallback = False
         try:
-            metadata = joblib.load(path.replace('.pkl', '_metadata.pkl'))
+            metadata = joblib.load(meta_path)
             self.feature_importances_ = metadata['feature_importances']
             self.best_epoch = metadata['best_epoch']
             self.history = metadata['history']
+            is_fallback = metadata.get('is_fallback', False)
         except FileNotFoundError:
             logger.warning("No se encontró archivo de metadata")
-        
+        if is_fallback or not TABNET_AVAILABLE:
+            self.model = joblib.load(str(path))
+            self._is_fallback = True
+        else:
+            self.model = PyTabNetClassifier()
+            self.model.load_model(str(path))
+            self._is_fallback = False
         logger.info(f"Modelo cargado desde: {path}")
 
 
@@ -289,13 +306,10 @@ class TabNetEnsemble:
         
         for i in range(self.n_models):
             logger.info(f"Entrenando modelo {i+1}/{self.n_models}")
-            
             model = TabNetClassifier(self.config)
-            
-            # Usar diferentes seeds para cada modelo
-            torch.manual_seed(42 + i)
+            if TORCH_AVAILABLE:
+                torch.manual_seed(42 + i)
             np.random.seed(42 + i)
-            
             model.fit(X_train, y_train, **kwargs)
             self.models.append(model)
         

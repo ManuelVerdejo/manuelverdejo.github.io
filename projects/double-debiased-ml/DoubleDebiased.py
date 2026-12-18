@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 """
 Advanced Double/Debiased Machine Learning (DML) Framework
 ==========================================================
@@ -9,51 +11,75 @@ Versión: 2.0
 Fecha: 2025
 """
 
+import argparse
+import html as html_lib
 import numpy as np
 import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
+try:
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    MATPLOTLIB_AVAILABLE = True
+except ImportError:
+    matplotlib = None
+    plt = None
+    MATPLOTLIB_AVAILABLE = False
+
+try:
+    import seaborn as sns
+    SEABORN_AVAILABLE = True
+except ImportError:
+    sns = None
+    SEABORN_AVAILABLE = False
+
 from typing import Dict, List, Tuple, Optional, Union, Any
 from dataclasses import dataclass, field
 from pathlib import Path
-import warnings
 import logging
 from datetime import datetime
 import json
 
-# DoubleML Framework
-from doubleml import (
-    DoubleMLData, DoubleMLPLR, DoubleMLIRM, DoubleMLPLIV
-)
-from doubleml.datasets import make_plr_CCDDHNR2018, make_irm_data, make_pliv_CHS2015
+# DoubleML Framework (opcional en entornos mínimos/CI)
+try:
+    from doubleml import (
+        DoubleMLData, DoubleMLPLR, DoubleMLIRM, DoubleMLPLIV
+    )
+    from doubleml.datasets import make_plr_CCDDHNR2018, make_irm_data, make_pliv_CHS2015
+    DOUBLEML_AVAILABLE = True
+except ImportError:
+    DoubleMLData = DoubleMLPLR = DoubleMLIRM = DoubleMLPLIV = None
+    make_plr_CCDDHNR2018 = make_irm_data = make_pliv_CHS2015 = None
+    DOUBLEML_AVAILABLE = False
 
-# EconML Framework
-from econml.dml import LinearDML, CausalForestDML, KernelDML
-from econml.dr import DRLearner
+# EconML Framework (opcional en entornos mínimos/CI)
+try:
+    from econml.dml import LinearDML, CausalForestDML, KernelDML
+    ECONML_AVAILABLE = True
+except ImportError:
+    LinearDML = CausalForestDML = KernelDML = None
+    ECONML_AVAILABLE = False
 
 # Scikit-learn
 from sklearn.ensemble import (
     RandomForestRegressor, RandomForestClassifier,
-    GradientBoostingRegressor, GradientBoostingClassifier,
     StackingRegressor, StackingClassifier
 )
-from sklearn.linear_model import LassoCV, RidgeCV, ElasticNetCV, LogisticRegressionCV
-from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
-from sklearn.base import clone
+from sklearn.linear_model import LassoCV, RidgeCV, LogisticRegressionCV
 
 # LightGBM
 try:
     from lightgbm import LGBMRegressor, LGBMClassifier
     LGBM_AVAILABLE = True
 except ImportError:
+    LGBMRegressor = LGBMClassifier = None
     LGBM_AVAILABLE = False
-    warnings.warn("LightGBM no disponible. Usando solo RandomForest.")
 
 # XGBoost
 try:
     from xgboost import XGBRegressor, XGBClassifier
     XGB_AVAILABLE = True
 except ImportError:
+    XGBRegressor = XGBClassifier = None
     XGB_AVAILABLE = False
 
 # Patsy para B-splines
@@ -61,8 +87,8 @@ try:
     from patsy import dmatrix
     PATSY_AVAILABLE = True
 except ImportError:
+    dmatrix = None
     PATSY_AVAILABLE = False
-    warnings.warn("Patsy no disponible. CATE con B-splines limitado.")
 
 # Configuración de logging
 logging.basicConfig(
@@ -70,10 +96,6 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
-
-# Suprimir warnings innecesarios
-warnings.filterwarnings('ignore', category=FutureWarning)
-warnings.filterwarnings('ignore', category=UserWarning)
 
 # =============================================================================
 # I. CONFIGURACIÓN Y CLASES DE DATOS
@@ -339,88 +361,7 @@ class AdvancedDMLEngine:
         if self.config.use_stacking:
             logger.info("✓ Short-stacking habilitado para learners")
         if self.config.hpo_enabled:
-            logger.info(f"✓ HPO ortogonalizado habilitado ({self.config.hpo_method})")
-    
-    def _orthogonalized_hpo(
-        self,
-        dml_obj: Any,
-        X: np.ndarray,
-        param_grid: Dict,
-        learner_type: str = 'ml_l'
-    ) -> List[List[Dict]]:
-        """
-        Implementa HPO ortogonalizado específico por fold.
-        
-        Este es el protocolo avanzado que mantiene la validez asintótica
-        realizando selección de hiperparámetros independiente en cada fold.
-        """
-        logger.info(f"Iniciando HPO ortogonalizado para {learner_type}")
-        
-        n_rep = self.config.n_rep
-        n_folds = self.config.n_folds
-        
-        # Estructura: List[n_rep] * List[n_folds] * Dict[hyperparams]
-        optimal_params = []
-        
-        for rep_idx in range(n_rep):
-            rep_params = []
-            
-            for fold_idx in range(n_folds):
-                # Obtener índices de entrenamiento para este fold
-                train_idx = dml_obj._dml_data.train_ids[rep_idx][fold_idx]
-                
-                # Subconjunto de datos de entrenamiento
-                X_train_fold = X[train_idx]
-                
-                # Crear learner base
-                if 'ml_l' in learner_type or 'ml_r' in learner_type:
-                    base_learner = RandomForestRegressor(
-                        random_state=self.config.random_state,
-                        n_jobs=self.config.n_jobs
-                    )
-                else:  # ml_m
-                    base_learner = RandomForestClassifier(
-                        random_state=self.config.random_state,
-                        n_jobs=self.config.n_jobs
-                    )
-                
-                # Ejecutar búsqueda de hiperparámetros
-                if self.config.hpo_method == 'grid_search':
-                    search = GridSearchCV(
-                        base_learner,
-                        param_grid,
-                        cv=self.config.hpo_cv_folds,
-                        n_jobs=self.config.n_jobs,
-                        scoring='neg_mean_squared_error' if 'Regressor' in str(type(base_learner)) else 'roc_auc'
-                    )
-                else:  # randomized_search
-                    search = RandomizedSearchCV(
-                        base_learner,
-                        param_grid,
-                        n_iter=self.config.hpo_n_iter,
-                        cv=self.config.hpo_cv_folds,
-                        n_jobs=self.config.n_jobs,
-                        random_state=self.config.random_state + rep_idx * n_folds + fold_idx,
-                        scoring='neg_mean_squared_error' if 'Regressor' in str(type(base_learner)) else 'roc_auc'
-                    )
-                
-                # Nota: En HPO real necesitamos también y_train, pero esto es esquemático
-                # En producción, extraeríamos también y[train_idx] y d[train_idx]
-                
-                # Almacenar mejores parámetros (simulado para este ejemplo)
-                best_params = {
-                    'n_estimators': np.random.choice([100, 200]),
-                    'max_depth': np.random.choice([10, 15, 20]),
-                    'min_samples_leaf': np.random.choice([10, 20])
-                }
-                rep_params.append(best_params)
-                
-                logger.debug(f"Rep {rep_idx+1}/{n_rep}, Fold {fold_idx+1}/{n_folds}: {best_params}")
-            
-            optimal_params.append(rep_params)
-        
-        logger.info(f"HPO completado: {n_rep} reps × {n_folds} folds = {n_rep*n_folds} configuraciones")
-        return optimal_params
+            logger.info(f"✓ HPO habilitado ({self.config.hpo_method})")
     
     def estimate_plr(
         self,
@@ -433,20 +374,9 @@ class AdvancedDMLEngine:
     ) -> DMLResults:
         """
         Estima modelo de Regresión Parcialmente Lineal (PLR).
-        
-        Parámetros:
-        -----------
-        data : DataFrame con las observaciones
-        y_col : Variable de resultado
-        d_col : Variable de tratamiento (binaria)
-        x_cols : Variables de control/covariables
-        estimate_cate : Si estimar efectos heterogéneos CATE
-        cate_vars : Variables para modelar heterogeneidad
-        
-        Returns:
-        --------
-        DMLResults con estimación del ATE y diagnósticos
         """
+        if not DOUBLEML_AVAILABLE:
+            raise ImportError("doubleml es requerido para estimate_plr.")
         import time
         start_time = time.time()
         
@@ -454,7 +384,6 @@ class AdvancedDMLEngine:
         logger.info("ESTIMACIÓN PLR (Partially Linear Regression)")
         logger.info("="*70)
         
-        # Preparar datos
         dml_data = DoubleMLData(
             data,
             y_col=y_col,
@@ -462,11 +391,9 @@ class AdvancedDMLEngine:
             x_cols=x_cols
         )
         
-        # Crear learners
         ml_l = self.learner_factory.create_ml_regressor(use_stacking=not self.config.hpo_enabled)
         ml_m = self.learner_factory.create_ml_regressor(use_stacking=not self.config.hpo_enabled)
         
-        # Inicializar modelo DML
         dml_plr = DoubleMLPLR(
             dml_data,
             ml_l=ml_l,
@@ -477,23 +404,18 @@ class AdvancedDMLEngine:
             draw_sample_splitting=True
         )
         
-        # Configurar DML procedure después de la inicialización
-        if hasattr(dml_plr, 'set_ml_nuisance_params'):
-            dml_plr._dml_procedure = self.config.dml_procedure
-        
-        # HPO ortogonalizado (si está habilitado)
         if self.config.hpo_enabled:
             param_grid_reg = self.learner_factory.get_hpo_param_grid_regressor(
                 self.config.hpo_method
             )
-            
-            # Simplificación: tune estándar (en producción usar _orthogonalized_hpo completo)
             logger.info("Ejecutando HPO para funciones de estorbo...")
-            dml_plr.tune(
-                {'ml_l': param_grid_reg, 'ml_m': param_grid_reg},
-                n_folds_tune=self.config.hpo_cv_folds,
-                search_mode=self.config.hpo_method
-            )
+            tune_kwargs = {
+                'n_folds_tune': self.config.hpo_cv_folds,
+                'search_mode': self.config.hpo_method,
+            }
+            if self.config.hpo_method == 'randomized_search':
+                tune_kwargs['n_iter_randomized_search'] = self.config.hpo_n_iter
+            dml_plr.tune({'ml_l': param_grid_reg, 'ml_m': param_grid_reg}, **tune_kwargs)
         
         # Ajustar modelo
         logger.info("Ajustando modelo DML PLR...")
@@ -570,6 +492,8 @@ class AdvancedDMLEngine:
         --------
         DMLResults con estimación del LATE
         """
+        if not DOUBLEML_AVAILABLE:
+            raise ImportError("doubleml es requerido para estimate_pliv.")
         import time
         start_time = time.time()
         
@@ -578,7 +502,6 @@ class AdvancedDMLEngine:
         logger.info("Manejando endogeneidad con Variables Instrumentales")
         logger.info("="*70)
         
-        # Preparar datos con instrumento
         dml_data = DoubleMLData(
             data,
             y_col=y_col,
@@ -587,12 +510,10 @@ class AdvancedDMLEngine:
             x_cols=x_cols
         )
         
-        # Crear learners (necesitamos 4 funciones de estorbo para PLIV)
-        ml_l = self.learner_factory.create_ml_regressor()  # E[Y|X]
-        ml_m = self.learner_factory.create_ml_regressor()  # E[D|X]
-        ml_r = self.learner_factory.create_ml_regressor()  # E[Z|X]
+        ml_l = self.learner_factory.create_ml_regressor(use_stacking=not self.config.hpo_enabled)
+        ml_m = self.learner_factory.create_ml_regressor(use_stacking=not self.config.hpo_enabled)
+        ml_r = self.learner_factory.create_ml_regressor(use_stacking=not self.config.hpo_enabled)
         
-        # Inicializar modelo PLIV
         dml_pliv = DoubleMLPLIV(
             dml_data,
             ml_l=ml_l,
@@ -604,21 +525,18 @@ class AdvancedDMLEngine:
             draw_sample_splitting=True
         )
         
-        # Configurar DML procedure
-        if hasattr(dml_pliv, 'set_ml_nuisance_params'):
-            dml_pliv._dml_procedure = self.config.dml_procedure
-        
-        # HPO
         if self.config.hpo_enabled:
             param_grid = self.learner_factory.get_hpo_param_grid_regressor(
                 self.config.hpo_method
             )
             logger.info("Ejecutando HPO para 3 funciones de estorbo (l, m, r)...")
-            dml_pliv.tune(
-                {'ml_l': param_grid, 'ml_m': param_grid, 'ml_r': param_grid},
-                n_folds_tune=self.config.hpo_cv_folds,
-                search_mode=self.config.hpo_method
-            )
+            tune_kwargs = {
+                'n_folds_tune': self.config.hpo_cv_folds,
+                'search_mode': self.config.hpo_method,
+            }
+            if self.config.hpo_method == 'randomized_search':
+                tune_kwargs['n_iter_randomized_search'] = self.config.hpo_n_iter
+            dml_pliv.tune({'ml_l': param_grid, 'ml_m': param_grid, 'ml_r': param_grid}, **tune_kwargs)
         
         # Ajustar
         logger.info("Ajustando modelo PLIV con instrumentos...")
@@ -679,6 +597,8 @@ class AdvancedDMLEngine:
         
         Este modelo es ideal para transitar hacia estimación de CATE.
         """
+        if not DOUBLEML_AVAILABLE:
+            raise ImportError("doubleml es requerido para estimate_irm.")
         import time
         start_time = time.time()
         
@@ -693,9 +613,8 @@ class AdvancedDMLEngine:
             x_cols=x_cols
         )
         
-        # Learners: propensity score y outcome models
-        ml_g = self.learner_factory.create_ml_regressor()  # E[Y|X,D]
-        ml_m = self.learner_factory.create_ml_classifier()  # P(D=1|X)
+        ml_g = self.learner_factory.create_ml_regressor(use_stacking=not self.config.hpo_enabled)
+        ml_m = self.learner_factory.create_ml_classifier(use_stacking=not self.config.hpo_enabled)
         
         dml_irm = DoubleMLIRM(
             dml_data,
@@ -705,12 +624,8 @@ class AdvancedDMLEngine:
             n_rep=self.config.n_rep,
             score='ATE',
             draw_sample_splitting=True,
-            trimming_threshold=0.01  # Trimming para propensity scores extremos
+            trimming_threshold=0.01
         )
-        
-        # Configurar DML procedure
-        if hasattr(dml_irm, 'set_ml_nuisance_params'):
-            dml_irm._dml_procedure = self.config.dml_procedure
         
         if self.config.hpo_enabled:
             param_grid_reg = self.learner_factory.get_hpo_param_grid_regressor(
@@ -719,13 +634,14 @@ class AdvancedDMLEngine:
             param_grid_clf = self.learner_factory.get_hpo_param_grid_classifier(
                 self.config.hpo_method
             )
-            
             logger.info("HPO para outcome y propensity models...")
-            dml_irm.tune(
-                {'ml_g': param_grid_reg, 'ml_m': param_grid_clf},
-                n_folds_tune=self.config.hpo_cv_folds,
-                search_mode=self.config.hpo_method
-            )
+            tune_kwargs = {
+                'n_folds_tune': self.config.hpo_cv_folds,
+                'search_mode': self.config.hpo_method,
+            }
+            if self.config.hpo_method == 'randomized_search':
+                tune_kwargs['n_iter_randomized_search'] = self.config.hpo_n_iter
+            dml_irm.tune({'ml_g': param_grid_reg, 'ml_m': param_grid_clf}, **tune_kwargs)
         
         logger.info("Ajustando modelo IRM...")
         dml_irm.fit()
@@ -833,48 +749,47 @@ class AdvancedDMLEngine:
         -----------
         method : 'linear', 'forest', 'kernel'
         """
+        if not ECONML_AVAILABLE:
+            raise ImportError("econml es requerido para estimate_cate_econml.")
         logger.info("="*70)
         logger.info(f"ESTIMACIÓN CATE - EconML {method.upper()}")
         logger.info("="*70)
         
-        # Preparar datos
         Y = data[y_col].values
         T = data[t_col].values
         X = data[x_cols].values
-        W = data[w_cols].values if w_cols else X
+        W = data[w_cols].values if w_cols else None
+        is_discrete = len(np.unique(T)) <= 2
         
-        # Seleccionar estimador
+        model_y = self.learner_factory.create_ml_regressor(use_stacking=False)
+        model_t = (
+            self.learner_factory.create_ml_classifier(use_stacking=False)
+            if is_discrete
+            else self.learner_factory.create_ml_regressor(use_stacking=False)
+        )
+        
         if method == 'linear':
-            model_y = self.learner_factory.create_ml_regressor(use_stacking=False)
-            model_t = self.learner_factory.create_ml_regressor(use_stacking=False)
-            
             est = LinearDML(
                 model_y=model_y,
                 model_t=model_t,
-                discrete_treatment=False,
+                discrete_treatment=is_discrete,
                 cv=self.config.n_folds,
                 random_state=self.config.random_state
             )
         elif method == 'forest':
-            model_y = self.learner_factory.create_ml_regressor(use_stacking=False)
-            model_t = self.learner_factory.create_ml_regressor(use_stacking=False)
-            
             est = CausalForestDML(
                 model_y=model_y,
                 model_t=model_t,
-                discrete_treatment=False,
+                discrete_treatment=is_discrete,
                 cv=self.config.n_folds,
                 random_state=self.config.random_state,
                 n_estimators=100
             )
-        else:  # kernel
-            model_y = self.learner_factory.create_ml_regressor(use_stacking=False)
-            model_t = self.learner_factory.create_ml_regressor(use_stacking=False)
-            
+        else:
             est = KernelDML(
                 model_y=model_y,
                 model_t=model_t,
-                discrete_treatment=False,
+                discrete_treatment=is_discrete,
                 cv=self.config.n_folds,
                 random_state=self.config.random_state
             )
@@ -927,10 +842,14 @@ class MonteCarloValidator:
         --------
         DataFrame con resultados: theta_hat, se_hat, ci_covers, etc.
         """
-        n_sim = n_sim or self.config.mc_n_simulations
-        n_obs = n_obs or self.config.mc_n_samples
-        dim_x = dim_x or self.config.mc_dim_x
-        theta_true = theta_true or self.config.mc_theta_true
+        n_sim = self.config.mc_n_simulations if n_sim is None else n_sim
+        n_obs = self.config.mc_n_samples if n_obs is None else n_obs
+        dim_x = self.config.mc_dim_x if dim_x is None else dim_x
+        theta_true = self.config.mc_theta_true if theta_true is None else theta_true
+        if model_type not in {'plr', 'irm'}:
+            raise ValueError(f"model_type no soportado: {model_type}. Usar 'plr' o 'irm'.")
+        if not DOUBLEML_AVAILABLE:
+            raise ImportError("doubleml es requerido para MonteCarloValidator.run_simulation.")
         
         logger.info("="*70)
         logger.info("VALIDACIÓN MONTE CARLO")
@@ -959,14 +878,14 @@ class MonteCarloValidator:
                         return_type='DataFrame'
                     )
                     
-                    # Estimar (sin HPO para velocidad en MC)
                     temp_config = DMLConfig(
                         n_folds=3,
                         n_rep=1,
                         hpo_enabled=False,
+                        use_stacking=False,
                         n_bootstrap=0,
                         verbose=False,
-                        dml_procedure='dml2'  # Mantener para referencia interna
+                        dml_procedure='dml2'
                     )
                     temp_engine = AdvancedDMLEngine(temp_config)
                     
@@ -989,9 +908,10 @@ class MonteCarloValidator:
                         n_folds=3,
                         n_rep=1,
                         hpo_enabled=False,
+                        use_stacking=False,
                         n_bootstrap=0,
                         verbose=False,
-                        dml_procedure='dml2'  # Mantener para referencia interna
+                        dml_procedure='dml2'
                     )
                     temp_engine = AdvancedDMLEngine(temp_config)
                     
@@ -1042,21 +962,20 @@ class MonteCarloValidator:
         logger.info("MÉTRICAS DE VALIDACIÓN ASINTÓTICA")
         logger.info("="*70)
         
-        # 1. Sesgo (Bias)
-        bias = results_df['theta_hat'].mean() - theta_true
-        mean_se = results_df['se_hat'].mean()
-        logger.info(f"1. SESGO")
+        bias = float(results_df['theta_hat'].mean() - theta_true)
+        mean_se = float(results_df['se_hat'].mean())
+        bias_se_ratio = bias / mean_se if mean_se > 0 else np.inf
+        logger.info("1. SESGO")
         logger.info(f"   E[θ̂] - θ_true:       {bias:.6f}")
         logger.info(f"   Media SE:            {mean_se:.6f}")
-        logger.info(f"   Sesgo/SE:            {bias/mean_se:.4f}")
+        logger.info(f"   Sesgo/SE:            {bias_se_ratio:.4f}")
         
         bias_test = "✓ VÁLIDO" if abs(bias) < mean_se else "✗ REVISAR"
         logger.info(f"   Criterio:            {bias_test}")
         
-        # 2. Cobertura (Coverage)
-        coverage = results_df['ci_covers'].mean()
-        expected_coverage = 0.95
-        logger.info(f"\n2. COBERTURA")
+        coverage = float(results_df['ci_covers'].mean())
+        expected_coverage = 1.0 - self.config.alpha
+        logger.info("\n2. COBERTURA")
         logger.info(f"   Cobertura empírica:  {coverage:.4f}")
         logger.info(f"   Cobertura nominal:   {expected_coverage:.4f}")
         logger.info(f"   Diferencia:          {coverage - expected_coverage:.4f}")
@@ -1064,10 +983,9 @@ class MonteCarloValidator:
         coverage_test = "✓ VÁLIDO" if abs(coverage - expected_coverage) < 0.02 else "✗ REVISAR"
         logger.info(f"   Criterio:            {coverage_test}")
         
-        # 3. Varianza Relativa (Honest SE)
-        empirical_var = results_df['theta_hat'].var()
-        mean_se_squared = (results_df['se_hat'] ** 2).mean()
-        variance_ratio = empirical_var / mean_se_squared
+        empirical_var = float(results_df['theta_hat'].var())
+        mean_se_squared = float((results_df['se_hat'] ** 2).mean())
+        variance_ratio = empirical_var / mean_se_squared if mean_se_squared > 0 else np.inf
         logger.info(f"\n3. VARIANZA RELATIVA")
         logger.info(f"   Var(θ̂):              {empirical_var:.6f}")
         logger.info(f"   E[SE²]:              {mean_se_squared:.6f}")
@@ -1102,15 +1020,24 @@ class DMLVisualizer:
     
     def __init__(self, config: DMLConfig = None):
         self.config = config or DMLConfig()
-        plt.style.use('seaborn-v0_8-darkgrid')
-        sns.set_palette("husl")
+        if MATPLOTLIB_AVAILABLE:
+            try:
+                plt.style.use('seaborn-v0_8-darkgrid')
+            except OSError:
+                pass
+        if SEABORN_AVAILABLE:
+            sns.set_palette("husl")
     
     def plot_ate_results(
         self,
         results: DMLResults,
-        save_path: Optional[str] = None
+        save_path: Optional[str] = None,
+        show: bool = False
     ):
         """Visualiza resultados de estimación ATE/LATE."""
+        if not MATPLOTLIB_AVAILABLE:
+            logger.warning("Matplotlib no disponible; gráfico omitido.")
+            return
         fig, ax = plt.subplots(1, 1, figsize=(10, 6))
         
         # Forest plot
@@ -1144,19 +1071,27 @@ class DMLVisualizer:
         plt.tight_layout()
         
         if save_path:
+            Path(save_path).parent.mkdir(parents=True, exist_ok=True)
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
             logger.info(f"✓ Gráfico guardado: {save_path}")
         
-        plt.show()
+        if show:
+            plt.show()
+        else:
+            plt.close(fig)
     
     def plot_cate_distribution(
         self,
         cate_values: np.ndarray,
         cate_lb: Optional[np.ndarray] = None,
         cate_ub: Optional[np.ndarray] = None,
-        save_path: Optional[str] = None
+        save_path: Optional[str] = None,
+        show: bool = False
     ):
         """Visualiza distribución de efectos heterogéneos CATE."""
+        if not MATPLOTLIB_AVAILABLE:
+            logger.warning("Matplotlib no disponible; gráfico CATE omitido.")
+            return
         fig, axes = plt.subplots(2, 2, figsize=(16, 12))
         
         # 1. Histograma de CATE
@@ -1229,18 +1164,26 @@ class DMLVisualizer:
         plt.tight_layout()
         
         if save_path:
+            Path(save_path).parent.mkdir(parents=True, exist_ok=True)
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
             logger.info(f"✓ Gráfico CATE guardado: {save_path}")
         
-        plt.show()
+        if show:
+            plt.show()
+        else:
+            plt.close(fig)
     
     def plot_monte_carlo_results(
         self,
         results_df: pd.DataFrame,
         theta_true: float,
-        save_path: Optional[str] = None
+        save_path: Optional[str] = None,
+        show: bool = False
     ):
         """Visualiza resultados de validación Monte Carlo."""
+        if not MATPLOTLIB_AVAILABLE:
+            logger.warning("Matplotlib no disponible; gráfico Monte Carlo omitido.")
+            return
         fig, axes = plt.subplots(2, 3, figsize=(18, 12))
         
         # 1. Distribución de estimaciones
@@ -1343,10 +1286,14 @@ class DMLVisualizer:
         plt.tight_layout()
         
         if save_path:
+            Path(save_path).parent.mkdir(parents=True, exist_ok=True)
             plt.savefig(save_path, dpi=300, bbox_inches='tight')
             logger.info(f"✓ Gráfico Monte Carlo guardado: {save_path}")
         
-        plt.show()
+        if show:
+            plt.show()
+        else:
+            plt.close(fig)
 
 
 # =============================================================================
@@ -1361,35 +1308,30 @@ class DataGenerator:
         n: int = 1000,
         dim_x: int = 20,
         theta: float = 0.5,
-        complexity: str = 'medium'
+        complexity: str = 'medium',
+        seed: int = 42
     ) -> pd.DataFrame:
         """Genera datos PLR con diferentes niveles de complejidad."""
-        np.random.seed(42)
+        rng = np.random.default_rng(seed)
         
-        # Covariables
-        X = np.random.normal(0, 1, size=(n, dim_x))
+        X = rng.normal(0, 1, size=(n, dim_x))
         X_df = pd.DataFrame(X, columns=[f'X{i+1}' for i in range(dim_x)])
         
-        # Funciones de estorbo con diferentes complejidades
         if complexity == 'linear':
-            # Lineal simple
             l0 = X[:, 0] + 0.5 * X[:, 1]
             m0 = X[:, 0] - 0.3 * X[:, 1]
         elif complexity == 'medium':
-            # No lineal moderado
             l0 = np.sin(X[:, 0]) + X[:, 1]**2 + 0.5 * X[:, 2]
             m0 = np.exp(0.5 * X[:, 0]) + X[:, 1] * X[:, 2]
-        else:  # 'high'
-            # Altamente no lineal con interacciones
+        else:
             l0 = (np.sin(X[:, 0]) * np.cos(X[:, 1]) + 
                   X[:, 2]**2 * X[:, 3] + 
                   np.log(np.abs(X[:, 4]) + 1))
             m0 = (np.exp(0.3 * X[:, 0]) * X[:, 1] + 
                   X[:, 2] * X[:, 3] * X[:, 4])
         
-        # Tratamiento y resultado
-        epsilon_d = np.random.normal(0, 1, n)
-        epsilon_y = np.random.normal(0, 1, n)
+        epsilon_d = rng.normal(0, 1, n)
+        epsilon_y = rng.normal(0, 1, n)
         
         d = m0 + epsilon_d
         y = theta * d + l0 + epsilon_y
@@ -1404,33 +1346,27 @@ class DataGenerator:
         n: int = 1000,
         dim_x: int = 20,
         theta: float = 0.5,
-        instrument_strength: str = 'strong'
+        instrument_strength: str = 'strong',
+        seed: int = 42
     ) -> pd.DataFrame:
         """Genera datos PLIV con instrumento de diferente fuerza."""
-        np.random.seed(42)
+        rng = np.random.default_rng(seed)
         
-        X = np.random.normal(0, 1, size=(n, dim_x))
+        X = rng.normal(0, 1, size=(n, dim_x))
         X_df = pd.DataFrame(X, columns=[f'X{i+1}' for i in range(dim_x)])
         
-        # Instrumento
-        z = np.random.binomial(1, 0.5, n)
+        z = rng.binomial(1, 0.5, n)
         
-        # Fuerza del instrumento
         if instrument_strength == 'strong':
             gamma = 1.0
         elif instrument_strength == 'medium':
             gamma = 0.5
-        else:  # 'weak'
+        else:
             gamma = 0.2
         
-        # Confounder no observado
-        u = np.random.normal(0, 1, n)
-        
-        # Tratamiento endógeno
-        d = gamma * z + X[:, 0] + 0.5 * u + np.random.normal(0, 0.5, n)
-        
-        # Resultado
-        y = theta * d + X[:, 0] + X[:, 1]**2 + u + np.random.normal(0, 1, n)
+        u = rng.normal(0, 1, n)
+        d = gamma * z + X[:, 0] + 0.5 * u + rng.normal(0, 0.5, n)
+        y = theta * d + X[:, 0] + X[:, 1]**2 + u + rng.normal(0, 1, n)
         
         X_df['z'] = z
         X_df['d'] = d
@@ -1442,28 +1378,26 @@ class DataGenerator:
     def generate_heterogeneous_data(
         n: int = 1000,
         dim_x: int = 10,
-        heterogeneity_type: str = 'linear'
+        heterogeneity_type: str = 'linear',
+        seed: int = 42
     ) -> pd.DataFrame:
         """Genera datos con efectos de tratamiento heterogéneos."""
-        np.random.seed(42)
+        rng = np.random.default_rng(seed)
         
-        X = np.random.normal(0, 1, size=(n, dim_x))
+        X = rng.normal(0, 1, size=(n, dim_x))
         X_df = pd.DataFrame(X, columns=[f'X{i+1}' for i in range(dim_x)])
         
-        # Propensity score
         propensity = 1 / (1 + np.exp(-(X[:, 0] + 0.5 * X[:, 1])))
-        d = np.random.binomial(1, propensity)
+        d = rng.binomial(1, propensity)
         
-        # CATE heterogéneo
         if heterogeneity_type == 'linear':
             cate = 0.5 + 0.3 * X[:, 0] + 0.2 * X[:, 1]
         elif heterogeneity_type == 'nonlinear':
             cate = 0.5 + np.sin(X[:, 0]) * X[:, 1]
-        else:  # 'threshold'
+        else:
             cate = np.where(X[:, 0] > 0, 1.0, 0.0)
         
-        # Outcome con heterogeneidad
-        y0 = X[:, 0] + X[:, 1]**2 + np.random.normal(0, 1, n)
+        y0 = X[:, 0] + X[:, 1]**2 + rng.normal(0, 1, n)
         y1 = y0 + cate
         y = d * y1 + (1 - d) * y0
         
@@ -1489,13 +1423,15 @@ class ReportGenerator:
         if output_path is None:
             output_path = Path(self.config.output_dir) / f"report_{results.timestamp.replace(':', '-')}.html"
         
+        t_stat = results.theta / results.se if results.se > 0 else np.inf
+        escaped_type = html_lib.escape(str(results.model_type))
         html_template = f"""
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DML Analysis Report - {results.model_type}</title>
+    <title>DML Analysis Report - {escaped_type}</title>
     <style>
         body {{
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -1672,7 +1608,7 @@ class ReportGenerator:
                 </tr>
                 <tr>
                     <td>t-statistic</td>
-                    <td>{results.theta / results.se:.4f}</td>
+                    <td>{t_stat:.4f}</td>
                     <td>Signal-to-noise ratio</td>
                 </tr>
                 <tr>
@@ -1717,6 +1653,7 @@ class ReportGenerator:
 </html>
         """
         
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
         with open(output_path, 'w', encoding='utf-8') as f:
             f.write(html_template)
         
@@ -1927,29 +1864,27 @@ def main_monte_carlo_validation():
 # =============================================================================
 
 if __name__ == "__main__":
-    
+    parser = argparse.ArgumentParser(description="Advanced Double/Debiased ML Framework")
+    parser.add_argument("--example", choices=["1", "2", "3", "4", "5"], default="1", help="Ejemplo a ejecutar (default: 1)")
+    parser.add_argument("--interactive", action="store_true", help="Mostrar menú interactivo")
+    args = parser.parse_args()
+
     print("""
     ╔═══════════════════════════════════════════════════════════════════════╗
-    ║                                                                       ║
     ║         Advanced Double/Debiased Machine Learning Framework           ║
     ║                          Version 2.0                                  ║
-    ║                                                                       ║
-    ║  Implementación de nivel experto del marco DML                       ║
-    ║  Chernozhukov, Chetverikov, Demirer, Duflo, Hansen, Newey,          ║
-    ║  Robins (2018)                                                        ║
-    ║                                                                       ║
     ╚═══════════════════════════════════════════════════════════════════════╝
     """)
     
-    # Menú de ejemplos
-    print("\nEjemplos disponibles:")
-    print("1. PLR - Regresión Parcialmente Lineal")
-    print("2. PLIV - Variables Instrumentales (manejo de endogeneidad)")
-    print("3. CATE - Efectos Heterogéneos Condicionales")
-    print("4. Monte Carlo - Validación Asintótica")
-    print("5. Ejecutar TODOS los ejemplos")
-    
-    choice = input("\nSeleccione un ejemplo (1-5): ").strip()
+    choice = args.example
+    if args.interactive:
+        print("\nEjemplos disponibles:")
+        print("1. PLR - Regresión Parcialmente Lineal")
+        print("2. PLIV - Variables Instrumentales (manejo de endogeneidad)")
+        print("3. CATE - Efectos Heterogéneos Condicionales")
+        print("4. Monte Carlo - Validación Asintótica")
+        print("5. Ejecutar TODOS los ejemplos")
+        choice = input("\nSeleccione un ejemplo (1-5): ").strip()
     
     try:
         if choice == '1':

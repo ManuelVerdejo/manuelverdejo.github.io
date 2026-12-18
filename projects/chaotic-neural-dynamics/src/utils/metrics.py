@@ -78,44 +78,52 @@ def compute_lyapunov_exponent(
         Largest Lyapunov exponent
     """
     n_steps, n_dim = trajectory.shape
-    
-    # Find nearest neighbors
-    distances = cdist(trajectory[:-max_lag], trajectory[:-max_lag])
-    np.fill_diagonal(distances, np.inf)
-    
+    eff_lag = min(max_lag, max(5, n_steps // 3))
+    if n_steps <= eff_lag + 2:
+        warnings.warn("Trajectory too short for Lyapunov computation")
+        return 0.0
+
+    # Find nearest neighbors with Theiler window excluding temporal neighbors
+    theiler_window = max(2, min(10, n_steps // 20))
+    distances = cdist(trajectory[:-eff_lag], trajectory[:-eff_lag])
+    n_base = distances.shape[0]
+    idx_grid = np.arange(n_base)
+    temporal_mask = np.abs(idx_grid[:, None] - idx_grid[None, :]) <= theiler_window
+    distances[temporal_mask] = np.inf
+
     nearest_idx = np.argmin(distances, axis=1)
-    
+
     # Track divergence
     divergences = []
-    
-    for lag in range(1, max_lag):
+
+    for lag in range(1, eff_lag):
         valid_pairs = (nearest_idx + lag < n_steps) & (np.arange(len(nearest_idx)) + lag < n_steps)
-        
+
         if not valid_pairs.any():
             break
-        
+
         current_idx = np.arange(len(nearest_idx))[valid_pairs]
         neighbor_idx = nearest_idx[valid_pairs]
-        
+
         current_points = trajectory[current_idx + lag]
         neighbor_points = trajectory[neighbor_idx + lag]
-        
+
         dists = np.linalg.norm(current_points - neighbor_points, axis=1)
-        
+
         # Filter out zero distances
         valid_dists = dists[dists > 1e-10]
-        
+
         if len(valid_dists) > 0:
             divergences.append(np.mean(np.log(valid_dists)))
-    
-    if len(divergences) < 10:
+
+    if len(divergences) < 4:
         warnings.warn("Not enough valid divergence points for Lyapunov computation")
         return 0.0
-    
+
     # Linear fit to get exponent
     lags = np.arange(1, len(divergences) + 1) * dt
-    lyapunov = np.polyfit(lags, divergences, 1)[0]
-    
+    lyapunov = float(np.polyfit(lags, divergences, 1)[0])
+
     return lyapunov
 
 
@@ -123,7 +131,8 @@ def lyapunov_preservation_score(
     true_trajectories: np.ndarray,
     predicted_trajectories: np.ndarray,
     dt: float = 0.01,
-    n_samples: int = 10
+    n_samples: int = 10,
+    seed: int = 42
 ) -> Tuple[float, float, float]:
     """
     Compare Lyapunov exponents between true and predicted trajectories
@@ -133,14 +142,16 @@ def lyapunov_preservation_score(
         predicted_trajectories: Predictions (n_traj, n_steps, n_dim)
         dt: Time step
         n_samples: Number of trajectories to sample
+        seed: Random seed for reproducible subsampling
     
     Returns:
         mean_true_lyap: Average Lyapunov from true data
         mean_pred_lyap: Average Lyapunov from predictions
         correlation: Correlation between the two
     """
+    rng = np.random.default_rng(seed)
     n_traj = min(len(true_trajectories), n_samples)
-    indices = np.random.choice(len(true_trajectories), n_traj, replace=False)
+    indices = rng.choice(len(true_trajectories), n_traj, replace=False)
     
     true_lyaps = []
     pred_lyaps = []
@@ -263,7 +274,8 @@ def compute_all_metrics(
     true_trajectories: np.ndarray,
     predicted_trajectories: np.ndarray,
     dt: float = 0.01,
-    verbose: bool = True
+    verbose: bool = True,
+    seed: int = 42
 ) -> dict:
     """
     Compute all evaluation metrics
@@ -271,6 +283,7 @@ def compute_all_metrics(
     Returns:
         Dictionary of metrics
     """
+    rng = np.random.default_rng(seed)
     metrics = {}
     
     # Reconstruction metrics
@@ -280,7 +293,7 @@ def compute_all_metrics(
     
     # Lyapunov preservation
     true_lyap, pred_lyap, lyap_corr = lyapunov_preservation_score(
-        true_trajectories, predicted_trajectories, dt
+        true_trajectories, predicted_trajectories, dt, seed=seed
     )
     metrics['true_lyapunov'] = true_lyap
     metrics['pred_lyapunov'] = pred_lyap
@@ -292,7 +305,7 @@ def compute_all_metrics(
     
     # Sample for computational efficiency
     n_sample = min(10000, len(true_flat))
-    sample_idx = np.random.choice(len(true_flat), n_sample, replace=False)
+    sample_idx = rng.choice(len(true_flat), n_sample, replace=False)
     
     metrics['hausdorff_distance'] = attractor_distance(
         true_flat[sample_idx], pred_flat[sample_idx], 'hausdorff'

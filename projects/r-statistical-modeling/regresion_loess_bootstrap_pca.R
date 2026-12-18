@@ -1,4 +1,9 @@
-# Cargar librerías (todas necesarias)
+# Validar paquetes requeridos (sin descargas automáticas en tiempo de ejecución)
+for (pkg in c("GPArotation", "tidyr", "MVN", "psych", "FactoMineR", "boot", "factoextra", "ggplot2", "cluster", "plotly", "car", "moments", "lmtest", "MASS", "randomForest", "caret", "NbClust", "ggdendro", "patchwork", "dendextend", "RColorBrewer", "fpc")) {
+  if (!requireNamespace(pkg, quietly = TRUE)) {
+    stop(sprintf("Install package '%s' before running this script.", pkg))
+  }
+}
 library(GPArotation)# Rotaciones factoriales
 library(tidyr)      # Manipulación de datos
 # Cargar librerías
@@ -23,8 +28,8 @@ if (exists("datosEjemplo")) {
   v1 <- 12 + 0.55 * v2 + 0.35 * v3 - 0.25 * v4 + rnorm(n, sd = 4)
   datos <- as.data.frame(scale(data.frame(Var1 = v1, Var2 = v2, Var3 = v3, Var4 = v4, Var5 = v5, Var6 = v6)))
 }
-if (!requireNamespace("car", quietly = TRUE)) install.packages("car")
 library(car)
+library(moments)
 
 # Ajustar el modelo de regresión lineal
 modelo <- lm(Var1 ~ ., data = datos, na.action = na.omit)
@@ -41,18 +46,16 @@ bondad <- data.frame(
 )
 print(bondad)
 
-# Coeficientes, Tolerancia y VIF
+# Coeficientes, Tolerancia y VIF (alineados por nombre de predictor; NA en el intercepto)
 cat("\n=== Tabla de coeficientes, Tolerancia y VIF ===\n")
 vif_valores <- vif(modelo)
-tolerancia <- 1 / vif_valores
 tabla_coef <- summary(modelo)$coefficients
-tabla_completa <- cbind(tabla_coef, Tolerancia = tolerancia, VIF = vif_valores)
+vif_full <- rep(NA_real_, nrow(tabla_coef))
+names(vif_full) <- rownames(tabla_coef)
+vif_full[names(vif_valores)] <- vif_valores
+tol_full <- 1 / vif_full
+tabla_completa <- cbind(tabla_coef, Tolerancia = tol_full, VIF = vif_full)
 print(round(tabla_completa, 4))
-
-
-# Instalar paquetes si es necesario
-if (!requireNamespace("moments", quietly = TRUE)) install.packages("moments")
-library(moments)
 
 # Variable dependiente
 y <- datos$Var1
@@ -104,11 +107,17 @@ library(randomForest)
 library(ggplot2)
 library(caret)
 
-# Cargar datos y excluir outliers (filas 37, 81-84)
-datos <- datosEjemplo[-c(37, 81:84), ]
+# Excluir outliers (filas 37, 81-84) sobre datosEjemplo si existe; si no, usar datos base sin escalar
+datos_raw <- if (exists("datosEjemplo")) datosEjemplo else datos
+if (nrow(datos_raw) >= 84) {
+  datos <- datos_raw[-c(37, 81:84), ]
+} else {
+  datos <- datos_raw
+}
 
-# Escalar variables (opcional, pero útil para comparar coeficientes)
-datos_escalados <- as.data.frame(scale(datos))
+# Escalar variables numéricas (útil para comparar coeficientes)
+num_cols_reg <- vapply(datos, is.numeric, logical(1))
+datos_escalados <- as.data.frame(scale(datos[, num_cols_reg, drop = FALSE]))
 
 modelo <- lm(Var1 ~ Var2 + Var3 + Var4 + Var5, data = datos)
 
@@ -156,11 +165,18 @@ grafico_regresion <- function(variable, datos) {
   # Crear datos de predicción para la regresión no lineal (LOESS)
   pred_loess <- predict(modelo_loess, newdata = datos)
   
-  # Crear gráfico
-  ggplot(datos, aes_string(x = variable, y = "Var1")) +
+  plot_df <- data.frame(
+    x_val = datos[[variable]],
+    Var1 = datos$Var1,
+    pred_lineal = pred_lineal,
+    pred_loess = pred_loess
+  )
+
+  # Crear gráfico (sintaxis ggplot2 moderna sin aes_string/size obsoletos)
+  ggplot(plot_df, aes(x = x_val, y = Var1)) +
     geom_point(color = "blue") +  # Puntos de datos
-    geom_line(aes(x = datos[[variable]], y = pred_lineal), color = "red", size = 1) +  # Recta de regresión lineal
-    geom_line(aes(x = datos[[variable]], y = pred_loess), color = "green", size = 1, linetype = "dashed") +  # Curva LOESS
+    geom_line(aes(y = pred_lineal), color = "red", linewidth = 1) +  # Recta de regresión lineal
+    geom_line(aes(y = pred_loess), color = "green", linewidth = 1, linetype = "dashed") +  # Curva LOESS
     labs(title = paste("Regresión para", variable),
          x = variable,
          y = "Satisfacción") +
@@ -176,12 +192,13 @@ for (var in variables) {
   print(grafico_regresion(var, datos))
 }
 
-# Cargar datos y preparación
-data(datosEjemplo)  # Asegurarse de cargar el dataset correcto
-datos <- scale(datosEjemplo)  # Estandarización
+# Preparar datos numéricos estandarizados para PCA
+datos_base <- if (exists("datosEjemplo")) datosEjemplo else datos
+num_cols_pca <- vapply(datos_base, is.numeric, logical(1))
+datos <- as.data.frame(scale(datos_base[, num_cols_pca, drop = FALSE]))
 
 # Aplicar PCA sin asumir normalidad
-pca <- prcomp(datos_scaled, center = TRUE, scale. = TRUE)
+pca <- prcomp(datos, center = TRUE, scale. = TRUE)
 
 # Ver los resultados del PCA
 summary(pca)
@@ -199,7 +216,6 @@ loadings_matrix <- pca_result$rotation
 # Mostrar la matriz de loadings
 print(loadings_matrix)
 
-if (!requireNamespace("GPArotation", quietly = TRUE)) install.packages("GPArotation")
 library(GPArotation)
 
 # Aplicar rotaciones
@@ -209,8 +225,8 @@ equamax_rot <- equamax(loadings_matrix)
 
 # Obtener matrices rotadas
 varimax_loadings <- varimax_rot$loadings
-quartimax_loadings <- round(quartimax_rot$loadings)
-equamax_loadings <- round(equamax_rot$loadings)
+quartimax_loadings <- round(quartimax_rot$loadings, 3)
+equamax_loadings <- round(equamax_rot$loadings, 3)
 
 # 3. Mostrar resultados
 print("Varimax:")
@@ -245,7 +261,6 @@ print(quartimax_rot$loadings)
 print("=== EQUAMAX (CP1-CP3) ===")
 print(equamax_rot$loadings)
 
-if (!requireNamespace("tidyr", quietly = TRUE)) install.packages("tidyr")
 library(tidyr)
 
 prepare_plot_data <- function(loadings, method) {
@@ -296,6 +311,25 @@ ggplot(plot_data, aes(x = Componente, y = Variable, fill = Loading)) +
   )
 
 
+# Función auxiliar para dibujar el círculo de correlación (antes del biplot)
+circleFun <- function(center = c(0, 0), diameter = 1, npoints = 100) {
+  r <- diameter / 2
+  tt <- seq(0, 2 * pi, length.out = npoints)
+  xx <- center[1] + r * cos(tt)
+  yy <- center[2] + r * sin(tt)
+  return(data.frame(x = xx, y = yy))
+}
+
+# Calcular PCA FactoMineR y var_data antes del biplot
+pca_result <- PCA(datos, graph = FALSE)
+pca_orig <- pca_result
+var_coord <- as.data.frame(pca_result$var$coord[, 1:2])
+colnames(var_coord) <- c("CP1", "CP2")
+var_coord$Variable <- rownames(var_coord)
+var_contrib <- as.data.frame(pca_result$var$contrib[, 1:2])
+colnames(var_contrib) <- c("Contrib_CP1", "Contrib_CP2")
+var_data <- cbind(var_coord, var_contrib)
+
 # Gráfico (Biplot mejorado)
 ggplot(var_data, aes(x = CP1, y = CP2)) +
   # Círculo de correlación (radio = 1)
@@ -334,18 +368,6 @@ ggplot(var_data, aes(x = CP1, y = CP2)) +
     plot.title = element_text(hjust = 0.5, face = "bold"),
     panel.grid.major = element_line(color = "gray90")
   )
-
-# Función auxiliar para dibujar el círculo de correlación
-circleFun <- function(center = c(0, 0), diameter = 1, npoints = 100) {
-  r <- diameter / 2
-  tt <- seq(0, 2 * pi, length.out = npoints)
-  xx <- center[1] + r * cos(tt)
-  yy <- center[2] + r * sin(tt)
-  return(data.frame(x = xx, y = yy))
-}
-
-# Realizar PCA (si no lo has hecho aún)
-pca_result <- PCA(datos, graph = FALSE)
 
 # Extraer la matriz de puntuaciones (scores) de las dos primeras PCs
 scores_pc1_pc2 <- as.data.frame(pca_result$ind$coord[, 1:2])
@@ -411,58 +433,58 @@ wrap_plots(dend_plots, ncol = 2) +
 
 
 
-# Datos: Coordenadas de las 3 primeras PCs (tras PCA + bootstrap)
-pca_data <- as.data.frame(pca_final$ind$coord[, 1:3])
+# Datos numéricos puros: coordenadas de las 3 primeras PCs (tras PCA + bootstrap)
+pca_coords <- as.data.frame(pca_final$ind$coord[, 1:3])
 
 # --- Método 1: Silhouette ---
-fviz_nbclust(pca_data, FUN = pam, method = "silhouette", k.max = 30) +
+fviz_nbclust(pca_coords, FUN = pam, method = "silhouette", k.max = min(30, nrow(pca_coords) - 1)) +
   labs(title = "Método de la Silueta") +
   theme_minimal()
 
 # --- Método 2: Elbow (WSS) ---
-fviz_nbclust(pca_data, FUN = pam, method = "wss", k.max = 15) +  # Ejemplo para k=3
+fviz_nbclust(pca_coords, FUN = pam, method = "wss", k.max = min(15, nrow(pca_coords) - 1)) +
   labs(title = "Método del Codo") +
   theme_minimal()
 
 k_optimo <- 2  # Valor determinado
-kmedoids_final <- pam(pca_data, k = k_optimo)
+kmedoids_final <- pam(pca_coords, k = k_optimo)
 
-# Asignar clusters a los datos
-pca_data$Cluster <- as.factor(kmedoids_final$clustering)
+# Asignar clusters solo a una copia para visualización
+pca_plot <- pca_coords
+pca_plot$Cluster <- as.factor(kmedoids_final$clustering)
+paleta_kmed <- grDevices::colorRampPalette(RColorBrewer::brewer.pal(9, "Set1"))(k_optimo)
 
 # Visualización 2D
-fviz_cluster(kmedoids_final, data = pca_data, 
-             palette = "Set1", 
+fviz_cluster(kmedoids_final, data = pca_coords,
+             palette = paleta_kmed,
              ellipse.type = "convex",
              ggtheme = theme_minimal(),
-             main = "Clusters K-Medoides (k=3) en PC1-PC2")
-plot_ly(pca_data, x = ~Dim.1, y = ~Dim.2, z = ~Dim.3, 
-        color = ~Cluster, colors = c("#FF0000", "#00FF00", "#0000FF"),
+             main = paste0("Clusters K-Medoides (k=", k_optimo, ") en PC1-PC2"))
+plot_ly(pca_plot, x = ~Dim.1, y = ~Dim.2, z = ~Dim.3,
+        color = ~Cluster, colors = paleta_kmed,
+        type = "scatter3d", mode = "markers",
         marker = list(size = 5)) %>%
   layout(scene = list(xaxis = list(title = "PC1"),
                       yaxis = list(title = "PC2"),
                       zaxis = list(title = "PC3")),
-         title = "Clusters en 3 PCs (k=3)")
+         title = paste0("Clusters en 3 PCs (k=", k_optimo, ")"))
 
-
-
-kmedoids_result <- pam(pca_data, k = 2)
+kmedoids_result <- pam(pca_coords, k = k_optimo)
 
 (resultados_clusters <- data.frame(
-  Observación = rownames(pca_data),
-  PC1 = pca_data$Dim.1,
-  PC2 = pca_data$Dim.2, 
-  PC3 = pca_data$Dim.3,
+  Observación = rownames(pca_coords),
+  PC1 = pca_coords$Dim.1,
+  PC2 = pca_coords$Dim.2,
+  PC3 = pca_coords$Dim.3,
   Cluster = as.factor(kmedoids_final$clustering)
 ))
-
 
 # Crear tabla combinada
 (tabla_clusters <- data.frame(
   Observación = rownames(datos),
-  PC1 = pca_data$Dim.1,
-  PC2 = pca_data$Dim.2,
-  PC3 = pca_data$Dim.3,
+  PC1 = pca_coords$Dim.1,
+  PC2 = pca_coords$Dim.2,
+  PC3 = pca_coords$Dim.3,
   Cluster = as.factor(kmedoids_result$clustering)
 ))
 
@@ -515,13 +537,15 @@ kmeans_avanzado <- function(data, k, n_inicial = 25, iter_max = 100,
     datos_plot <- as.data.frame(datos_escalados)
     datos_plot$Cluster <- as.factor(modelo_kmeans$cluster)
     
+    paleta_km <- grDevices::colorRampPalette(RColorBrewer::brewer.pal(9, "Set1"))(k)
+
     if (grafico_2d && ncol(data) >= 2) {
       resultados$plot_2d <- ggplot(datos_plot, aes(x = .data[[names(data)[1]]], 
                                                    y = .data[[names(data)[2]]], 
                                                    color = Cluster)) +
         geom_point(size = 3, alpha = 0.7) +
         stat_ellipse(level = 0.95) +
-        scale_color_brewer(palette = "Set1") +
+        scale_color_manual(values = paleta_km) +
         labs(title = paste("K-Means con k =", k),
              x = names(data)[1],
              y = names(data)[2]) +
@@ -534,7 +558,8 @@ kmeans_avanzado <- function(data, k, n_inicial = 25, iter_max = 100,
                                     y = ~.data[[names(data)[2]]],
                                     z = ~.data[[names(data)[3]]],
                                     color = ~Cluster,
-                                    colors = RColorBrewer::brewer.pal(k, "Set1"),
+                                    colors = paleta_km,
+                                    type = "scatter3d", mode = "markers",
                                     marker = list(size = 5)) %>%
         layout(scene = list(xaxis = list(title = names(data)[1]),
                             yaxis = list(title = names(data)[2]),
@@ -581,7 +606,7 @@ ggplot(comparacion, aes(x = k, y = silhouette)) +
        y = "Ancho medio de silueta") +
   theme_minimal()
 
-ggplot(comparacion, aes(x = k, y = tot.withinss)) +
+ggplot(comparacion, aes(x = k, y = calinski)) +
   geom_line(color = "firebrick") +
   geom_point(size = 3, color = "firebrick") +
   labs(title = "Índice de Calinski-Harabasz para diferentes k",
@@ -591,7 +616,8 @@ ggplot(comparacion, aes(x = k, y = tot.withinss)) +
 
 # Función para encontrar el k óptimo
 encontrar_k_optimo <- function(data, max_k = 25) {
-  comparacion <- comparar_k(data, 2:max_k)
+  max_k_valid <- min(max_k, nrow(data) - 1)
+  comparacion <- comparar_k(data, 2:max_k_valid)
   
   # Silhouette máximo
   k_silhouette <- comparacion$k[which.max(comparacion$silhouette)]
@@ -617,7 +643,7 @@ print(paste("k óptimo por método del codo:", k_optimo$k_elbow))
 
 # Ejecutar con el mejor k según silueta
 mejor_k <- k_optimo$k_silhouette
-resultados_finales <- kmeans_avanzado(pca_data, k = 3)
+resultados_finales <- kmeans_avanzado(pca_data, k = mejor_k)
 
 # Mostrar resultados
 resultados_finales$plot_2d +
