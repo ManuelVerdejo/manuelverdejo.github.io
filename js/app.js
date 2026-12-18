@@ -7,7 +7,7 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261218b';
+    var ASSET_VERSION = '20261218c';
 
     function withAssetVersion(url) {
         if (!url) return url;
@@ -869,7 +869,155 @@
         });
     }
 
-    // 8. Master Initialization
+    // 8. Interactive Hero Particle Network (yan-holtz.com inspired)
+    function initHeroNetwork() {
+        var canvas = document.getElementById('hero-network-canvas');
+        var hero = document.getElementById('home');
+        if (!canvas || !hero || !canvas.getContext) return;
+
+        var ctx = canvas.getContext('2d');
+        var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var width = 0;
+        var height = 0;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var nodes = [];
+        var mouse = { x: -9999, y: -9999, active: false };
+        var rafId = null;
+
+        function seedNodes() {
+            nodes = [];
+            var count = width < 640 ? 28 : 56;
+            for (var i = 0; i < count; i++) {
+                // Bias particles gently toward the sides so the centered hero stays crisp
+                var side = Math.random();
+                var x;
+                if (side < 0.4) {
+                    x = Math.random() * width * 0.34;
+                } else if (side < 0.8) {
+                    x = width * 0.66 + Math.random() * width * 0.34;
+                } else {
+                    x = width * 0.25 + Math.random() * width * 0.5;
+                }
+                var y = Math.random() * height;
+                nodes.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 0.26,
+                    vy: (Math.random() - 0.5) * 0.22,
+                    r: 1.8 + Math.random() * 2.1
+                });
+            }
+        }
+
+        function resize() {
+            var rect = hero.getBoundingClientRect();
+            width = Math.max(rect.width, 300);
+            height = Math.max(rect.height, 300);
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            seedNodes();
+        }
+
+        function drawFrame() {
+            var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            var nodeColor = isDark ? 'rgba(148, 163, 184, 0.36)' : 'rgba(100, 116, 139, 0.30)';
+            var lineBase = isDark ? '148, 163, 184' : '100, 116, 139';
+            var maxDist = width < 640 ? 110 : 145;
+
+            ctx.clearRect(0, 0, width, height);
+
+            for (var i = 0; i < nodes.length; i++) {
+                var a = nodes[i];
+                if (!reducedMotion) {
+                    a.x += a.vx;
+                    a.y += a.vy;
+                    if (a.x < 0 || a.x > width) a.vx *= -1;
+                    if (a.y < 0 || a.y > height) a.vy *= -1;
+                }
+
+                for (var j = i + 1; j < nodes.length; j++) {
+                    var b = nodes[j];
+                    var dx = a.x - b.x;
+                    var dy = a.y - b.y;
+                    var dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < maxDist) {
+                        var alpha = (1 - dist / maxDist) * (isDark ? 0.19 : 0.18);
+                        ctx.strokeStyle = 'rgba(' + lineBase + ', ' + alpha.toFixed(3) + ')';
+                        ctx.lineWidth = 0.8;
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.stroke();
+                    }
+                }
+
+                if (mouse.active) {
+                    var mdx = a.x - mouse.x;
+                    var mdy = a.y - mouse.y;
+                    var mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+                    if (mdist < 155) {
+                        var ma = (1 - mdist / 155) * (isDark ? 0.32 : 0.25);
+                        ctx.strokeStyle = 'rgba(' + lineBase + ', ' + ma.toFixed(3) + ')';
+                        ctx.lineWidth = 0.9;
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(mouse.x, mouse.y);
+                        ctx.stroke();
+                    }
+                }
+
+                ctx.fillStyle = nodeColor;
+                ctx.beginPath();
+                ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function tick() {
+            drawFrame();
+            rafId = window.requestAnimationFrame(tick);
+        }
+
+        resize();
+        if (reducedMotion) {
+            drawFrame();
+        } else {
+            tick();
+            hero.addEventListener('mousemove', function (e) {
+                var r = hero.getBoundingClientRect();
+                mouse.x = e.clientX - r.left;
+                mouse.y = e.clientY - r.top;
+                mouse.active = true;
+            });
+            hero.addEventListener('mouseleave', function () {
+                mouse.active = false;
+            });
+        }
+
+        var resizeTimer;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () {
+                resize();
+                if (reducedMotion) drawFrame();
+            }, 150);
+        });
+
+        var themeBtn = document.getElementById('theme-toggle');
+        if (themeBtn && reducedMotion) {
+            themeBtn.addEventListener('click', function () {
+                setTimeout(drawFrame, 0);
+            });
+        }
+
+        window.addEventListener('beforeunload', function () {
+            if (rafId !== null) window.cancelAnimationFrame(rafId);
+        });
+    }
+
+    // 9. Master Initialization
     document.addEventListener('DOMContentLoaded', function () {
         var lang = document.documentElement.getAttribute('data-current-lang') || 'es';
         var text = I18N[lang] || I18N.es;
@@ -881,5 +1029,6 @@
         initProjects(projects, text);
         initCertificates(certificates, text);
         initContact(text);
+        initHeroNetwork();
     });
 })();
