@@ -233,7 +233,10 @@ a {
     background: transparent;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
-    padding: 0.42rem 0.7rem;
+    width: 36px;
+    height: 34px;
+    padding: 0;
+    line-height: 1;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -259,7 +262,6 @@ a {
 
 .nav-toggle {
     display: none;
-    padding: 0.42rem 0.56rem;
 }
 
 /* Centered Hero Section with Interactive Network Background */
