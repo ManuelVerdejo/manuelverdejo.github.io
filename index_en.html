@@ -46,7 +46,7 @@
     }
     </script>
 
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23ffffff' stroke='%230f172a' stroke-width='3'/%3E%3Cpolyline points='10,32 20,32 25,20 31,45 38,16 44,32 54,32' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23ffffff' stroke='%230f172a' stroke-width='3'/%3E%3Cpolyline points='4,32 14,32 14,18 22,29 30,18 30,32 34,32 42,46 50,32 60,32' fill='none' stroke='%230f172a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
     <!-- Google Fonts: Bitter & Inter -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,10 +54,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Styles & Deferred Scripts -->
-    <link rel="stylesheet" href="css/styles.css?v=20261218d">
-    <script src="js/data/projects.js?v=20261218d" defer></script>
-    <script src="js/data/certificates.js?v=20261218d" defer></script>
-    <script src="js/app.js?v=20261218d" defer></script>
+    <link rel="stylesheet" href="css/styles.css?v=20261221b">
+    <script src="js/data/projects.js?v=20261221b" defer></script>
+    <script src="js/data/certificates.js?v=20261221b" defer></script>
+    <script src="js/app.js?v=20261221b" defer></script>
 </head>
 <body>
     <!-- Skip Link for Accessibility -->
@@ -69,7 +69,7 @@
             <a href="#home" class="nav-brand" aria-label="Manuel Verdejo — Home">
                 <svg class="brand-mark" width="34" height="34" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="32" cy="32" r="28"/>
-                    <polyline points="8,32 19,32 24,21 31,45 38,17 44,32 56,32"/>
+                    <polyline points="4,32 14,32 14,18 22,29 30,18 30,32 34,32 42,46 50,32 60,32"/>
                 </svg>
                 <span class="sr-only">Manuel Verdejo</span>
             </a>
@@ -105,7 +105,7 @@
                         <span class="hero-name-part">MANUEL</span>
                         <svg class="hero-emblem" width="52" height="52" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                             <circle cx="32" cy="32" r="28"/>
-                            <polyline points="8,32 19,32 24,21 31,45 38,17 44,32 56,32"/>
+                            <polyline points="4,32 14,32 14,18 22,29 30,18 30,32 34,32 42,46 50,32 60,32"/>
                         </svg>
                         <span class="hero-name-part">VERDEJO</span>
                     </div>
@@ -244,22 +244,7 @@
                 </div>
 
                 <div class="toolbar">
-                    <div class="search-box">
-                        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <circle cx="11" cy="11" r="8"/>
-                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                        </svg>
-                        <input
-                            type="text"
-                            id="project-search"
-                            class="search-input"
-                            placeholder="Search by technology, algorithm, title, or description..."
-                            aria-label="Search projects"
-                        >
-                    </div>
-
                     <div class="filter-dimension-row">
-                        <span class="filter-dimension-label">Domain:</span>
                         <div class="filter-group" id="domain-filters">
                             <button type="button" class="filter-btn active" data-filter-domain="all">All</button>
                             <button type="button" class="filter-btn" data-filter-domain="predictive">Predictive &amp; AutoML</button>
@@ -272,19 +257,41 @@
                         </div>
                     </div>
 
-                    <div class="filter-dimension-row">
-                        <span class="filter-dimension-label">Tech Stack:</span>
-                        <div class="filter-group" id="tech-filters">
-                            <button type="button" class="filter-btn active" data-filter-tech="all">All</button>
-                            <button type="button" class="filter-btn" data-filter-tech="SQL">SQL</button>
-                            <button type="button" class="filter-btn" data-filter-tech="Python">Python</button>
-                            <button type="button" class="filter-btn" data-filter-tech="R">R</button>
-                            <button type="button" class="filter-btn" data-filter-tech="Power BI">Power BI</button>
-                            <button type="button" class="filter-btn" data-filter-tech="Machine Learning">Machine Learning</button>
-                            <button type="button" class="filter-btn" data-filter-tech="XAI">XAI</button>
-                            <button type="button" class="filter-btn" data-filter-tech="JavaScript">JavaScript</button>
+                    <details class="filters-disclosure" id="advanced-filters">
+                        <summary class="filters-disclosure-summary">
+                            <span>Search &amp; filter by technology</span>
+                            <svg class="filters-disclosure-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                        </summary>
+                        <div class="filters-disclosure-body">
+                            <div class="search-box">
+                                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                                </svg>
+                                <input
+                                    type="text"
+                                    id="project-search"
+                                    class="search-input"
+                                    placeholder="Search by technology, algorithm, title, or description..."
+                                    aria-label="Search projects"
+                                >
+                            </div>
+
+                            <div class="filter-dimension-row">
+                                <span class="filter-dimension-label">Tech Stack:</span>
+                                <div class="filter-group" id="tech-filters">
+                                    <button type="button" class="filter-btn active" data-filter-tech="all">All</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="SQL">SQL</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="Python">Python</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="R">R</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="Power BI">Power BI</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="Machine Learning">Machine Learning</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="XAI">XAI</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="JavaScript">JavaScript</button>
+                                </div>
+                            </div>
                         </div>
-                    </div>
+                    </details>
                 </div>
 
                 <div class="toolbar-header">
@@ -408,7 +415,7 @@
         <div class="container footer-inner">
             <svg width="24" height="24" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="32" cy="32" r="28"/>
-                <polyline points="8,32 19,32 24,21 31,45 38,17 44,32 56,32"/>
+                <polyline points="4,32 14,32 14,18 22,29 30,18 30,32 34,32 42,46 50,32 60,32"/>
             </svg>
             <p>&copy; 2026 Manuel Verdejo García · Huelva, Spain</p>
         </div>

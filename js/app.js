@@ -7,7 +7,7 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261218d';
+    var ASSET_VERSION = '20261221b';
 
     function withAssetVersion(url) {
         if (!url) return url;
@@ -303,23 +303,21 @@
 
             featuredList.forEach(function (project) {
                 var thumbHtml = project.thumbnail
-                    ? '<a href="' + escapeHtml(project.demoUrl || project.githubUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card-thumb"><img src="' + escapeHtml(withAssetVersion(project.thumbnail)) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></a>'
+                    ? '<button type="button" class="project-card-thumb" data-project-id="' + project.id + '" aria-label="' + escapeHtml(project.title) + '"><img src="' + escapeHtml(withAssetVersion(project.thumbnail)) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></button>'
                     : '';
-                var techMeta = (project.technologies || []).slice(0, 4).join(', ');
+                var techInline = (project.technologies || []).slice(0, 3).join(' · ');
 
                 var card = document.createElement('article');
                 card.className = 'featured-card';
                 card.innerHTML =
                     thumbHtml +
-                    '<div class="project-card-header">' +
-                        '<div class="project-card-category">' + escapeHtml(project.category) + '</div>' +
-                        '<span class="project-tech-meta">' + escapeHtml(techMeta) + '</span>' +
-                    '</div>' +
-                    '<h3 class="project-card-title">' + escapeHtml(project.title) + '</h3>' +
-                    '<p class="project-card-desc">' + escapeHtml(project.description) + '</p>' +
-                    '<div class="project-card-actions">' +
-                        '<button type="button" class="inline-link inline-link-strong" data-project-id="' + project.id + '">' + text.viewDetails + '</button>' +
-                        buildPrimaryAction(project, 'inline-link', '') +
+                    '<div class="project-card-body">' +
+                        '<h3 class="project-card-title">' + escapeHtml(project.title) + '</h3>' +
+                        '<p class="project-tech-inline">' + escapeHtml(techInline) + '</p>' +
+                        '<div class="project-card-actions">' +
+                            '<button type="button" class="inline-link inline-link-strong" data-project-id="' + project.id + '">' + text.viewDetails + '</button>' +
+                            buildPrimaryAction(project, 'inline-link', '') +
+                        '</div>' +
                     '</div>';
                 featuredGrid.appendChild(card);
             });
@@ -377,25 +375,23 @@
 
             filteredProjects.forEach(function (project) {
                 var thumbHtml = project.thumbnail
-                    ? '<a href="' + escapeHtml(project.demoUrl || project.githubUrl) + '" target="_blank" rel="noopener noreferrer" class="project-card-thumb"><img src="' + escapeHtml(withAssetVersion(project.thumbnail)) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></a>'
+                    ? '<button type="button" class="project-card-thumb" data-project-id="' + project.id + '" aria-label="' + escapeHtml(project.title) + '"><img src="' + escapeHtml(withAssetVersion(project.thumbnail)) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></button>'
                     : '';
-                var techInline = (project.technologies || []).slice(0, 5).join(', ');
+                var techInline = (project.technologies || []).slice(0, 3).join(' · ');
 
                 var card = document.createElement('article');
                 card.className = 'project-card';
                 card.innerHTML =
                     thumbHtml +
-                    '<div class="project-card-header">' +
-                        '<div class="project-card-category">' + escapeHtml(project.category) + '</div>' +
-                    '</div>' +
-                    '<h3 class="project-card-title">' + escapeHtml(project.title) + '</h3>' +
-                    '<p class="project-tech-inline">' + escapeHtml(techInline) + '</p>' +
-                    '<p class="project-card-desc">' + escapeHtml(project.description) + '</p>' +
-                    '<div class="project-card-actions">' +
-                        '<button type="button" class="inline-link inline-link-strong" data-project-id="' + project.id + '">' +
-                            text.viewDetails +
-                        '</button>' +
-                        buildPrimaryAction(project, 'inline-link', '') +
+                    '<div class="project-card-body">' +
+                        '<h3 class="project-card-title">' + escapeHtml(project.title) + '</h3>' +
+                        '<p class="project-tech-inline">' + escapeHtml(techInline) + '</p>' +
+                        '<div class="project-card-actions">' +
+                            '<button type="button" class="inline-link inline-link-strong" data-project-id="' + project.id + '">' +
+                                text.viewDetails +
+                            '</button>' +
+                            buildPrimaryAction(project, 'inline-link', '') +
+                        '</div>' +
                     '</div>';
                 projectGrid.appendChild(card);
 
@@ -707,6 +703,11 @@
             if (pQuery && searchInput) searchInput.value = pQuery;
             if (pView === 'table') currentView = 'table';
             if (pProj !== null && !isNaN(parseInt(pProj, 10))) initialProjectId = parseInt(pProj, 10);
+
+            var advFilters = document.getElementById('advanced-filters');
+            if (advFilters && ((currentTechFilter !== 'all') || (searchInput && searchInput.value.trim()))) {
+                advFilters.open = true;
+            }
         } catch (err) { /* ignore invalid query strings */ }
 
         renderFeatured();
