@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 310" role="img" aria-label="Curva de Pareto ABC de beneficio bruto por SKU">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="68" y="28" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="14" font-weight="700">Análisis Pareto ABC — Beneficio Bruto Acumulado por SKU</text>
+<rect x="75.0" y="77.1" width="24.7" height="180.9" rx="2" fill="#0f172a"/>
+<text x="87.3" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">001</text>
+<rect x="113.6" y="157.3" width="24.7" height="100.7" rx="2" fill="#0f172a"/>
+<rect x="152.3" y="184.4" width="24.7" height="73.6" rx="2" fill="#0f172a"/>
+<text x="164.7" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">003</text>
+<rect x="191.0" y="210.8" width="24.7" height="47.2" rx="2" fill="#0f172a"/>
+<rect x="229.6" y="218.4" width="24.7" height="39.6" rx="2" fill="#0f172a"/>
+<text x="242.0" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">004</text>
+<rect x="268.3" y="227.9" width="24.7" height="30.1" rx="2" fill="#0f172a"/>
+<rect x="307.0" y="232.9" width="24.7" height="25.1" rx="2" fill="#0f172a"/>
+<text x="319.3" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">009</text>
+<rect x="345.6" y="234.4" width="24.7" height="23.6" rx="2" fill="#0f172a"/>
+<rect x="384.3" y="239.9" width="24.7" height="18.1" rx="2" fill="#0f172a"/>
+<text x="396.7" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">008</text>
+<rect x="423.0" y="240.0" width="24.7" height="18.0" rx="2" fill="#475569"/>
+<rect x="461.6" y="240.3" width="24.7" height="17.7" rx="2" fill="#475569"/>
+<text x="474.0" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">011</text>
+<rect x="500.3" y="241.0" width="24.7" height="17.0" rx="2" fill="#475569"/>
+<rect x="539.0" y="241.3" width="24.7" height="16.7" rx="2" fill="#475569"/>
+<text x="551.3" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">015</text>
+<rect x="577.6" y="243.0" width="24.7" height="15.0" rx="2" fill="#475569"/>
+<rect x="616.3" y="244.0" width="24.7" height="14.0" rx="2" fill="#475569"/>
+<text x="628.7" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">014</text>
+<rect x="655.0" y="244.7" width="24.7" height="13.3" rx="2" fill="#cbd5e1"/>
+<rect x="693.6" y="245.3" width="24.7" height="12.7" rx="2" fill="#cbd5e1"/>
+<text x="706.0" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">016</text>
+<rect x="732.3" y="246.3" width="24.7" height="11.7" rx="2" fill="#cbd5e1"/>
+<text x="744.7" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="9">013</text>
+<line x1="68" y1="91.6" x2="764" y2="91.6" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4,3"/>
+<text x="770" y="95.6" fill="#dc2626" font-family="monospace" font-size="10">80%</text>
+<polyline fill="none" stroke="#0f766e" stroke-width="2.2" points="87.3,202.3 126.0,171.2 164.7,148.6 203.3,134.0 242.0,121.8 280.7,112.5 319.3,104.8 358.0,97.5 396.7,91.9 435.3,86.4 474.0,81.0 512.7,75.7 551.3,70.6 590.0,66.0 628.7,61.6 667.3,57.5 706.0,53.6 744.7,50.0"/>
+<text x="770" y="54.0" fill="#0f766e" font-family="monospace" font-size="10">100%</text>
+</svg>

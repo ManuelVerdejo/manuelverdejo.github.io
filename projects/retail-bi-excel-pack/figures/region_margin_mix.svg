@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 310" role="img" aria-label="Ingresos y presupuesto por región">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="28" y="28" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="14" font-weight="700">Ingresos Reales vs. Presupuesto y Margen por Región</text>
+<text x="98" y="74.6" text-anchor="end" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">Madrid</text>
+<rect x="110" y="55.2" width="508.7" height="15.4" rx="2" fill="#0f172a"/>
+<rect x="110" y="74.6" width="480.9" height="15.4" rx="2" fill="#94a3b8"/>
+<text x="626.7" y="74.6" fill="#334155" font-family="monospace" font-size="10">+5.8% · Mg 25.2%</text>
+<text x="98" y="119.8" text-anchor="end" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">Cataluna</text>
+<rect x="110" y="100.4" width="481.0" height="15.4" rx="2" fill="#0f172a"/>
+<rect x="110" y="119.8" width="476.2" height="15.4" rx="2" fill="#94a3b8"/>
+<text x="599.0" y="119.8" fill="#334155" font-family="monospace" font-size="10">+1.0% · Mg 25.2%</text>
+<text x="98" y="165.0" text-anchor="end" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">Andalucia</text>
+<rect x="110" y="145.6" width="433.2" height="15.4" rx="2" fill="#0f172a"/>
+<rect x="110" y="165.0" width="433.1" height="15.4" rx="2" fill="#94a3b8"/>
+<text x="551.2" y="165.0" fill="#334155" font-family="monospace" font-size="10">+0.0% · Mg 25.2%</text>
+<text x="98" y="210.2" text-anchor="end" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">Levante</text>
+<rect x="110" y="190.8" width="381.9" height="15.4" rx="2" fill="#0f172a"/>
+<rect x="110" y="210.2" width="407.8" height="15.4" rx="2" fill="#94a3b8"/>
+<text x="525.8" y="210.2" fill="#334155" font-family="monospace" font-size="10">-6.3% · Mg 24.9%</text>
+<text x="98" y="255.4" text-anchor="end" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">Norte</text>
+<rect x="110" y="236.0" width="312.4" height="15.4" rx="2" fill="#0f172a"/>
+<rect x="110" y="255.4" width="311.9" height="15.4" rx="2" fill="#94a3b8"/>
+<text x="430.4" y="255.4" fill="#334155" font-family="monospace" font-size="10">+0.1% · Mg 24.8%</text>
+</svg>

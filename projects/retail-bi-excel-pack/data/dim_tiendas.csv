@@ -1,0 +1,13 @@
+store_id,region,store_name,format
+ST-01,Madrid,Madrid 1,Flagship
+ST-02,Madrid,Madrid 2,Estándar
+ST-03,Madrid,Madrid 3,Estándar
+ST-04,Cataluna,Cataluna 1,Flagship
+ST-05,Cataluna,Cataluna 2,Estándar
+ST-06,Cataluna,Cataluna 3,Estándar
+ST-07,Andalucia,Andalucia 1,Flagship
+ST-08,Andalucia,Andalucia 2,Estándar
+ST-09,Levante,Levante 1,Flagship
+ST-10,Levante,Levante 2,Estándar
+ST-11,Norte,Norte 1,Flagship
+ST-12,Norte,Norte 2,Estándar

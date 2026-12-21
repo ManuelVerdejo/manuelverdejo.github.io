@@ -1,0 +1,6 @@
+acquisition_channel,customers_acquired,total_spend_eur,total_revenue_eur,total_gross_profit_eur,cac_eur,ltv_gross_profit_eur,ltv_to_cac_ratio,payback_months,avg_monthly_churn_pct
+Referral,197,48475.02,238243.96,170392.29,246.07,5011.83,20.37,2.8,1.78
+Organic,282,51636.76,261159.59,188030.88,183.11,2409.73,13.16,2.5,3.06
+Partner,113,43749.59,141145.63,100842.55,387.16,4811.74,12.43,4.4,1.84
+LinkedIn,139,73123.58,160866.21,114890.89,526.07,3381.27,6.43,6.0,2.58
+Paid Search,229,140241.86,164152.73,119241.16,612.41,1325.01,2.16,9.1,5.07

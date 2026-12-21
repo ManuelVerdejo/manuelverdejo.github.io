@@ -1,0 +1,961 @@
+customer_id,email,signup_date,acquisition_channel,country,plan_tier,default_currency
+1,Customer.0001@RetailDemo.local,2024-07-21,Referral,DE,Growth,EUR
+2,Customer.0002@RetailDemo.local,2025-08-01,Paid Search,FR,Starter,EUR
+3,Customer.0003@RetailDemo.local,2024-04-12,Paid Search,FR,Growth,EUR
+4,Customer.0004@RetailDemo.local,2025-06-18,LinkedIn,FR,Growth,EUR
+5,Customer.0005@RetailDemo.local,2024-02-10,Organic,PT,Scale,EUR
+6,Customer.0006@RetailDemo.local,2024-08-12,Organic,ES,Starter,EUR
+7,Customer.0007@RetailDemo.local,2025-06-04,Referral,DE,Growth,EUR
+8,Customer.0008@RetailDemo.local,2025-09-15,Organic,ES,Starter,EUR
+9,  CUSTOMER.0009@RETAILDEMO.LOCAL  ,2025-07-19,Organic,FR,Starter,EUR
+10,Customer.0010@RetailDemo.local,2025-07-13,Paid Search,PT,Starter,EUR
+11,Customer.0011@RetailDemo.local,2025-05-16, organic ,ES,Scale,EUR
+12,Customer.0012@RetailDemo.local,2025-11-10,Referral,ES,Scale,EUR
+13,Customer.0013@RetailDemo.local,2025-08-07,Paid Search,ES,Starter,EUR
+14,Customer.0014@RetailDemo.local,2025-11-19,Paid Search,ES,Starter,EUR
+15,Customer.0015@RetailDemo.local,2025-04-15,Referral,DE,Growth,EUR
+16,Customer.0016@RetailDemo.local,2025-01-05,LinkedIn,FR,Growth,EUR
+17,Customer.0017@RetailDemo.local,2024-03-20,ORGANIC,PT,Starter,EUR
+18,  CUSTOMER.0018@RETAILDEMO.LOCAL  ,2024-05-11,Organic,FR,Starter,EUR
+19,Customer.0019@RetailDemo.local,2025-11-26,Paid Search,FR,Starter,EUR
+20,Customer.0020@RetailDemo.local,2025-12-16,Paid Search,UK,Starter,GBP
+21,Customer.0021@RetailDemo.local,2025-02-18,Partner,FR,Growth,EUR
+22,Customer.0022@RetailDemo.local,2024-09-13, paid search ,FR,Starter,EUR
+23,Customer.0023@RetailDemo.local,2024-01-10,Partner,,Growth,EUR
+24,Customer.0024@RetailDemo.local,2024-04-22,LinkedIn,ES,Growth,EUR
+25,Customer.0025@RetailDemo.local,2025-07-25,Organic,US,Starter,USD
+26,Customer.0026@RetailDemo.local,2024-02-20,LinkedIn,ES,Scale,EUR
+27,  CUSTOMER.0027@RETAILDEMO.LOCAL  ,2025-09-26,Partner,ES,Growth,EUR
+28,Customer.0028@RetailDemo.local,2024-09-09,Partner,ES,Starter,EUR
+29,Customer.0029@RetailDemo.local,2025-01-26,Partner,DE,Scale,EUR
+30,Customer.0030@RetailDemo.local,2025-11-26,Paid Search,ES,Growth,EUR
+31,Customer.0031@RetailDemo.local,2025-06-11,Organic,DE,Starter,EUR
+32,Customer.0032@RetailDemo.local,2025-11-10,Organic,ES,Growth,EUR
+33,Customer.0033@RetailDemo.local,2024-06-20, linkedin ,UK,Starter,GBP
+34,Customer.0034@RetailDemo.local,2024-10-05,REFERRAL,US,Growth,USD
+35,Customer.0035@RetailDemo.local,2024-05-25,Organic,ES,Growth,EUR
+36,  CUSTOMER.0036@RETAILDEMO.LOCAL  ,2024-05-01,Paid Search,DE,Growth,EUR
+37,Customer.0037@RetailDemo.local,2024-07-23,Referral,DE,Starter,EUR
+38,Customer.0038@RetailDemo.local,2024-05-21,Partner,PT,Growth,EUR
+39,Customer.0039@RetailDemo.local,2025-02-14,Partner,ES,Scale,EUR
+40,Customer.0040@RetailDemo.local,2024-01-18,LinkedIn,FR,Starter,EUR
+41,Customer.0041@RetailDemo.local,2024-05-20,Partner,FR,Scale,EUR
+42,Customer.0042@RetailDemo.local,2025-09-11,Paid Search,UK,Starter,GBP
+43,Customer.0043@RetailDemo.local,2024-04-08,Referral,ES,Growth,EUR
+44,Customer.0044@RetailDemo.local,2025-05-22, referral ,FR,Growth,EUR
+45,  CUSTOMER.0045@RETAILDEMO.LOCAL  ,2024-12-25,LinkedIn,UK,Growth,GBP
+46,Customer.0046@RetailDemo.local,2024-08-12,Organic,,Growth,EUR
+47,Customer.0047@RetailDemo.local,2024-04-23,LinkedIn,ES,Scale,EUR
+48,Customer.0048@RetailDemo.local,2024-10-02,Organic,US,Starter,USD
+49,Customer.0049@RetailDemo.local,2024-09-16,Organic,ES,Starter,EUR
+50,Customer.0050@RetailDemo.local,2024-06-04,Organic,FR,Growth,EUR
+51,Customer.0051@RetailDemo.local,2024-12-22,PAID SEARCH,UK,Scale,GBP
+52,Customer.0052@RetailDemo.local,2024-02-09,Organic,ES,Starter,EUR
+53,Customer.0053@RetailDemo.local,2025-04-25,Organic,ES,Growth,EUR
+54,  CUSTOMER.0054@RETAILDEMO.LOCAL  ,2024-04-11,Referral,ES,Scale,EUR
+55,Customer.0055@RetailDemo.local,2024-04-22, partner ,US,Scale,USD
+56,Customer.0056@RetailDemo.local,2025-08-22,LinkedIn,UK,Starter,GBP
+57,Customer.0057@RetailDemo.local,2025-03-09,Referral,PT,Growth,EUR
+58,Customer.0058@RetailDemo.local,2025-06-14,Organic,ES,Starter,EUR
+59,Customer.0059@RetailDemo.local,2025-01-16,Paid Search,ES,Starter,EUR
+60,Customer.0060@RetailDemo.local,2024-12-07,Referral,ES,Scale,EUR
+61,Customer.0061@RetailDemo.local,2025-11-23,Paid Search,FR,Scale,EUR
+62,Customer.0062@RetailDemo.local,2025-06-13,Referral,FR,Growth,EUR
+63,  CUSTOMER.0063@RETAILDEMO.LOCAL  ,2024-09-05,Organic,DE,Scale,EUR
+64,Customer.0064@RetailDemo.local,2024-05-20,LinkedIn,ES,Growth,EUR
+65,Customer.0065@RetailDemo.local,2024-03-14,Organic,US,Growth,USD
+66,Customer.0066@RetailDemo.local,2025-05-25, referral ,UK,Scale,GBP
+67,Customer.0067@RetailDemo.local,2024-09-19,Organic,FR,Starter,EUR
+68,Customer.0068@RetailDemo.local,2025-04-16,LINKEDIN,PT,Growth,EUR
+69,Customer.0069@RetailDemo.local,2025-08-24,Paid Search,,Scale,EUR
+70,Customer.0070@RetailDemo.local,2024-05-21,Organic,ES,Growth,EUR
+71,Customer.0071@RetailDemo.local,2025-01-24,LinkedIn,ES,Scale,EUR
+72,  CUSTOMER.0072@RETAILDEMO.LOCAL  ,2025-08-21,Organic,ES,Starter,EUR
+73,Customer.0073@RetailDemo.local,2024-06-25,Partner,PT,Growth,EUR
+74,Customer.0074@RetailDemo.local,2025-07-04,LinkedIn,US,Scale,USD
+75,Customer.0075@RetailDemo.local,2025-02-04,Partner,DE,Scale,EUR
+76,Customer.0076@RetailDemo.local,2024-05-10,Referral,FR,Starter,EUR
+77,Customer.0077@RetailDemo.local,2025-05-01, organic ,PT,Growth,EUR
+78,Customer.0078@RetailDemo.local,2024-10-18,Paid Search,PT,Starter,EUR
+79,Customer.0079@RetailDemo.local,2025-11-20,Organic,US,Scale,USD
+80,Customer.0080@RetailDemo.local,2024-09-21,Referral,ES,Scale,EUR
+81,  CUSTOMER.0081@RETAILDEMO.LOCAL  ,2025-06-04,Organic,US,Starter,USD
+82,Customer.0082@RetailDemo.local,2024-08-17,Organic,UK,Starter,GBP
+83,Customer.0083@RetailDemo.local,2025-11-08,Organic,ES,Starter,EUR
+84,Customer.0084@RetailDemo.local,2025-05-18,Referral,ES,Scale,EUR
+85,Customer.0085@RetailDemo.local,2024-03-18,PARTNER,UK,Growth,GBP
+86,Customer.0086@RetailDemo.local,2025-10-21,Organic,ES,Starter,EUR
+87,Customer.0087@RetailDemo.local,2025-03-15,LinkedIn,UK,Starter,GBP
+88,Customer.0088@RetailDemo.local,2025-08-20, organic ,ES,Growth,EUR
+89,Customer.0089@RetailDemo.local,2025-12-20,Organic,FR,Starter,EUR
+90,  CUSTOMER.0090@RETAILDEMO.LOCAL  ,2025-10-16,Referral,ES,Starter,EUR
+91,Customer.0091@RetailDemo.local,2024-07-10,Paid Search,UK,Growth,GBP
+92,Customer.0092@RetailDemo.local,2025-04-26,Organic,,Starter,USD
+93,Customer.0093@RetailDemo.local,2025-04-14,LinkedIn,US,Starter,USD
+94,Customer.0094@RetailDemo.local,2025-03-19,Paid Search,PT,Starter,EUR
+95,Customer.0095@RetailDemo.local,2024-05-25,Paid Search,PT,Growth,EUR
+96,Customer.0096@RetailDemo.local,2025-06-08,Paid Search,PT,Starter,EUR
+97,Customer.0097@RetailDemo.local,2025-05-16,Organic,PT,Starter,EUR
+98,Customer.0098@RetailDemo.local,2024-08-09,LinkedIn,FR,Growth,EUR
+99,  CUSTOMER.0099@RETAILDEMO.LOCAL  ,2025-06-16, paid search ,UK,Growth,GBP
+100,Customer.0100@RetailDemo.local,2025-01-17,LinkedIn,ES,Growth,EUR
+101,Customer.0101@RetailDemo.local,2025-08-15,Partner,FR,Growth,EUR
+102,Customer.0102@RetailDemo.local,2025-09-24,PAID SEARCH,UK,Growth,GBP
+103,Customer.0103@RetailDemo.local,2024-04-02,Referral,ES,Starter,EUR
+104,Customer.0104@RetailDemo.local,2024-11-02,Organic,ES,Growth,EUR
+105,Customer.0105@RetailDemo.local,2024-01-12,Referral,ES,Starter,EUR
+106,Customer.0106@RetailDemo.local,2025-05-22,Organic,ES,Scale,EUR
+107,Customer.0107@RetailDemo.local,2025-12-12,Paid Search,DE,Growth,EUR
+108,  CUSTOMER.0108@RETAILDEMO.LOCAL  ,2024-12-21,LinkedIn,ES,Starter,EUR
+109,Customer.0109@RetailDemo.local,2025-03-13,Organic,UK,Scale,GBP
+110,Customer.0110@RetailDemo.local,2025-04-05, referral ,US,Starter,USD
+111,Customer.0111@RetailDemo.local,2025-01-22,Organic,DE,Starter,EUR
+112,Customer.0112@RetailDemo.local,2025-02-11,Organic,ES,Scale,EUR
+113,Customer.0113@RetailDemo.local,2024-02-17,Paid Search,PT,Growth,EUR
+114,Customer.0114@RetailDemo.local,2025-02-07,Organic,ES,Scale,EUR
+115,Customer.0115@RetailDemo.local,2025-06-15,LinkedIn,,Starter,GBP
+116,Customer.0116@RetailDemo.local,2024-11-17,LinkedIn,ES,Scale,EUR
+117,  CUSTOMER.0117@RETAILDEMO.LOCAL  ,2025-02-14,Referral,FR,Scale,EUR
+118,Customer.0118@RetailDemo.local,2025-05-20,Referral,ES,Growth,EUR
+119,Customer.0119@RetailDemo.local,2025-03-14,PAID SEARCH,US,Growth,USD
+120,Customer.0120@RetailDemo.local,2024-06-03,Paid Search,ES,Starter,EUR
+121,Customer.0121@RetailDemo.local,2025-11-18, paid search ,FR,Starter,EUR
+122,Customer.0122@RetailDemo.local,2024-09-12,Referral,FR,Scale,EUR
+123,Customer.0123@RetailDemo.local,2025-05-23,Referral,US,Growth,USD
+124,Customer.0124@RetailDemo.local,2025-12-13,Referral,UK,Starter,GBP
+125,Customer.0125@RetailDemo.local,2025-08-22,LinkedIn,DE,Scale,EUR
+126,  CUSTOMER.0126@RETAILDEMO.LOCAL  ,2025-12-12,Paid Search,DE,Growth,EUR
+127,Customer.0127@RetailDemo.local,2024-11-01,Organic,UK,Growth,GBP
+128,Customer.0128@RetailDemo.local,2025-12-04,Paid Search,US,Starter,USD
+129,Customer.0129@RetailDemo.local,2025-09-17,LinkedIn,UK,Scale,GBP
+130,Customer.0130@RetailDemo.local,2025-09-03,Organic,ES,Starter,EUR
+131,Customer.0131@RetailDemo.local,2024-04-25,Referral,UK,Scale,GBP
+132,Customer.0132@RetailDemo.local,2025-08-18, referral ,ES,Starter,EUR
+133,Customer.0133@RetailDemo.local,2025-05-07,Organic,FR,Growth,EUR
+134,Customer.0134@RetailDemo.local,2024-02-23,Paid Search,US,Growth,USD
+135,  CUSTOMER.0135@RETAILDEMO.LOCAL  ,2024-08-11,Paid Search,UK,Starter,GBP
+136,Customer.0136@RetailDemo.local,2025-05-23,PAID SEARCH,ES,Scale,EUR
+137,Customer.0137@RetailDemo.local,2024-07-18,Paid Search,DE,Growth,EUR
+138,Customer.0138@RetailDemo.local,2025-12-03,Paid Search,,Starter,EUR
+139,Customer.0139@RetailDemo.local,2025-04-05,Referral,FR,Growth,EUR
+140,Customer.0140@RetailDemo.local,2025-11-26,Paid Search,ES,Starter,EUR
+141,Customer.0141@RetailDemo.local,2024-03-10,Organic,PT,Growth,EUR
+142,Customer.0142@RetailDemo.local,2024-11-06,Paid Search,US,Growth,USD
+143,Customer.0143@RetailDemo.local,2025-04-26, partner ,ES,Growth,EUR
+144,  CUSTOMER.0144@RETAILDEMO.LOCAL  ,2025-11-08,LinkedIn,DE,Growth,EUR
+145,Customer.0145@RetailDemo.local,2025-06-01,Organic,ES,Starter,EUR
+146,Customer.0146@RetailDemo.local,2025-10-08,Paid Search,FR,Growth,EUR
+147,Customer.0147@RetailDemo.local,2025-09-17,Paid Search,US,Growth,USD
+148,Customer.0148@RetailDemo.local,2025-09-12,Partner,UK,Starter,GBP
+149,Customer.0149@RetailDemo.local,2025-04-09,LinkedIn,US,Growth,USD
+150,Customer.0150@RetailDemo.local,2025-01-03,Organic,US,Starter,USD
+151,Customer.0151@RetailDemo.local,2024-02-02,Organic,PT,Growth,EUR
+152,Customer.0152@RetailDemo.local,2024-10-07,Organic,ES,Starter,EUR
+153,  CUSTOMER.0153@RETAILDEMO.LOCAL  ,2024-03-24,ORGANIC,ES,Starter,EUR
+154,Customer.0154@RetailDemo.local,2025-01-19, organic ,ES,Scale,EUR
+155,Customer.0155@RetailDemo.local,2024-01-03,Paid Search,ES,Starter,EUR
+156,Customer.0156@RetailDemo.local,2025-08-14,Referral,ES,Growth,EUR
+157,Customer.0157@RetailDemo.local,2024-08-24,Referral,ES,Growth,EUR
+158,Customer.0158@RetailDemo.local,2025-11-13,Organic,PT,Growth,EUR
+159,Customer.0159@RetailDemo.local,2024-06-16,Organic,US,Starter,USD
+160,Customer.0160@RetailDemo.local,2024-07-02,Organic,ES,Growth,EUR
+161,Customer.0161@RetailDemo.local,2024-08-03,LinkedIn,,Starter,GBP
+162,  CUSTOMER.0162@RETAILDEMO.LOCAL  ,2025-10-15,LinkedIn,ES,Scale,EUR
+163,Customer.0163@RetailDemo.local,2025-10-08,Partner,PT,Growth,EUR
+164,Customer.0164@RetailDemo.local,2025-12-07,Paid Search,UK,Starter,GBP
+165,Customer.0165@RetailDemo.local,2025-09-03, organic ,PT,Starter,EUR
+166,Customer.0166@RetailDemo.local,2024-03-16,Organic,ES,Starter,EUR
+167,Customer.0167@RetailDemo.local,2024-06-18,Referral,DE,Growth,EUR
+168,Customer.0168@RetailDemo.local,2025-11-19,LinkedIn,ES,Starter,EUR
+169,Customer.0169@RetailDemo.local,2025-07-02,Paid Search,US,Starter,USD
+170,Customer.0170@RetailDemo.local,2024-01-05,PARTNER,FR,Starter,EUR
+171,  CUSTOMER.0171@RETAILDEMO.LOCAL  ,2025-11-03,LinkedIn,FR,Starter,EUR
+172,Customer.0172@RetailDemo.local,2024-02-23,LinkedIn,ES,Growth,EUR
+173,Customer.0173@RetailDemo.local,2025-10-05,LinkedIn,ES,Scale,EUR
+174,Customer.0174@RetailDemo.local,2024-09-01,LinkedIn,FR,Growth,EUR
+175,Customer.0175@RetailDemo.local,2025-06-14,LinkedIn,DE,Scale,EUR
+176,Customer.0176@RetailDemo.local,2025-01-19, paid search ,ES,Growth,EUR
+177,Customer.0177@RetailDemo.local,2025-03-12,Organic,US,Starter,USD
+178,Customer.0178@RetailDemo.local,2025-07-11,Organic,US,Starter,USD
+179,Customer.0179@RetailDemo.local,2024-07-24,Partner,ES,Growth,EUR
+180,  CUSTOMER.0180@RETAILDEMO.LOCAL  ,2025-08-23,Referral,ES,Growth,EUR
+181,Customer.0181@RetailDemo.local,2025-08-17,Referral,FR,Starter,EUR
+182,Customer.0182@RetailDemo.local,2025-11-20,Referral,UK,Starter,GBP
+183,Customer.0183@RetailDemo.local,2024-07-12,Organic,US,Starter,USD
+184,Customer.0184@RetailDemo.local,2025-07-20,Partner,,Growth,EUR
+185,Customer.0185@RetailDemo.local,2025-05-15,Paid Search,FR,Scale,EUR
+186,Customer.0186@RetailDemo.local,2025-02-16,Organic,ES,Starter,EUR
+187,Customer.0187@RetailDemo.local,2024-05-09, referral ,ES,Scale,EUR
+188,Customer.0188@RetailDemo.local,2024-08-05,Organic,DE,Scale,EUR
+189,  CUSTOMER.0189@RETAILDEMO.LOCAL  ,2024-09-13,Organic,FR,Starter,EUR
+190,Customer.0190@RetailDemo.local,2024-09-06,Organic,PT,Scale,EUR
+191,Customer.0191@RetailDemo.local,2025-06-18,Organic,ES,Starter,EUR
+192,Customer.0192@RetailDemo.local,2025-08-13,Referral,US,Scale,USD
+193,Customer.0193@RetailDemo.local,2025-12-10,Organic,ES,Starter,EUR
+194,Customer.0194@RetailDemo.local,2025-04-25,Organic,UK,Growth,GBP
+195,Customer.0195@RetailDemo.local,2025-04-14,Organic,ES,Scale,EUR
+196,Customer.0196@RetailDemo.local,2025-04-05,Referral,ES,Growth,EUR
+197,Customer.0197@RetailDemo.local,2024-12-03,Referral,ES,Scale,EUR
+198,  CUSTOMER.0198@RETAILDEMO.LOCAL  ,2024-05-20, partner ,ES,Starter,EUR
+199,Customer.0199@RetailDemo.local,2025-10-17,Paid Search,PT,Starter,EUR
+200,Customer.0200@RetailDemo.local,2025-07-05,Referral,UK,Growth,GBP
+201,Customer.0201@RetailDemo.local,2025-03-19,Organic,ES,Scale,EUR
+202,Customer.0202@RetailDemo.local,2025-10-07,Referral,FR,Growth,EUR
+203,Customer.0203@RetailDemo.local,2025-03-11,Paid Search,ES,Starter,EUR
+204,Customer.0204@RetailDemo.local,2025-12-14,PAID SEARCH,US,Starter,USD
+205,Customer.0205@RetailDemo.local,2025-04-25,Organic,ES,Starter,EUR
+206,Customer.0206@RetailDemo.local,2025-11-06,Paid Search,FR,Starter,EUR
+207,  CUSTOMER.0207@RETAILDEMO.LOCAL  ,2024-12-14,Organic,,Growth,USD
+208,Customer.0208@RetailDemo.local,2025-08-14,Paid Search,ES,Scale,EUR
+209,Customer.0209@RetailDemo.local,2024-11-15, paid search ,UK,Growth,GBP
+210,Customer.0210@RetailDemo.local,2025-08-02,Referral,ES,Scale,EUR
+211,Customer.0211@RetailDemo.local,2025-01-08,Organic,US,Starter,USD
+212,Customer.0212@RetailDemo.local,2024-03-17,Paid Search,ES,Starter,EUR
+213,Customer.0213@RetailDemo.local,2025-05-13,Partner,ES,Growth,EUR
+214,Customer.0214@RetailDemo.local,2025-02-11,LinkedIn,FR,Growth,EUR
+215,Customer.0215@RetailDemo.local,2025-12-14,Organic,DE,Scale,EUR
+216,  CUSTOMER.0216@RETAILDEMO.LOCAL  ,2024-02-09,Paid Search,US,Growth,USD
+217,Customer.0217@RetailDemo.local,2025-12-12,LinkedIn,ES,Scale,EUR
+218,Customer.0218@RetailDemo.local,2024-11-14,Referral,PT,Growth,EUR
+219,Customer.0219@RetailDemo.local,2025-07-16,Partner,PT,Growth,EUR
+220,Customer.0220@RetailDemo.local,2024-11-14, paid search ,PT,Starter,EUR
+221,Customer.0221@RetailDemo.local,2024-04-09,LINKEDIN,DE,Starter,EUR
+222,Customer.0222@RetailDemo.local,2024-10-18,Organic,UK,Scale,GBP
+223,Customer.0223@RetailDemo.local,2024-08-24,Organic,ES,Starter,EUR
+224,Customer.0224@RetailDemo.local,2024-09-18,LinkedIn,US,Starter,USD
+225,  CUSTOMER.0225@RETAILDEMO.LOCAL  ,2025-04-15,Partner,FR,Starter,EUR
+226,Customer.0226@RetailDemo.local,2025-05-19,Paid Search,US,Starter,USD
+227,Customer.0227@RetailDemo.local,2025-07-15,Paid Search,UK,Growth,GBP
+228,Customer.0228@RetailDemo.local,2025-01-01,Partner,UK,Growth,GBP
+229,Customer.0229@RetailDemo.local,2025-04-19,LinkedIn,ES,Starter,EUR
+230,Customer.0230@RetailDemo.local,2025-11-13,Partner,,Scale,GBP
+231,Customer.0231@RetailDemo.local,2025-08-26, referral ,PT,Growth,EUR
+232,Customer.0232@RetailDemo.local,2024-08-20,LinkedIn,ES,Starter,EUR
+233,Customer.0233@RetailDemo.local,2025-05-10,Organic,UK,Scale,GBP
+234,  CUSTOMER.0234@RETAILDEMO.LOCAL  ,2024-06-11,Organic,ES,Growth,EUR
+235,Customer.0235@RetailDemo.local,2025-10-07,Referral,ES,Growth,EUR
+236,Customer.0236@RetailDemo.local,2025-12-04,Organic,ES,Starter,EUR
+237,Customer.0237@RetailDemo.local,2025-05-23,Partner,ES,Starter,EUR
+238,Customer.0238@RetailDemo.local,2025-09-25,ORGANIC,US,Growth,USD
+239,Customer.0239@RetailDemo.local,2024-04-19,Organic,PT,Growth,EUR
+240,Customer.0240@RetailDemo.local,2025-03-22,Referral,DE,Scale,EUR
+241,Customer.0241@RetailDemo.local,2025-12-01,Organic,DE,Scale,EUR
+242,Customer.0242@RetailDemo.local,2024-10-14, paid search ,PT,Starter,EUR
+243,  CUSTOMER.0243@RETAILDEMO.LOCAL  ,2025-06-20,Referral,UK,Scale,GBP
+244,Customer.0244@RetailDemo.local,2025-01-10,Paid Search,DE,Growth,EUR
+245,Customer.0245@RetailDemo.local,2025-02-06,Organic,UK,Starter,GBP
+246,Customer.0246@RetailDemo.local,2024-06-24,LinkedIn,ES,Starter,EUR
+247,Customer.0247@RetailDemo.local,2024-01-03,Referral,ES,Growth,EUR
+248,Customer.0248@RetailDemo.local,2025-09-12,Organic,ES,Scale,EUR
+249,Customer.0249@RetailDemo.local,2025-09-15,Referral,ES,Growth,EUR
+250,Customer.0250@RetailDemo.local,2025-08-15,Organic,DE,Growth,EUR
+251,Customer.0251@RetailDemo.local,2025-08-19,Paid Search,ES,Starter,EUR
+252,  CUSTOMER.0252@RETAILDEMO.LOCAL  ,2025-08-13,Organic,ES,Starter,EUR
+253,Customer.0253@RetailDemo.local,2024-06-02, paid search ,,Starter,USD
+254,Customer.0254@RetailDemo.local,2025-06-22,Paid Search,PT,Scale,EUR
+255,Customer.0255@RetailDemo.local,2025-12-25,ORGANIC,ES,Growth,EUR
+256,Customer.0256@RetailDemo.local,2024-09-23,Referral,FR,Growth,EUR
+257,Customer.0257@RetailDemo.local,2025-09-10,Organic,ES,Growth,EUR
+258,Customer.0258@RetailDemo.local,2025-02-19,Organic,PT,Growth,EUR
+259,Customer.0259@RetailDemo.local,2025-09-10,Paid Search,ES,Growth,EUR
+260,Customer.0260@RetailDemo.local,2024-10-15,LinkedIn,DE,Starter,EUR
+261,  CUSTOMER.0261@RETAILDEMO.LOCAL  ,2024-01-01,Partner,DE,Starter,EUR
+262,Customer.0262@RetailDemo.local,2025-11-06,Paid Search,PT,Scale,EUR
+263,Customer.0263@RetailDemo.local,2024-03-09,LinkedIn,ES,Growth,EUR
+264,Customer.0264@RetailDemo.local,2024-07-06, organic ,ES,Starter,EUR
+265,Customer.0265@RetailDemo.local,2024-06-03,Referral,ES,Growth,EUR
+266,Customer.0266@RetailDemo.local,2024-02-04,Paid Search,ES,Growth,EUR
+267,Customer.0267@RetailDemo.local,2024-07-21,Partner,ES,Starter,EUR
+268,Customer.0268@RetailDemo.local,2024-04-24,LinkedIn,ES,Scale,EUR
+269,Customer.0269@RetailDemo.local,2025-08-03,LinkedIn,US,Starter,USD
+270,  CUSTOMER.0270@RETAILDEMO.LOCAL  ,2024-12-22,Paid Search,US,Growth,USD
+271,Customer.0271@RetailDemo.local,2025-09-25,Partner,PT,Growth,EUR
+272,Customer.0272@RetailDemo.local,2025-12-05,PAID SEARCH,PT,Growth,EUR
+273,Customer.0273@RetailDemo.local,2024-05-18,Organic,ES,Scale,EUR
+274,Customer.0274@RetailDemo.local,2025-05-09,Paid Search,PT,Starter,EUR
+275,Customer.0275@RetailDemo.local,2025-06-10, partner ,PT,Growth,EUR
+276,Customer.0276@RetailDemo.local,2025-02-25,LinkedIn,,Growth,EUR
+277,Customer.0277@RetailDemo.local,2025-04-10,Paid Search,ES,Starter,EUR
+278,Customer.0278@RetailDemo.local,2024-06-09,Referral,PT,Starter,EUR
+279,  CUSTOMER.0279@RETAILDEMO.LOCAL  ,2025-04-20,Organic,UK,Scale,GBP
+280,Customer.0280@RetailDemo.local,2025-05-20,LinkedIn,ES,Scale,EUR
+281,Customer.0281@RetailDemo.local,2024-12-03,LinkedIn,ES,Starter,EUR
+282,Customer.0282@RetailDemo.local,2025-06-25,LinkedIn,ES,Scale,EUR
+283,Customer.0283@RetailDemo.local,2025-10-07,Paid Search,ES,Growth,EUR
+284,Customer.0284@RetailDemo.local,2024-11-13,Referral,ES,Growth,EUR
+285,Customer.0285@RetailDemo.local,2024-09-18,Referral,PT,Growth,EUR
+286,Customer.0286@RetailDemo.local,2025-12-05, partner ,UK,Starter,GBP
+287,Customer.0287@RetailDemo.local,2025-05-26,Paid Search,ES,Growth,EUR
+288,  CUSTOMER.0288@RETAILDEMO.LOCAL  ,2025-02-23,LinkedIn,US,Growth,USD
+289,Customer.0289@RetailDemo.local,2025-01-25,PAID SEARCH,ES,Growth,EUR
+290,Customer.0290@RetailDemo.local,2025-10-10,Paid Search,ES,Scale,EUR
+291,Customer.0291@RetailDemo.local,2024-01-25,Paid Search,DE,Starter,EUR
+292,Customer.0292@RetailDemo.local,2025-06-14,Paid Search,FR,Starter,EUR
+293,Customer.0293@RetailDemo.local,2025-02-25,Organic,ES,Starter,EUR
+294,Customer.0294@RetailDemo.local,2024-11-14,Organic,US,Starter,USD
+295,Customer.0295@RetailDemo.local,2025-09-11,Organic,DE,Scale,EUR
+296,Customer.0296@RetailDemo.local,2025-06-26,Paid Search,PT,Starter,EUR
+297,  CUSTOMER.0297@RETAILDEMO.LOCAL  ,2025-03-10, partner ,ES,Growth,EUR
+298,Customer.0298@RetailDemo.local,2024-10-26,Partner,ES,Scale,EUR
+299,Customer.0299@RetailDemo.local,2025-10-24,Organic,,Starter,GBP
+300,Customer.0300@RetailDemo.local,2025-03-04,Partner,FR,Growth,EUR
+301,Customer.0301@RetailDemo.local,2025-01-26,Partner,ES,Starter,EUR
+302,Customer.0302@RetailDemo.local,2024-09-02,Partner,ES,Scale,EUR
+303,Customer.0303@RetailDemo.local,2025-07-15,Partner,UK,Scale,GBP
+304,Customer.0304@RetailDemo.local,2024-05-22,Referral,FR,Growth,EUR
+305,Customer.0305@RetailDemo.local,2025-11-06,Referral,PT,Growth,EUR
+306,  CUSTOMER.0306@RETAILDEMO.LOCAL  ,2024-12-26,PAID SEARCH,PT,Starter,EUR
+307,Customer.0307@RetailDemo.local,2024-03-15,Paid Search,US,Growth,USD
+308,Customer.0308@RetailDemo.local,2024-02-21, organic ,ES,Scale,EUR
+309,Customer.0309@RetailDemo.local,2024-08-10,Partner,US,Starter,USD
+310,Customer.0310@RetailDemo.local,2024-02-14,Organic,ES,Starter,EUR
+311,Customer.0311@RetailDemo.local,2025-04-10,LinkedIn,FR,Starter,EUR
+312,Customer.0312@RetailDemo.local,2025-09-24,LinkedIn,UK,Scale,GBP
+313,Customer.0313@RetailDemo.local,2024-11-03,Organic,PT,Scale,EUR
+314,Customer.0314@RetailDemo.local,2024-12-03,Referral,FR,Starter,EUR
+315,  CUSTOMER.0315@RETAILDEMO.LOCAL  ,2024-10-05,LinkedIn,PT,Starter,EUR
+316,Customer.0316@RetailDemo.local,2025-07-17,Organic,US,Starter,USD
+317,Customer.0317@RetailDemo.local,2024-04-16,Paid Search,FR,Starter,EUR
+318,Customer.0318@RetailDemo.local,2025-12-13,Paid Search,PT,Starter,EUR
+319,Customer.0319@RetailDemo.local,2024-03-20, organic ,FR,Starter,EUR
+320,Customer.0320@RetailDemo.local,2025-12-16,Paid Search,US,Starter,USD
+321,Customer.0321@RetailDemo.local,2024-03-21,LinkedIn,UK,Growth,GBP
+322,Customer.0322@RetailDemo.local,2025-06-22,Referral,,Growth,EUR
+323,Customer.0323@RetailDemo.local,2025-06-21,PARTNER,ES,Growth,EUR
+324,  CUSTOMER.0324@RETAILDEMO.LOCAL  ,2025-09-18,Paid Search,DE,Starter,EUR
+325,Customer.0325@RetailDemo.local,2024-07-16,Organic,ES,Growth,EUR
+326,Customer.0326@RetailDemo.local,2025-08-20,Partner,ES,Starter,EUR
+327,Customer.0327@RetailDemo.local,2025-12-21,Organic,ES,Growth,EUR
+328,Customer.0328@RetailDemo.local,2025-10-05,Referral,DE,Starter,EUR
+329,Customer.0329@RetailDemo.local,2024-11-21,Organic,ES,Starter,EUR
+330,Customer.0330@RetailDemo.local,2024-05-13, linkedin ,DE,Starter,EUR
+331,Customer.0331@RetailDemo.local,2025-02-07,Referral,UK,Growth,GBP
+332,Customer.0332@RetailDemo.local,2025-09-21,Organic,ES,Starter,EUR
+333,  CUSTOMER.0333@RETAILDEMO.LOCAL  ,2025-02-09,Organic,DE,Starter,EUR
+334,Customer.0334@RetailDemo.local,2024-09-11,Organic,PT,Starter,EUR
+335,Customer.0335@RetailDemo.local,2024-12-24,Referral,US,Growth,USD
+336,Customer.0336@RetailDemo.local,2025-06-07,Referral,US,Growth,USD
+337,Customer.0337@RetailDemo.local,2025-11-22,Referral,PT,Starter,EUR
+338,Customer.0338@RetailDemo.local,2024-01-24,Paid Search,PT,Starter,EUR
+339,Customer.0339@RetailDemo.local,2025-04-20,Referral,ES,Starter,EUR
+340,Customer.0340@RetailDemo.local,2025-09-15,REFERRAL,US,Scale,USD
+341,Customer.0341@RetailDemo.local,2025-11-05, paid search ,ES,Growth,EUR
+342,  CUSTOMER.0342@RETAILDEMO.LOCAL  ,2025-11-09,Paid Search,FR,Starter,EUR
+343,Customer.0343@RetailDemo.local,2024-06-06,Organic,US,Starter,USD
+344,Customer.0344@RetailDemo.local,2025-09-06,Referral,ES,Starter,EUR
+345,Customer.0345@RetailDemo.local,2025-09-26,Partner,,Growth,EUR
+346,Customer.0346@RetailDemo.local,2025-09-07,Organic,ES,Scale,EUR
+347,Customer.0347@RetailDemo.local,2024-09-01,Paid Search,ES,Growth,EUR
+348,Customer.0348@RetailDemo.local,2025-08-12,Paid Search,UK,Starter,GBP
+349,Customer.0349@RetailDemo.local,2024-01-15,Partner,ES,Starter,EUR
+350,Customer.0350@RetailDemo.local,2025-03-15,Referral,ES,Growth,EUR
+351,  CUSTOMER.0351@RETAILDEMO.LOCAL  ,2025-08-05,Organic,ES,Starter,EUR
+352,Customer.0352@RetailDemo.local,2025-02-10, referral ,DE,Growth,EUR
+353,Customer.0353@RetailDemo.local,2025-12-05,Paid Search,US,Starter,USD
+354,Customer.0354@RetailDemo.local,2025-07-11,Referral,ES,Growth,EUR
+355,Customer.0355@RetailDemo.local,2024-07-05,Paid Search,ES,Growth,EUR
+356,Customer.0356@RetailDemo.local,2025-11-05,Referral,ES,Starter,EUR
+357,Customer.0357@RetailDemo.local,2024-09-08,PARTNER,PT,Starter,EUR
+358,Customer.0358@RetailDemo.local,2025-10-04,Paid Search,ES,Starter,EUR
+359,Customer.0359@RetailDemo.local,2025-06-12,Organic,US,Scale,USD
+360,  CUSTOMER.0360@RETAILDEMO.LOCAL  ,2025-10-21,Organic,ES,Scale,EUR
+361,Customer.0361@RetailDemo.local,2024-10-03,Referral,ES,Scale,EUR
+362,Customer.0362@RetailDemo.local,2025-11-17,Referral,PT,Scale,EUR
+363,Customer.0363@RetailDemo.local,2025-03-26, referral ,DE,Starter,EUR
+364,Customer.0364@RetailDemo.local,2024-05-20,Organic,FR,Growth,EUR
+365,Customer.0365@RetailDemo.local,2025-04-23,Referral,US,Starter,USD
+366,Customer.0366@RetailDemo.local,2025-08-11,LinkedIn,FR,Starter,EUR
+367,Customer.0367@RetailDemo.local,2025-09-12,Referral,US,Scale,USD
+368,Customer.0368@RetailDemo.local,2024-11-25,LinkedIn,,Scale,EUR
+369,  CUSTOMER.0369@RETAILDEMO.LOCAL  ,2024-04-16,Referral,ES,Scale,EUR
+370,Customer.0370@RetailDemo.local,2024-12-11,Partner,US,Growth,USD
+371,Customer.0371@RetailDemo.local,2025-08-06,LinkedIn,DE,Scale,EUR
+372,Customer.0372@RetailDemo.local,2024-01-09,Organic,DE,Growth,EUR
+373,Customer.0373@RetailDemo.local,2025-03-13,Paid Search,UK,Starter,GBP
+374,Customer.0374@RetailDemo.local,2024-12-02, partner ,ES,Scale,EUR
+375,Customer.0375@RetailDemo.local,2024-09-14,Referral,US,Starter,USD
+376,Customer.0376@RetailDemo.local,2025-03-23,Referral,ES,Starter,EUR
+377,Customer.0377@RetailDemo.local,2024-02-09,Referral,FR,Scale,EUR
+378,  CUSTOMER.0378@RETAILDEMO.LOCAL  ,2025-03-25,Paid Search,PT,Growth,EUR
+379,Customer.0379@RetailDemo.local,2024-07-01,Referral,ES,Growth,EUR
+380,Customer.0380@RetailDemo.local,2024-05-24,Partner,US,Scale,USD
+381,Customer.0381@RetailDemo.local,2024-11-22,Organic,ES,Starter,EUR
+382,Customer.0382@RetailDemo.local,2024-03-05,Partner,ES,Starter,EUR
+383,Customer.0383@RetailDemo.local,2025-09-20,Referral,FR,Scale,EUR
+384,Customer.0384@RetailDemo.local,2025-06-16,LinkedIn,DE,Growth,EUR
+385,Customer.0385@RetailDemo.local,2024-11-05, organic ,UK,Starter,GBP
+386,Customer.0386@RetailDemo.local,2024-06-13,Organic,UK,Starter,GBP
+387,  CUSTOMER.0387@RETAILDEMO.LOCAL  ,2025-07-17,Organic,UK,Starter,GBP
+388,Customer.0388@RetailDemo.local,2024-08-23,Referral,US,Starter,USD
+389,Customer.0389@RetailDemo.local,2025-04-07,LinkedIn,FR,Growth,EUR
+390,Customer.0390@RetailDemo.local,2025-05-08,Organic,DE,Growth,EUR
+391,Customer.0391@RetailDemo.local,2025-07-16,PAID SEARCH,,Starter,EUR
+392,Customer.0392@RetailDemo.local,2024-08-02,Paid Search,DE,Starter,EUR
+393,Customer.0393@RetailDemo.local,2025-09-13,Referral,PT,Growth,EUR
+394,Customer.0394@RetailDemo.local,2025-05-15,Partner,PT,Growth,EUR
+395,Customer.0395@RetailDemo.local,2025-05-26,Organic,FR,Growth,EUR
+396,  CUSTOMER.0396@RETAILDEMO.LOCAL  ,2025-11-20, paid search ,PT,Scale,EUR
+397,Customer.0397@RetailDemo.local,2025-01-16,Organic,ES,Starter,EUR
+398,Customer.0398@RetailDemo.local,2025-01-05,Referral,DE,Starter,EUR
+399,Customer.0399@RetailDemo.local,2025-04-26,Partner,ES,Growth,EUR
+400,Customer.0400@RetailDemo.local,2024-10-05,LinkedIn,PT,Scale,EUR
+401,Customer.0401@RetailDemo.local,2024-08-07,Paid Search,DE,Scale,EUR
+402,Customer.0402@RetailDemo.local,2025-12-24,Organic,ES,Starter,EUR
+403,Customer.0403@RetailDemo.local,2024-09-17,Partner,US,Growth,USD
+404,Customer.0404@RetailDemo.local,2025-06-16,Referral,US,Starter,USD
+405,  CUSTOMER.0405@RETAILDEMO.LOCAL  ,2025-03-18,Paid Search,PT,Scale,EUR
+406,Customer.0406@RetailDemo.local,2025-12-22,Partner,UK,Starter,GBP
+407,Customer.0407@RetailDemo.local,2024-10-17, linkedin ,FR,Growth,EUR
+408,Customer.0408@RetailDemo.local,2024-12-15,REFERRAL,ES,Growth,EUR
+409,Customer.0409@RetailDemo.local,2024-05-12,Referral,PT,Starter,EUR
+410,Customer.0410@RetailDemo.local,2025-08-05,LinkedIn,ES,Growth,EUR
+411,Customer.0411@RetailDemo.local,2024-06-07,Organic,ES,Starter,EUR
+412,Customer.0412@RetailDemo.local,2025-04-18,Organic,UK,Starter,GBP
+413,Customer.0413@RetailDemo.local,2025-05-06,Paid Search,ES,Growth,EUR
+414,  CUSTOMER.0414@RETAILDEMO.LOCAL  ,2025-11-12,Organic,,Scale,EUR
+415,Customer.0415@RetailDemo.local,2025-04-18,Organic,DE,Growth,EUR
+416,Customer.0416@RetailDemo.local,2025-05-04,Partner,PT,Growth,EUR
+417,Customer.0417@RetailDemo.local,2025-02-21,Organic,ES,Starter,EUR
+418,Customer.0418@RetailDemo.local,2025-07-10, organic ,PT,Growth,EUR
+419,Customer.0419@RetailDemo.local,2025-05-17,Referral,DE,Starter,EUR
+420,Customer.0420@RetailDemo.local,2025-02-21,LinkedIn,ES,Starter,EUR
+421,Customer.0421@RetailDemo.local,2024-08-15,Paid Search,ES,Growth,EUR
+422,Customer.0422@RetailDemo.local,2025-11-12,Organic,US,Starter,USD
+423,  CUSTOMER.0423@RETAILDEMO.LOCAL  ,2025-11-14,Organic,UK,Scale,GBP
+424,Customer.0424@RetailDemo.local,2025-11-25,Partner,FR,Starter,EUR
+425,Customer.0425@RetailDemo.local,2025-10-02,LINKEDIN,PT,Growth,EUR
+426,Customer.0426@RetailDemo.local,2024-06-16,Referral,ES,Growth,EUR
+427,Customer.0427@RetailDemo.local,2025-10-14,Paid Search,ES,Scale,EUR
+428,Customer.0428@RetailDemo.local,2025-08-13,Paid Search,ES,Starter,EUR
+429,Customer.0429@RetailDemo.local,2025-02-16, referral ,ES,Scale,EUR
+430,Customer.0430@RetailDemo.local,2024-12-25,Referral,ES,Growth,EUR
+431,Customer.0431@RetailDemo.local,2025-11-04,Referral,US,Starter,USD
+432,  CUSTOMER.0432@RETAILDEMO.LOCAL  ,2024-04-07,LinkedIn,ES,Starter,EUR
+433,Customer.0433@RetailDemo.local,2025-02-20,Paid Search,ES,Scale,EUR
+434,Customer.0434@RetailDemo.local,2025-03-20,Referral,PT,Scale,EUR
+435,Customer.0435@RetailDemo.local,2025-06-05,Partner,PT,Starter,EUR
+436,Customer.0436@RetailDemo.local,2024-06-04,Referral,ES,Starter,EUR
+437,Customer.0437@RetailDemo.local,2024-05-06,Paid Search,,Starter,EUR
+438,Customer.0438@RetailDemo.local,2024-02-12,LinkedIn,ES,Growth,EUR
+439,Customer.0439@RetailDemo.local,2024-04-11,Organic,PT,Starter,EUR
+440,Customer.0440@RetailDemo.local,2025-09-01, paid search ,FR,Growth,EUR
+441,  CUSTOMER.0441@RETAILDEMO.LOCAL  ,2024-01-17,Paid Search,PT,Starter,EUR
+442,Customer.0442@RetailDemo.local,2025-09-14,PARTNER,ES,Growth,EUR
+443,Customer.0443@RetailDemo.local,2025-08-24,Referral,FR,Scale,EUR
+444,Customer.0444@RetailDemo.local,2025-12-08,Organic,PT,Growth,EUR
+445,Customer.0445@RetailDemo.local,2024-05-21,Partner,ES,Growth,EUR
+446,Customer.0446@RetailDemo.local,2025-10-09,Paid Search,PT,Scale,EUR
+447,Customer.0447@RetailDemo.local,2025-02-01,Organic,US,Starter,USD
+448,Customer.0448@RetailDemo.local,2025-03-04,Organic,PT,Scale,EUR
+449,Customer.0449@RetailDemo.local,2025-03-26,Organic,FR,Scale,EUR
+450,  CUSTOMER.0450@RETAILDEMO.LOCAL  ,2025-01-26,Organic,UK,Starter,GBP
+451,Customer.0451@RetailDemo.local,2025-03-24, organic ,ES,Starter,EUR
+452,Customer.0452@RetailDemo.local,2024-12-26,Organic,DE,Starter,EUR
+453,Customer.0453@RetailDemo.local,2025-06-10,Paid Search,ES,Growth,EUR
+454,Customer.0454@RetailDemo.local,2025-02-07,Paid Search,UK,Growth,GBP
+455,Customer.0455@RetailDemo.local,2024-07-02,Paid Search,ES,Growth,EUR
+456,Customer.0456@RetailDemo.local,2024-05-24,Organic,DE,Starter,EUR
+457,Customer.0457@RetailDemo.local,2025-09-24,LinkedIn,DE,Growth,EUR
+458,Customer.0458@RetailDemo.local,2025-12-25,Paid Search,ES,Growth,EUR
+459,  CUSTOMER.0459@RETAILDEMO.LOCAL  ,2025-03-21,LINKEDIN,ES,Scale,EUR
+460,Customer.0460@RetailDemo.local,2024-09-05,Organic,,Starter,EUR
+461,Customer.0461@RetailDemo.local,2024-09-22,Organic,ES,Starter,EUR
+462,Customer.0462@RetailDemo.local,2024-12-01, paid search ,ES,Starter,EUR
+463,Customer.0463@RetailDemo.local,2024-01-06,Referral,US,Scale,USD
+464,Customer.0464@RetailDemo.local,2025-03-06,LinkedIn,ES,Scale,EUR
+465,Customer.0465@RetailDemo.local,2025-08-20,Partner,PT,Scale,EUR
+466,Customer.0466@RetailDemo.local,2025-09-22,Paid Search,US,Starter,USD
+467,Customer.0467@RetailDemo.local,2025-12-12,Organic,DE,Starter,EUR
+468,  CUSTOMER.0468@RETAILDEMO.LOCAL  ,2025-08-21,Referral,FR,Scale,EUR
+469,Customer.0469@RetailDemo.local,2024-04-20,Paid Search,ES,Starter,EUR
+470,Customer.0470@RetailDemo.local,2024-09-08,Paid Search,PT,Scale,EUR
+471,Customer.0471@RetailDemo.local,2024-09-23,Paid Search,ES,Growth,EUR
+472,Customer.0472@RetailDemo.local,2025-01-24,Organic,FR,Starter,EUR
+473,Customer.0473@RetailDemo.local,2024-11-16, paid search ,UK,Starter,GBP
+474,Customer.0474@RetailDemo.local,2025-12-15,Referral,US,Scale,USD
+475,Customer.0475@RetailDemo.local,2024-05-25,Organic,UK,Growth,GBP
+476,Customer.0476@RetailDemo.local,2024-09-14,PARTNER,ES,Growth,EUR
+477,  CUSTOMER.0477@RETAILDEMO.LOCAL  ,2025-07-07,LinkedIn,UK,Starter,GBP
+478,Customer.0478@RetailDemo.local,2025-03-02,Organic,DE,Starter,EUR
+479,Customer.0479@RetailDemo.local,2025-11-07,Organic,ES,Growth,EUR
+480,Customer.0480@RetailDemo.local,2025-07-24,Paid Search,ES,Starter,EUR
+481,Customer.0481@RetailDemo.local,2025-12-20,Referral,PT,Scale,EUR
+482,Customer.0482@RetailDemo.local,2024-04-12,Organic,US,Scale,USD
+483,Customer.0483@RetailDemo.local,2024-10-09,Paid Search,,Starter,EUR
+484,Customer.0484@RetailDemo.local,2025-11-10, organic ,DE,Starter,EUR
+485,Customer.0485@RetailDemo.local,2024-02-04,Paid Search,DE,Starter,EUR
+486,  CUSTOMER.0486@RETAILDEMO.LOCAL  ,2025-12-17,Referral,UK,Starter,GBP
+487,Customer.0487@RetailDemo.local,2024-10-25,LinkedIn,ES,Starter,EUR
+488,Customer.0488@RetailDemo.local,2024-12-10,Organic,PT,Starter,EUR
+489,Customer.0489@RetailDemo.local,2024-09-08,Paid Search,ES,Growth,EUR
+490,Customer.0490@RetailDemo.local,2025-08-17,Paid Search,FR,Scale,EUR
+491,Customer.0491@RetailDemo.local,2025-03-04,Referral,ES,Growth,EUR
+492,Customer.0492@RetailDemo.local,2025-07-24,Partner,PT,Starter,EUR
+493,Customer.0493@RetailDemo.local,2025-04-01,REFERRAL,FR,Growth,EUR
+494,Customer.0494@RetailDemo.local,2025-10-04,LinkedIn,FR,Scale,EUR
+495,  CUSTOMER.0495@RETAILDEMO.LOCAL  ,2025-10-14, organic ,FR,Starter,EUR
+496,Customer.0496@RetailDemo.local,2025-10-23,LinkedIn,PT,Starter,EUR
+497,Customer.0497@RetailDemo.local,2024-11-19,Organic,ES,Scale,EUR
+498,Customer.0498@RetailDemo.local,2025-08-19,Organic,ES,Scale,EUR
+499,Customer.0499@RetailDemo.local,2025-07-16,Paid Search,ES,Starter,EUR
+500,Customer.0500@RetailDemo.local,2025-07-16,Organic,ES,Growth,EUR
+501,Customer.0501@RetailDemo.local,2025-12-09,Paid Search,PT,Starter,EUR
+502,Customer.0502@RetailDemo.local,2024-10-20,LinkedIn,PT,Growth,EUR
+503,Customer.0503@RetailDemo.local,2025-11-17,Organic,PT,Starter,EUR
+504,  CUSTOMER.0504@RETAILDEMO.LOCAL  ,2024-11-26,Paid Search,ES,Growth,EUR
+505,Customer.0505@RetailDemo.local,2025-03-17,Organic,ES,Starter,EUR
+506,Customer.0506@RetailDemo.local,2024-03-24, organic ,,Starter,USD
+507,Customer.0507@RetailDemo.local,2024-07-04,Paid Search,FR,Starter,EUR
+508,Customer.0508@RetailDemo.local,2025-09-15,Organic,PT,Growth,EUR
+509,Customer.0509@RetailDemo.local,2025-10-22,LinkedIn,ES,Starter,EUR
+510,Customer.0510@RetailDemo.local,2024-03-10,REFERRAL,ES,Growth,EUR
+511,Customer.0511@RetailDemo.local,2024-03-26,Referral,ES,Starter,EUR
+512,Customer.0512@RetailDemo.local,2024-03-23,Referral,ES,Growth,EUR
+513,  CUSTOMER.0513@RETAILDEMO.LOCAL  ,2025-01-08,Paid Search,FR,Scale,EUR
+514,Customer.0514@RetailDemo.local,2024-06-21,Referral,ES,Growth,EUR
+515,Customer.0515@RetailDemo.local,2025-10-03,Referral,ES,Growth,EUR
+516,Customer.0516@RetailDemo.local,2024-11-18,LinkedIn,PT,Growth,EUR
+517,Customer.0517@RetailDemo.local,2024-10-20, paid search ,ES,Scale,EUR
+518,Customer.0518@RetailDemo.local,2025-05-07,Organic,DE,Scale,EUR
+519,Customer.0519@RetailDemo.local,2024-08-12,Organic,ES,Growth,EUR
+520,Customer.0520@RetailDemo.local,2025-12-04,Organic,DE,Starter,EUR
+521,Customer.0521@RetailDemo.local,2025-05-09,Paid Search,ES,Growth,EUR
+522,  CUSTOMER.0522@RETAILDEMO.LOCAL  ,2025-12-20,Organic,ES,Starter,EUR
+523,Customer.0523@RetailDemo.local,2025-04-16,Referral,DE,Scale,EUR
+524,Customer.0524@RetailDemo.local,2025-09-16,Organic,FR,Starter,EUR
+525,Customer.0525@RetailDemo.local,2024-11-14,Referral,US,Growth,USD
+526,Customer.0526@RetailDemo.local,2025-03-25,Paid Search,ES,Starter,EUR
+527,Customer.0527@RetailDemo.local,2025-03-04,PARTNER,ES,Starter,EUR
+528,Customer.0528@RetailDemo.local,2025-08-02, organic ,US,Growth,USD
+529,Customer.0529@RetailDemo.local,2024-03-02,LinkedIn,,Scale,EUR
+530,Customer.0530@RetailDemo.local,2025-07-18,LinkedIn,ES,Growth,EUR
+531,  CUSTOMER.0531@RETAILDEMO.LOCAL  ,2025-12-02,LinkedIn,PT,Scale,EUR
+532,Customer.0532@RetailDemo.local,2025-12-16,Organic,ES,Growth,EUR
+533,Customer.0533@RetailDemo.local,2025-02-22,Organic,PT,Growth,EUR
+534,Customer.0534@RetailDemo.local,2025-04-15,LinkedIn,DE,Growth,EUR
+535,Customer.0535@RetailDemo.local,2025-09-21,LinkedIn,FR,Starter,EUR
+536,Customer.0536@RetailDemo.local,2024-09-17,LinkedIn,UK,Growth,GBP
+537,Customer.0537@RetailDemo.local,2024-04-11,Organic,DE,Growth,EUR
+538,Customer.0538@RetailDemo.local,2025-05-16,LinkedIn,ES,Growth,EUR
+539,Customer.0539@RetailDemo.local,2025-10-01, paid search ,ES,Starter,EUR
+540,  CUSTOMER.0540@RETAILDEMO.LOCAL  ,2024-05-19,Organic,ES,Scale,EUR
+541,Customer.0541@RetailDemo.local,2025-03-26,Organic,ES,Growth,EUR
+542,Customer.0542@RetailDemo.local,2024-12-07,Referral,UK,Starter,GBP
+543,Customer.0543@RetailDemo.local,2025-05-24,Paid Search,ES,Scale,EUR
+544,Customer.0544@RetailDemo.local,2025-10-25,LINKEDIN,FR,Starter,EUR
+545,Customer.0545@RetailDemo.local,2025-09-18,Organic,DE,Scale,EUR
+546,Customer.0546@RetailDemo.local,2025-09-13,Organic,ES,Scale,EUR
+547,Customer.0547@RetailDemo.local,2025-11-02,LinkedIn,PT,Growth,EUR
+548,Customer.0548@RetailDemo.local,2024-05-14,Organic,ES,Growth,EUR
+549,  CUSTOMER.0549@RETAILDEMO.LOCAL  ,2024-05-01,LinkedIn,ES,Starter,EUR
+550,Customer.0550@RetailDemo.local,2025-04-06, paid search ,FR,Scale,EUR
+551,Customer.0551@RetailDemo.local,2024-06-26,Partner,UK,Growth,GBP
+552,Customer.0552@RetailDemo.local,2025-05-24,LinkedIn,,Starter,EUR
+553,Customer.0553@RetailDemo.local,2025-12-24,Referral,ES,Starter,EUR
+554,Customer.0554@RetailDemo.local,2025-03-16,Paid Search,PT,Starter,EUR
+555,Customer.0555@RetailDemo.local,2024-08-04,Paid Search,US,Starter,USD
+556,Customer.0556@RetailDemo.local,2024-10-14,Paid Search,FR,Growth,EUR
+557,Customer.0557@RetailDemo.local,2025-06-20,Paid Search,DE,Starter,EUR
+558,  CUSTOMER.0558@RETAILDEMO.LOCAL  ,2024-09-25,Paid Search,ES,Growth,EUR
+559,Customer.0559@RetailDemo.local,2025-06-04,Paid Search,FR,Starter,EUR
+560,Customer.0560@RetailDemo.local,2024-02-20,Organic,DE,Scale,EUR
+561,Customer.0561@RetailDemo.local,2024-01-18, referral ,UK,Growth,GBP
+562,Customer.0562@RetailDemo.local,2025-05-15,Referral,UK,Starter,GBP
+563,Customer.0563@RetailDemo.local,2025-11-10,Referral,ES,Starter,EUR
+564,Customer.0564@RetailDemo.local,2024-01-01,Paid Search,ES,Starter,EUR
+565,Customer.0565@RetailDemo.local,2025-02-03,Referral,US,Growth,USD
+566,Customer.0566@RetailDemo.local,2024-05-11,Paid Search,US,Starter,USD
+567,  CUSTOMER.0567@RETAILDEMO.LOCAL  ,2024-12-25,Partner,PT,Growth,EUR
+568,Customer.0568@RetailDemo.local,2025-02-25,Referral,ES,Starter,EUR
+569,Customer.0569@RetailDemo.local,2025-05-21,LinkedIn,ES,Scale,EUR
+570,Customer.0570@RetailDemo.local,2025-09-07,Paid Search,UK,Starter,GBP
+571,Customer.0571@RetailDemo.local,2025-02-08,Referral,UK,Scale,GBP
+572,Customer.0572@RetailDemo.local,2025-10-06, partner ,ES,Scale,EUR
+573,Customer.0573@RetailDemo.local,2025-04-04,LinkedIn,ES,Starter,EUR
+574,Customer.0574@RetailDemo.local,2024-08-11,Organic,PT,Scale,EUR
+575,Customer.0575@RetailDemo.local,2025-05-19,Paid Search,,Starter,EUR
+576,  CUSTOMER.0576@RETAILDEMO.LOCAL  ,2025-09-14,Organic,DE,Growth,EUR
+577,Customer.0577@RetailDemo.local,2025-04-08,Paid Search,US,Growth,USD
+578,Customer.0578@RetailDemo.local,2025-09-23,LINKEDIN,UK,Scale,GBP
+579,Customer.0579@RetailDemo.local,2025-01-07,Referral,PT,Scale,EUR
+580,Customer.0580@RetailDemo.local,2024-12-22,LinkedIn,ES,Starter,EUR
+581,Customer.0581@RetailDemo.local,2025-10-18,Paid Search,ES,Growth,EUR
+582,Customer.0582@RetailDemo.local,2025-09-11,Partner,ES,Growth,EUR
+583,Customer.0583@RetailDemo.local,2025-02-08, paid search ,PT,Starter,EUR
+584,Customer.0584@RetailDemo.local,2025-04-16,Paid Search,PT,Growth,EUR
+585,  CUSTOMER.0585@RETAILDEMO.LOCAL  ,2025-08-02,Referral,UK,Starter,GBP
+586,Customer.0586@RetailDemo.local,2025-04-09,Paid Search,DE,Starter,EUR
+587,Customer.0587@RetailDemo.local,2025-06-05,Paid Search,US,Starter,USD
+588,Customer.0588@RetailDemo.local,2025-10-07,Partner,UK,Starter,GBP
+589,Customer.0589@RetailDemo.local,2025-09-15,Paid Search,UK,Growth,GBP
+590,Customer.0590@RetailDemo.local,2025-03-01,Paid Search,UK,Growth,GBP
+591,Customer.0591@RetailDemo.local,2025-02-14,Organic,ES,Growth,EUR
+592,Customer.0592@RetailDemo.local,2025-12-24,Organic,ES,Starter,EUR
+593,Customer.0593@RetailDemo.local,2025-10-25,Paid Search,US,Starter,USD
+594,  CUSTOMER.0594@RETAILDEMO.LOCAL  ,2025-04-06, paid search ,UK,Starter,GBP
+595,Customer.0595@RetailDemo.local,2025-01-12,REFERRAL,UK,Starter,GBP
+596,Customer.0596@RetailDemo.local,2024-12-05,Partner,ES,Starter,EUR
+597,Customer.0597@RetailDemo.local,2025-04-01,Organic,PT,Starter,EUR
+598,Customer.0598@RetailDemo.local,2025-03-09,Referral,,Starter,EUR
+599,Customer.0599@RetailDemo.local,2025-10-14,Referral,ES,Scale,EUR
+600,Customer.0600@RetailDemo.local,2024-07-05,Organic,PT,Starter,EUR
+601,Customer.0601@RetailDemo.local,2024-08-01,Referral,ES,Scale,EUR
+602,Customer.0602@RetailDemo.local,2025-09-19,Referral,DE,Growth,EUR
+603,  CUSTOMER.0603@RETAILDEMO.LOCAL  ,2025-03-12,Partner,ES,Growth,EUR
+604,Customer.0604@RetailDemo.local,2024-03-17,Partner,PT,Growth,EUR
+605,Customer.0605@RetailDemo.local,2025-10-22, organic ,UK,Scale,GBP
+606,Customer.0606@RetailDemo.local,2024-02-26,Referral,ES,Growth,EUR
+607,Customer.0607@RetailDemo.local,2025-03-03,Organic,ES,Starter,EUR
+608,Customer.0608@RetailDemo.local,2025-06-07,Paid Search,ES,Growth,EUR
+609,Customer.0609@RetailDemo.local,2025-07-19,Partner,PT,Scale,EUR
+610,Customer.0610@RetailDemo.local,2024-03-15,Referral,US,Scale,USD
+611,Customer.0611@RetailDemo.local,2025-04-14,Paid Search,DE,Growth,EUR
+612,  CUSTOMER.0612@RETAILDEMO.LOCAL  ,2025-12-17,PAID SEARCH,ES,Growth,EUR
+613,Customer.0613@RetailDemo.local,2024-05-08,Paid Search,DE,Starter,EUR
+614,Customer.0614@RetailDemo.local,2024-06-07,Organic,UK,Growth,GBP
+615,Customer.0615@RetailDemo.local,2024-02-12,LinkedIn,ES,Growth,EUR
+616,Customer.0616@RetailDemo.local,2025-01-01, partner ,ES,Growth,EUR
+617,Customer.0617@RetailDemo.local,2024-02-23,Partner,DE,Growth,EUR
+618,Customer.0618@RetailDemo.local,2024-08-25,Referral,DE,Starter,EUR
+619,Customer.0619@RetailDemo.local,2025-02-15,Referral,DE,Growth,EUR
+620,Customer.0620@RetailDemo.local,2025-06-13,Organic,ES,Starter,EUR
+621,  CUSTOMER.0621@RETAILDEMO.LOCAL  ,2025-09-10,Paid Search,,Starter,EUR
+622,Customer.0622@RetailDemo.local,2025-05-12,Organic,ES,Growth,EUR
+623,Customer.0623@RetailDemo.local,2024-12-17,Paid Search,UK,Starter,GBP
+624,Customer.0624@RetailDemo.local,2025-08-10,Partner,DE,Growth,EUR
+625,Customer.0625@RetailDemo.local,2025-08-01,Paid Search,FR,Starter,EUR
+626,Customer.0626@RetailDemo.local,2024-04-12,Paid Search,ES,Starter,EUR
+627,Customer.0627@RetailDemo.local,2025-04-08, organic ,FR,Starter,EUR
+628,Customer.0628@RetailDemo.local,2024-01-25,Organic,ES,Starter,EUR
+629,Customer.0629@RetailDemo.local,2024-09-04,LINKEDIN,ES,Starter,EUR
+630,  CUSTOMER.0630@RETAILDEMO.LOCAL  ,2024-04-11,LinkedIn,ES,Growth,EUR
+631,Customer.0631@RetailDemo.local,2024-08-11,Partner,ES,Starter,EUR
+632,Customer.0632@RetailDemo.local,2024-05-01,Partner,FR,Growth,EUR
+633,Customer.0633@RetailDemo.local,2025-12-20,Partner,ES,Growth,EUR
+634,Customer.0634@RetailDemo.local,2025-01-03,Paid Search,US,Starter,USD
+635,Customer.0635@RetailDemo.local,2025-12-13,LinkedIn,US,Starter,USD
+636,Customer.0636@RetailDemo.local,2025-11-10,LinkedIn,DE,Starter,EUR
+637,Customer.0637@RetailDemo.local,2025-03-04,Paid Search,ES,Starter,EUR
+638,Customer.0638@RetailDemo.local,2025-10-18, organic ,DE,Scale,EUR
+639,  CUSTOMER.0639@RETAILDEMO.LOCAL  ,2024-01-23,LinkedIn,ES,Growth,EUR
+640,Customer.0640@RetailDemo.local,2025-07-05,LinkedIn,ES,Growth,EUR
+641,Customer.0641@RetailDemo.local,2025-05-16,LinkedIn,US,Growth,USD
+642,Customer.0642@RetailDemo.local,2025-02-06,Paid Search,ES,Starter,EUR
+643,Customer.0643@RetailDemo.local,2024-01-05,Organic,UK,Starter,GBP
+644,Customer.0644@RetailDemo.local,2024-09-26,Paid Search,,Growth,EUR
+645,Customer.0645@RetailDemo.local,2025-12-17,Organic,UK,Starter,GBP
+646,Customer.0646@RetailDemo.local,2025-11-23,PAID SEARCH,ES,Starter,EUR
+647,Customer.0647@RetailDemo.local,2024-01-09,Partner,UK,Scale,GBP
+648,  CUSTOMER.0648@RETAILDEMO.LOCAL  ,2024-04-07,LinkedIn,ES,Growth,EUR
+649,Customer.0649@RetailDemo.local,2024-10-22, linkedin ,ES,Growth,EUR
+650,Customer.0650@RetailDemo.local,2025-06-08,Organic,US,Growth,USD
+651,Customer.0651@RetailDemo.local,2025-09-06,Referral,DE,Scale,EUR
+652,Customer.0652@RetailDemo.local,2025-05-18,Organic,ES,Growth,EUR
+653,Customer.0653@RetailDemo.local,2024-03-20,Organic,FR,Starter,EUR
+654,Customer.0654@RetailDemo.local,2025-05-07,Referral,UK,Growth,GBP
+655,Customer.0655@RetailDemo.local,2025-04-23,Paid Search,DE,Starter,EUR
+656,Customer.0656@RetailDemo.local,2025-12-15,Organic,UK,Growth,GBP
+657,  CUSTOMER.0657@RETAILDEMO.LOCAL  ,2024-08-08,Organic,UK,Growth,GBP
+658,Customer.0658@RetailDemo.local,2024-04-20,Organic,DE,Starter,EUR
+659,Customer.0659@RetailDemo.local,2025-11-13,Referral,ES,Growth,EUR
+660,Customer.0660@RetailDemo.local,2025-12-20, organic ,ES,Starter,EUR
+661,Customer.0661@RetailDemo.local,2024-12-10,Paid Search,FR,Starter,EUR
+662,Customer.0662@RetailDemo.local,2024-05-20,Organic,UK,Growth,GBP
+663,Customer.0663@RetailDemo.local,2024-12-13,ORGANIC,ES,Starter,EUR
+664,Customer.0664@RetailDemo.local,2025-12-21,Referral,FR,Starter,EUR
+665,Customer.0665@RetailDemo.local,2024-07-16,Paid Search,US,Growth,USD
+666,  CUSTOMER.0666@RETAILDEMO.LOCAL  ,2025-01-17,Referral,US,Growth,USD
+667,Customer.0667@RetailDemo.local,2025-06-18,Organic,,Starter,USD
+668,Customer.0668@RetailDemo.local,2025-06-24,Referral,FR,Growth,EUR
+669,Customer.0669@RetailDemo.local,2025-05-06,Organic,ES,Growth,EUR
+670,Customer.0670@RetailDemo.local,2025-01-04,Organic,US,Starter,USD
+671,Customer.0671@RetailDemo.local,2025-01-24, organic ,DE,Starter,EUR
+672,Customer.0672@RetailDemo.local,2024-01-11,Partner,UK,Growth,GBP
+673,Customer.0673@RetailDemo.local,2025-10-01,Paid Search,FR,Growth,EUR
+674,Customer.0674@RetailDemo.local,2024-09-24,Organic,ES,Growth,EUR
+675,  CUSTOMER.0675@RETAILDEMO.LOCAL  ,2025-08-22,Paid Search,ES,Starter,EUR
+676,Customer.0676@RetailDemo.local,2025-04-20,Partner,UK,Scale,GBP
+677,Customer.0677@RetailDemo.local,2025-10-11,Paid Search,ES,Starter,EUR
+678,Customer.0678@RetailDemo.local,2024-12-26,Organic,ES,Scale,EUR
+679,Customer.0679@RetailDemo.local,2024-07-02,Referral,DE,Growth,EUR
+680,Customer.0680@RetailDemo.local,2024-11-25,LINKEDIN,ES,Scale,EUR
+681,Customer.0681@RetailDemo.local,2024-10-18,Referral,DE,Growth,EUR
+682,Customer.0682@RetailDemo.local,2025-05-07, organic ,DE,Starter,EUR
+683,Customer.0683@RetailDemo.local,2024-09-17,Paid Search,ES,Starter,EUR
+684,  CUSTOMER.0684@RETAILDEMO.LOCAL  ,2024-07-05,Organic,FR,Starter,EUR
+685,Customer.0685@RetailDemo.local,2025-07-20,Paid Search,US,Starter,USD
+686,Customer.0686@RetailDemo.local,2024-02-25,Referral,UK,Scale,GBP
+687,Customer.0687@RetailDemo.local,2024-03-02,Paid Search,ES,Starter,EUR
+688,Customer.0688@RetailDemo.local,2025-12-21,Organic,UK,Growth,GBP
+689,Customer.0689@RetailDemo.local,2025-08-02,Referral,ES,Starter,EUR
+690,Customer.0690@RetailDemo.local,2025-05-19,Paid Search,,Starter,EUR
+691,Customer.0691@RetailDemo.local,2024-11-02,Organic,US,Starter,USD
+692,Customer.0692@RetailDemo.local,2025-12-02,Partner,ES,Growth,EUR
+693,  CUSTOMER.0693@RETAILDEMO.LOCAL  ,2025-05-02, organic ,ES,Starter,EUR
+694,Customer.0694@RetailDemo.local,2025-05-18,Partner,DE,Growth,EUR
+695,Customer.0695@RetailDemo.local,2025-12-13,Organic,UK,Starter,GBP
+696,Customer.0696@RetailDemo.local,2024-01-18,Paid Search,US,Starter,USD
+697,Customer.0697@RetailDemo.local,2025-02-22,ORGANIC,ES,Growth,EUR
+698,Customer.0698@RetailDemo.local,2025-10-05,Organic,ES,Starter,EUR
+699,Customer.0699@RetailDemo.local,2024-01-07,Referral,DE,Growth,EUR
+700,Customer.0700@RetailDemo.local,2025-04-15,Organic,ES,Scale,EUR
+701,Customer.0701@RetailDemo.local,2025-08-09,Partner,DE,Scale,EUR
+702,  CUSTOMER.0702@RETAILDEMO.LOCAL  ,2025-01-24,Organic,ES,Starter,EUR
+703,Customer.0703@RetailDemo.local,2024-04-17,Referral,UK,Growth,GBP
+704,Customer.0704@RetailDemo.local,2024-05-10, referral ,ES,Starter,EUR
+705,Customer.0705@RetailDemo.local,2024-09-02,Organic,UK,Growth,GBP
+706,Customer.0706@RetailDemo.local,2025-07-09,Organic,UK,Growth,GBP
+707,Customer.0707@RetailDemo.local,2024-07-08,Paid Search,PT,Starter,EUR
+708,Customer.0708@RetailDemo.local,2025-03-17,Organic,ES,Starter,EUR
+709,Customer.0709@RetailDemo.local,2025-12-07,Paid Search,ES,Scale,EUR
+710,Customer.0710@RetailDemo.local,2025-04-08,Partner,ES,Starter,EUR
+711,  CUSTOMER.0711@RETAILDEMO.LOCAL  ,2025-04-08,Referral,UK,Growth,GBP
+712,Customer.0712@RetailDemo.local,2025-12-09,LinkedIn,ES,Growth,EUR
+713,Customer.0713@RetailDemo.local,2024-02-08,Organic,,Growth,EUR
+714,Customer.0714@RetailDemo.local,2024-02-21,ORGANIC,DE,Starter,EUR
+715,Customer.0715@RetailDemo.local,2025-02-22, organic ,ES,Growth,EUR
+716,Customer.0716@RetailDemo.local,2025-12-09,Organic,US,Growth,USD
+717,Customer.0717@RetailDemo.local,2025-06-18,Referral,UK,Growth,GBP
+718,Customer.0718@RetailDemo.local,2025-03-19,Paid Search,ES,Growth,EUR
+719,Customer.0719@RetailDemo.local,2024-02-01,Organic,ES,Growth,EUR
+720,  CUSTOMER.0720@RETAILDEMO.LOCAL  ,2025-05-08,Paid Search,ES,Starter,EUR
+721,Customer.0721@RetailDemo.local,2024-11-17,LinkedIn,PT,Growth,EUR
+722,Customer.0722@RetailDemo.local,2025-12-19,Referral,PT,Growth,EUR
+723,Customer.0723@RetailDemo.local,2024-01-04,Paid Search,ES,Scale,EUR
+724,Customer.0724@RetailDemo.local,2025-07-25,Organic,ES,Starter,EUR
+725,Customer.0725@RetailDemo.local,2025-05-09,Partner,US,Growth,USD
+726,Customer.0726@RetailDemo.local,2025-05-02, paid search ,ES,Growth,EUR
+727,Customer.0727@RetailDemo.local,2024-04-03,Paid Search,ES,Starter,EUR
+728,Customer.0728@RetailDemo.local,2025-07-03,Referral,FR,Scale,EUR
+729,  CUSTOMER.0729@RETAILDEMO.LOCAL  ,2024-12-03,Paid Search,ES,Scale,EUR
+730,Customer.0730@RetailDemo.local,2024-09-23,Organic,ES,Starter,EUR
+731,Customer.0731@RetailDemo.local,2024-11-09,PARTNER,ES,Growth,EUR
+732,Customer.0732@RetailDemo.local,2024-11-14,Referral,ES,Starter,EUR
+733,Customer.0733@RetailDemo.local,2025-03-12,Referral,FR,Scale,EUR
+734,Customer.0734@RetailDemo.local,2024-12-18,Organic,ES,Starter,EUR
+735,Customer.0735@RetailDemo.local,2024-11-06,Paid Search,FR,Growth,EUR
+736,Customer.0736@RetailDemo.local,2025-06-13,LinkedIn,,Growth,EUR
+737,Customer.0737@RetailDemo.local,2025-04-23, paid search ,ES,Growth,EUR
+738,  CUSTOMER.0738@RETAILDEMO.LOCAL  ,2025-06-16,Organic,PT,Scale,EUR
+739,Customer.0739@RetailDemo.local,2024-02-23,Organic,FR,Starter,EUR
+740,Customer.0740@RetailDemo.local,2024-01-23,Partner,PT,Scale,EUR
+741,Customer.0741@RetailDemo.local,2024-09-04,Partner,FR,Starter,EUR
+742,Customer.0742@RetailDemo.local,2025-07-23,LinkedIn,US,Growth,USD
+743,Customer.0743@RetailDemo.local,2024-09-23,Referral,US,Starter,USD
+744,Customer.0744@RetailDemo.local,2025-08-04,Partner,ES,Starter,EUR
+745,Customer.0745@RetailDemo.local,2025-07-13,Organic,UK,Growth,GBP
+746,Customer.0746@RetailDemo.local,2025-11-17,Referral,UK,Growth,GBP
+747,  CUSTOMER.0747@RETAILDEMO.LOCAL  ,2024-08-23,Organic,DE,Starter,EUR
+748,Customer.0748@RetailDemo.local,2025-03-14, organic ,ES,Starter,EUR
+749,Customer.0749@RetailDemo.local,2025-05-02,Organic,UK,Scale,GBP
+750,Customer.0750@RetailDemo.local,2024-11-21,LinkedIn,PT,Starter,EUR
+751,Customer.0751@RetailDemo.local,2025-03-18,Referral,US,Scale,USD
+752,Customer.0752@RetailDemo.local,2025-04-03,LinkedIn,US,Starter,USD
+753,Customer.0753@RetailDemo.local,2024-03-04,Paid Search,ES,Starter,EUR
+754,Customer.0754@RetailDemo.local,2025-05-15,Organic,ES,Starter,EUR
+755,Customer.0755@RetailDemo.local,2024-11-03,Paid Search,DE,Growth,EUR
+756,  CUSTOMER.0756@RETAILDEMO.LOCAL  ,2024-11-23,Referral,DE,Growth,EUR
+757,Customer.0757@RetailDemo.local,2024-01-01,Partner,UK,Scale,GBP
+758,Customer.0758@RetailDemo.local,2025-11-01,Organic,UK,Starter,GBP
+759,Customer.0759@RetailDemo.local,2025-09-10, paid search ,,Growth,EUR
+760,Customer.0760@RetailDemo.local,2025-05-01,Paid Search,ES,Scale,EUR
+761,Customer.0761@RetailDemo.local,2025-01-14,LinkedIn,PT,Growth,EUR
+762,Customer.0762@RetailDemo.local,2025-01-12,Referral,US,Scale,USD
+763,Customer.0763@RetailDemo.local,2025-04-08,Referral,UK,Growth,GBP
+764,Customer.0764@RetailDemo.local,2025-07-12,Referral,DE,Scale,EUR
+765,  CUSTOMER.0765@RETAILDEMO.LOCAL  ,2024-07-17,LINKEDIN,ES,Scale,EUR
+766,Customer.0766@RetailDemo.local,2025-05-13,Organic,UK,Growth,GBP
+767,Customer.0767@RetailDemo.local,2025-08-09,Referral,PT,Growth,EUR
+768,Customer.0768@RetailDemo.local,2024-01-11,LinkedIn,DE,Growth,EUR
+769,Customer.0769@RetailDemo.local,2025-03-12,Referral,ES,Scale,EUR
+770,Customer.0770@RetailDemo.local,2025-07-22, partner ,US,Scale,USD
+771,Customer.0771@RetailDemo.local,2025-08-24,Organic,FR,Growth,EUR
+772,Customer.0772@RetailDemo.local,2025-03-16,Referral,ES,Growth,EUR
+773,Customer.0773@RetailDemo.local,2025-03-26,Organic,ES,Growth,EUR
+774,  CUSTOMER.0774@RETAILDEMO.LOCAL  ,2025-02-12,Organic,ES,Starter,EUR
+775,Customer.0775@RetailDemo.local,2024-06-17,Referral,ES,Growth,EUR
+776,Customer.0776@RetailDemo.local,2024-06-19,Paid Search,US,Growth,USD
+777,Customer.0777@RetailDemo.local,2025-10-12,Paid Search,PT,Growth,EUR
+778,Customer.0778@RetailDemo.local,2025-12-06,Organic,UK,Scale,GBP
+779,Customer.0779@RetailDemo.local,2025-04-08,Paid Search,ES,Growth,EUR
+780,Customer.0780@RetailDemo.local,2025-03-09,Partner,FR,Growth,EUR
+781,Customer.0781@RetailDemo.local,2025-07-16, partner ,ES,Scale,EUR
+782,Customer.0782@RetailDemo.local,2025-09-14,REFERRAL,,Scale,EUR
+783,  CUSTOMER.0783@RETAILDEMO.LOCAL  ,2024-10-05,Organic,ES,Starter,EUR
+784,Customer.0784@RetailDemo.local,2024-10-20,Paid Search,UK,Starter,GBP
+785,Customer.0785@RetailDemo.local,2025-08-05,Referral,UK,Growth,GBP
+786,Customer.0786@RetailDemo.local,2025-07-02,Partner,UK,Growth,GBP
+787,Customer.0787@RetailDemo.local,2025-02-20,Paid Search,UK,Starter,GBP
+788,Customer.0788@RetailDemo.local,2025-09-21,Organic,ES,Scale,EUR
+789,Customer.0789@RetailDemo.local,2025-10-20,Partner,PT,Starter,EUR
+790,Customer.0790@RetailDemo.local,2024-05-23,Paid Search,ES,Scale,EUR
+791,Customer.0791@RetailDemo.local,2024-01-14,Organic,ES,Starter,EUR
+792,  CUSTOMER.0792@RETAILDEMO.LOCAL  ,2025-06-04, paid search ,FR,Scale,EUR
+793,Customer.0793@RetailDemo.local,2025-05-15,Paid Search,ES,Starter,EUR
+794,Customer.0794@RetailDemo.local,2025-12-19,LinkedIn,ES,Growth,EUR
+795,Customer.0795@RetailDemo.local,2025-10-11,LinkedIn,US,Growth,USD
+796,Customer.0796@RetailDemo.local,2025-06-18,Organic,ES,Scale,EUR
+797,Customer.0797@RetailDemo.local,2025-05-21,LinkedIn,ES,Scale,EUR
+798,Customer.0798@RetailDemo.local,2024-08-11,Referral,FR,Starter,EUR
+799,Customer.0799@RetailDemo.local,2024-02-03,ORGANIC,ES,Growth,EUR
+800,Customer.0800@RetailDemo.local,2024-11-22,Paid Search,ES,Scale,EUR
+801,  CUSTOMER.0801@RETAILDEMO.LOCAL  ,2024-10-25,Paid Search,ES,Starter,EUR
+802,Customer.0802@RetailDemo.local,2024-03-06,Organic,PT,Scale,EUR
+803,Customer.0803@RetailDemo.local,2024-03-06, partner ,US,Growth,USD
+804,Customer.0804@RetailDemo.local,2024-08-06,Paid Search,ES,Starter,EUR
+805,Customer.0805@RetailDemo.local,2024-12-03,Paid Search,,Starter,EUR
+806,Customer.0806@RetailDemo.local,2024-11-15,Referral,UK,Growth,GBP
+807,Customer.0807@RetailDemo.local,2025-04-08,Organic,DE,Starter,EUR
+808,Customer.0808@RetailDemo.local,2025-01-08,Paid Search,ES,Starter,EUR
+809,Customer.0809@RetailDemo.local,2024-11-10,LinkedIn,PT,Starter,EUR
+810,  CUSTOMER.0810@RETAILDEMO.LOCAL  ,2025-05-25,Organic,FR,Growth,EUR
+811,Customer.0811@RetailDemo.local,2025-01-08,Organic,ES,Starter,EUR
+812,Customer.0812@RetailDemo.local,2025-10-08,Organic,FR,Growth,EUR
+813,Customer.0813@RetailDemo.local,2024-03-03,Paid Search,DE,Starter,EUR
+814,Customer.0814@RetailDemo.local,2025-08-04, referral ,DE,Scale,EUR
+815,Customer.0815@RetailDemo.local,2025-08-24,Referral,DE,Scale,EUR
+816,Customer.0816@RetailDemo.local,2025-11-23,PAID SEARCH,FR,Growth,EUR
+817,Customer.0817@RetailDemo.local,2025-10-04,Referral,UK,Scale,GBP
+818,Customer.0818@RetailDemo.local,2024-08-12,Referral,DE,Scale,EUR
+819,  CUSTOMER.0819@RETAILDEMO.LOCAL  ,2025-11-12,LinkedIn,ES,Scale,EUR
+820,Customer.0820@RetailDemo.local,2024-09-15,Referral,UK,Growth,GBP
+821,Customer.0821@RetailDemo.local,2024-07-13,Referral,FR,Starter,EUR
+822,Customer.0822@RetailDemo.local,2025-07-05,Organic,UK,Starter,GBP
+823,Customer.0823@RetailDemo.local,2024-07-23,Paid Search,PT,Growth,EUR
+824,Customer.0824@RetailDemo.local,2025-02-03,Paid Search,ES,Starter,EUR
+825,Customer.0825@RetailDemo.local,2025-11-07, partner ,ES,Starter,EUR
+826,Customer.0826@RetailDemo.local,2024-08-05,Organic,UK,Growth,GBP
+827,Customer.0827@RetailDemo.local,2024-11-06,LinkedIn,US,Scale,USD
+828,  CUSTOMER.0828@RETAILDEMO.LOCAL  ,2025-06-18,Referral,,Growth,GBP
+829,Customer.0829@RetailDemo.local,2025-07-17,Referral,US,Starter,USD
+830,Customer.0830@RetailDemo.local,2025-10-03,Partner,ES,Growth,EUR
+831,Customer.0831@RetailDemo.local,2025-11-06,Organic,ES,Growth,EUR
+832,Customer.0832@RetailDemo.local,2024-08-25,Paid Search,ES,Starter,EUR
+833,Customer.0833@RetailDemo.local,2025-04-04,LINKEDIN,UK,Growth,GBP
+834,Customer.0834@RetailDemo.local,2024-09-17,Organic,ES,Starter,EUR
+835,Customer.0835@RetailDemo.local,2024-06-08,Organic,DE,Growth,EUR
+836,Customer.0836@RetailDemo.local,2025-11-01, referral ,FR,Starter,EUR
+837,  CUSTOMER.0837@RETAILDEMO.LOCAL  ,2025-04-06,Paid Search,PT,Starter,EUR
+838,Customer.0838@RetailDemo.local,2024-09-02,Referral,UK,Scale,GBP
+839,Customer.0839@RetailDemo.local,2025-05-03,Organic,DE,Growth,EUR
+840,Customer.0840@RetailDemo.local,2024-09-14,Paid Search,US,Growth,USD
+841,Customer.0841@RetailDemo.local,2025-02-11,Paid Search,PT,Starter,EUR
+842,Customer.0842@RetailDemo.local,2025-01-17,Referral,ES,Scale,EUR
+843,Customer.0843@RetailDemo.local,2024-09-10,LinkedIn,DE,Growth,EUR
+844,Customer.0844@RetailDemo.local,2025-12-18,Paid Search,DE,Growth,EUR
+845,Customer.0845@RetailDemo.local,2024-08-02,Paid Search,ES,Starter,EUR
+846,  CUSTOMER.0846@RETAILDEMO.LOCAL  ,2024-12-08,LinkedIn,ES,Scale,EUR
+847,Customer.0847@RetailDemo.local,2025-01-18, organic ,PT,Starter,EUR
+848,Customer.0848@RetailDemo.local,2025-06-19,Paid Search,US,Starter,USD
+849,Customer.0849@RetailDemo.local,2025-04-01,LinkedIn,PT,Growth,EUR
+850,Customer.0850@RetailDemo.local,2024-07-07,ORGANIC,ES,Scale,EUR
+851,Customer.0851@RetailDemo.local,2025-01-06,Partner,,Growth,EUR
+852,Customer.0852@RetailDemo.local,2025-07-01,Partner,DE,Growth,EUR
+853,Customer.0853@RetailDemo.local,2025-12-06,Partner,UK,Scale,GBP
+854,Customer.0854@RetailDemo.local,2024-09-02,Organic,DE,Growth,EUR
+855,  CUSTOMER.0855@RETAILDEMO.LOCAL  ,2025-03-22,LinkedIn,ES,Growth,EUR
+856,Customer.0856@RetailDemo.local,2024-05-25,Organic,ES,Growth,EUR
+857,Customer.0857@RetailDemo.local,2025-07-07,Paid Search,DE,Growth,EUR
+858,Customer.0858@RetailDemo.local,2025-10-14, linkedin ,UK,Growth,GBP
+859,Customer.0859@RetailDemo.local,2025-02-22,Paid Search,PT,Starter,EUR
+860,Customer.0860@RetailDemo.local,2025-03-23,LinkedIn,DE,Growth,EUR
+861,Customer.0861@RetailDemo.local,2024-08-23,Paid Search,US,Starter,USD
+862,Customer.0862@RetailDemo.local,2025-04-23,LinkedIn,UK,Starter,GBP
+863,Customer.0863@RetailDemo.local,2025-11-17,LinkedIn,FR,Starter,EUR
+864,  CUSTOMER.0864@RETAILDEMO.LOCAL  ,2025-03-14,Organic,ES,Growth,EUR
+865,Customer.0865@RetailDemo.local,2025-03-21,Organic,ES,Starter,EUR
+866,Customer.0866@RetailDemo.local,2025-05-03,Organic,US,Starter,USD
+867,Customer.0867@RetailDemo.local,2024-04-23,PAID SEARCH,PT,Scale,EUR
+868,Customer.0868@RetailDemo.local,2025-12-23,Referral,ES,Growth,EUR
+869,Customer.0869@RetailDemo.local,2025-12-04, organic ,PT,Starter,EUR
+870,Customer.0870@RetailDemo.local,2024-05-25,Referral,ES,Growth,EUR
+871,Customer.0871@RetailDemo.local,2024-04-12,Organic,PT,Starter,EUR
+872,Customer.0872@RetailDemo.local,2025-12-13,Organic,FR,Starter,EUR
+873,  CUSTOMER.0873@RETAILDEMO.LOCAL  ,2024-03-17,Organic,ES,Growth,EUR
+874,Customer.0874@RetailDemo.local,2025-06-06,Organic,,Growth,EUR
+875,Customer.0875@RetailDemo.local,2024-08-01,Organic,ES,Starter,EUR
+876,Customer.0876@RetailDemo.local,2025-12-10,Partner,US,Growth,USD
+877,Customer.0877@RetailDemo.local,2024-03-22,Organic,ES,Starter,EUR
+878,Customer.0878@RetailDemo.local,2025-02-09,Paid Search,ES,Growth,EUR
+879,Customer.0879@RetailDemo.local,2024-11-25,Organic,FR,Starter,EUR
+880,Customer.0880@RetailDemo.local,2025-03-23, organic ,ES,Growth,EUR
+881,Customer.0881@RetailDemo.local,2024-09-26,Partner,ES,Growth,EUR
+882,  CUSTOMER.0882@RETAILDEMO.LOCAL  ,2025-04-05,Organic,PT,Starter,EUR
+883,Customer.0883@RetailDemo.local,2025-07-24,Organic,ES,Scale,EUR
+884,Customer.0884@RetailDemo.local,2025-09-06,PARTNER,DE,Growth,EUR
+885,Customer.0885@RetailDemo.local,2025-02-17,Paid Search,ES,Growth,EUR
+886,Customer.0886@RetailDemo.local,2025-04-24,Organic,PT,Starter,EUR
+887,Customer.0887@RetailDemo.local,2025-10-14,Referral,PT,Scale,EUR
+888,Customer.0888@RetailDemo.local,2024-05-10,Partner,PT,Starter,EUR
+889,Customer.0889@RetailDemo.local,2024-08-09,Paid Search,DE,Scale,EUR
+890,Customer.0890@RetailDemo.local,2025-06-07,LinkedIn,PT,Scale,EUR
+891,  CUSTOMER.0891@RETAILDEMO.LOCAL  ,2025-10-05, partner ,PT,Scale,EUR
+892,Customer.0892@RetailDemo.local,2025-12-08,Referral,ES,Growth,EUR
+893,Customer.0893@RetailDemo.local,2024-05-04,Paid Search,DE,Scale,EUR
+894,Customer.0894@RetailDemo.local,2024-06-21,Paid Search,DE,Starter,EUR
+895,Customer.0895@RetailDemo.local,2024-06-03,Paid Search,DE,Growth,EUR
+896,Customer.0896@RetailDemo.local,2024-06-01,Paid Search,ES,Starter,EUR
+897,Customer.0897@RetailDemo.local,2025-07-03,LinkedIn,,Growth,USD
+898,Customer.0898@RetailDemo.local,2025-05-09,Organic,ES,Starter,EUR
+899,Customer.0899@RetailDemo.local,2025-08-15,Organic,ES,Starter,EUR
+900,  CUSTOMER.0900@RETAILDEMO.LOCAL  ,2025-05-22,LinkedIn,DE,Scale,EUR
+901,Customer.0901@RetailDemo.local,2024-10-16,LINKEDIN,ES,Scale,EUR
+902,Customer.0902@RetailDemo.local,2024-04-18, referral ,DE,Scale,EUR
+903,Customer.0903@RetailDemo.local,2025-03-09,Referral,UK,Growth,GBP
+904,Customer.0904@RetailDemo.local,2025-08-09,Organic,FR,Scale,EUR
+905,Customer.0905@RetailDemo.local,2024-10-14,Partner,UK,Scale,GBP
+906,Customer.0906@RetailDemo.local,2024-12-13,Partner,ES,Growth,EUR
+907,Customer.0907@RetailDemo.local,2025-02-15,Partner,DE,Growth,EUR
+908,Customer.0908@RetailDemo.local,2025-01-21,Paid Search,FR,Starter,EUR
+909,  CUSTOMER.0909@RETAILDEMO.LOCAL  ,2025-03-03,Referral,UK,Growth,GBP
+910,Customer.0910@RetailDemo.local,2025-03-23,Organic,PT,Starter,EUR
+911,Customer.0911@RetailDemo.local,2024-09-02,Referral,PT,Growth,EUR
+912,Customer.0912@RetailDemo.local,2024-08-01,LinkedIn,PT,Growth,EUR
+913,Customer.0913@RetailDemo.local,2025-04-02, partner ,ES,Growth,EUR
+914,Customer.0914@RetailDemo.local,2024-07-01,LinkedIn,ES,Scale,EUR
+915,Customer.0915@RetailDemo.local,2024-12-05,Organic,ES,Starter,EUR
+916,Customer.0916@RetailDemo.local,2025-03-17,Paid Search,US,Growth,USD
+917,Customer.0917@RetailDemo.local,2025-12-07,Referral,FR,Growth,EUR
+918,  CUSTOMER.0918@RETAILDEMO.LOCAL  ,2025-12-08,LINKEDIN,US,Growth,USD
+919,Customer.0919@RetailDemo.local,2024-05-23,Paid Search,US,Growth,USD
+920,Customer.0920@RetailDemo.local,2024-04-19,Organic,,Growth,EUR
+921,Customer.0921@RetailDemo.local,2024-03-11,LinkedIn,UK,Starter,GBP
+922,Customer.0922@RetailDemo.local,2025-03-19,Organic,US,Starter,USD
+923,Customer.0923@RetailDemo.local,2024-04-18,Referral,ES,Growth,EUR
+924,Customer.0924@RetailDemo.local,2025-08-06, referral ,ES,Starter,EUR
+925,Customer.0925@RetailDemo.local,2025-01-20,Referral,ES,Growth,EUR
+926,Customer.0926@RetailDemo.local,2024-04-06,LinkedIn,ES,Growth,EUR
+927,  CUSTOMER.0927@RETAILDEMO.LOCAL  ,2024-03-05,Referral,ES,Starter,EUR
+928,Customer.0928@RetailDemo.local,2024-11-26,Organic,ES,Scale,EUR
+929,Customer.0929@RetailDemo.local,2025-05-24,LinkedIn,ES,Scale,EUR
+930,Customer.0930@RetailDemo.local,2024-02-05,Referral,UK,Starter,GBP
+931,Customer.0931@RetailDemo.local,2024-06-13,Referral,FR,Growth,EUR
+932,Customer.0932@RetailDemo.local,2025-09-10,Referral,PT,Growth,EUR
+933,Customer.0933@RetailDemo.local,2025-07-11,Referral,ES,Starter,EUR
+934,Customer.0934@RetailDemo.local,2025-09-07,Paid Search,ES,Starter,EUR
+935,Customer.0935@RetailDemo.local,2025-03-01, organic ,ES,Starter,EUR
+936,  CUSTOMER.0936@RETAILDEMO.LOCAL  ,2025-12-23,Organic,US,Scale,USD
+937,Customer.0937@RetailDemo.local,2024-09-14,Referral,FR,Growth,EUR
+938,Customer.0938@RetailDemo.local,2025-09-22,Referral,DE,Scale,EUR
+939,Customer.0939@RetailDemo.local,2025-02-04,Referral,ES,Starter,EUR
+940,Customer.0940@RetailDemo.local,2024-12-21,Referral,ES,Growth,EUR
+941,Customer.0941@RetailDemo.local,2024-01-26,LinkedIn,ES,Scale,EUR
+942,Customer.0942@RetailDemo.local,2024-06-10,Partner,ES,Scale,EUR
+943,Customer.0943@RetailDemo.local,2025-05-06,Organic,,Growth,EUR
+944,Customer.0944@RetailDemo.local,2025-09-03,Paid Search,PT,Growth,EUR
+945,  CUSTOMER.0945@RETAILDEMO.LOCAL  ,2025-03-08,Paid Search,DE,Scale,EUR
+946,Customer.0946@RetailDemo.local,2024-11-18, organic ,ES,Growth,EUR
+947,Customer.0947@RetailDemo.local,2024-11-21,LinkedIn,FR,Scale,EUR
+948,Customer.0948@RetailDemo.local,2024-09-25,Referral,ES,Growth,EUR
+949,Customer.0949@RetailDemo.local,2025-11-22,Referral,PT,Scale,EUR
+950,Customer.0950@RetailDemo.local,2025-04-21,LinkedIn,ES,Starter,EUR
+951,Customer.0951@RetailDemo.local,2025-04-09,Referral,UK,Scale,GBP
+952,Customer.0952@RetailDemo.local,2024-04-02,PARTNER,ES,Growth,EUR
+953,Customer.0953@RetailDemo.local,2025-10-18,Organic,ES,Growth,EUR
+954,  CUSTOMER.0954@RETAILDEMO.LOCAL  ,2025-09-02,Organic,ES,Growth,EUR
+955,Customer.0955@RetailDemo.local,2024-08-14,Partner,UK,Scale,GBP
+956,Customer.0956@RetailDemo.local,2025-03-19,Referral,ES,Starter,EUR
+957,Customer.0957@RetailDemo.local,2025-06-16, partner ,DE,Scale,EUR
+958,Customer.0958@RetailDemo.local,2024-10-02,Paid Search,DE,Starter,EUR
+959,Customer.0959@RetailDemo.local,2025-04-25,Partner,DE,Starter,EUR
+960,Customer.0960@RetailDemo.local,2025-02-18,LinkedIn,ES,Growth,EUR

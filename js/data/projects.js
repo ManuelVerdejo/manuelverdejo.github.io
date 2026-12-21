@@ -12,7 +12,7 @@
             {
                 id: 0,
                 featured: true,
-                featuredRank: 3,
+                featuredRank: 6,
                 caseStudy: {
                     impact: 'Carga CSV/Excel en memoria del navegador, limpia valores perdidos, lanza tests estadísticos y exporta el script en Python o el informe en PDF sin subir archivos fuera del equipo.'
                 },
@@ -82,8 +82,6 @@
             },
             {
                 id: 3,
-                featured: true,
-                featuredRank: 5,
                 caseStudy: {
                     impact: 'AUC de 0,8245 en test sobre una cartera simulada de 10.000 préstamos, calibración Platt y simulador de puntuación crediticia en navegador.'
                 },
@@ -153,8 +151,6 @@
             },
             {
                 id: 6,
-                featured: true,
-                featuredRank: 6,
                 caseStudy: {
                     impact: 'Aprende las ecuaciones continuas de Lorenz y Rössler en el espacio latente y comprueba que conserva exponentes de Lyapunov y cortes de Poincaré.'
                 },
@@ -227,8 +223,6 @@
             },
             {
                 id: 9,
-                featured: true,
-                featuredRank: 4,
                 caseStudy: {
                     impact: 'AUC 0,89, fidelidad SHAP 0,92 y brecha de paridad demográfica medida (0,16), con informe PDF y simulador What-If en el navegador.'
                 },
@@ -302,6 +296,7 @@
             },
             {
                 id: 12,
+                tier: 'academic',
                 title: 'Simulador de Ecosistema Artificial',
                 description: 'Simulación 2D por agentes sobre una rejilla de 200x200 en Pygame (con opción CLI --headless): modela depredadores, herbívoros, herencia genética de rasgos, estaciones y búsqueda de caminos A*.',
                 overview: {
@@ -324,6 +319,7 @@
             },
             {
                 id: 13,
+                tier: 'academic',
                 title: 'Modelo Evolutivo de Civilización',
                 description: 'Simulación estocástica sobre mapas procedimentales que sigue la expansión y caída de culturas rivales según clima, relieve y recursos, modelando demografía, comercio, alianzas y avance tecnológico en Python.',
                 overview: {
@@ -374,6 +370,7 @@
             },
             {
                 id: 15,
+                tier: 'academic',
                 title: 'ACP – Proyecto Teno',
                 description: 'Informe en SPSS que resume 10 variables fisicoquímicas del suelo en 39 parcelas de la península de Teno mediante Análisis de Componentes Principales, contraste KMO/Bartlett y rotaciones Varimax, Quartimax y Equamax.',
                 overview: {
@@ -396,6 +393,7 @@
             },
             {
                 id: 16,
+                tier: 'academic',
                 title: 'Clustering – Proyecto Teno (Dataset Iris)',
                 description: 'Informe en SPSS de análisis clúster y ANOVA: bajo la portada de Proyecto Teno contrasta la clasificación botánica de los 150 ejemplares Iris mediante enlace simple, método de Ward, K-Medias y ANOVA.',
                 overview: {
@@ -418,6 +416,7 @@
             },
             {
                 id: 17,
+                tier: 'academic',
                 title: 'Regresión Lineal – Ríos de Nueva York',
                 description: 'Informe en SPSS de regresión lineal múltiple sobre calidad del agua en 20 ríos de Nueva York (datos de Ali S. Hadi): modela el nitrógeno según usos del suelo aplicando Forward Selection, Durbin-Watson y distancia de Cook.',
                 overview: {
@@ -440,6 +439,7 @@
             },
             {
                 id: 18,
+                tier: 'academic',
                 title: 'Clustering – Ríos de Nueva York',
                 description: 'Presentación en SPSS y R sobre 20 ríos de Nueva York que compara cinco enlaces jerárquicos, selección del número de grupos en factoextra (k=2), K-Medias, PCA y validación con ANOVA.',
                 overview: {
@@ -506,6 +506,7 @@
             },
             {
                 id: 21,
+                tier: 'academic',
                 title: 'Modelado LOESS, Clustering y PCA',
                 description: 'Script completo de estadística aplicada en R con regresión OLS y LOESS, contrastes de normalidad, estabilidad PCA con 1.000 réplicas Bootstrap, cinco dendrogramas, K-Medoides/K-Means y salidas en Plotly 3D.',
                 overview: {
@@ -528,6 +529,7 @@
             },
             {
                 id: 22,
+                tier: 'academic',
                 title: 'Regresión LOESS, Bootstrap y PCA',
                 description: 'Script en R centrado en contrastes e inferencia cuando existen relaciones curvas o colinealidad: compara selección stepAIC frente a suavizado LOESS, calcula intervalos Bootstrap y aplica rotaciones GPArotation.',
                 overview: {
@@ -624,7 +626,7 @@
             {
                 id: 26,
                 featured: true,
-                featuredRank: 2,
+                featuredRank: 5,
                 caseStudy: {
                     impact: '96,2% de precisión, 100% de recall y F1 de 0,980 en test sobre 1.500 trayectos (€11.156 de exceso estimado) junto a comparador web Ruta A vs. B.'
                 },
@@ -648,13 +650,100 @@
                     { src: 'projects/logistics-fleet-analytics/figures/fuel_anomalies.svg', caption: 'Alertas de consumo anómalo (GBR + Isolation Forest)' },
                     { src: 'projects/logistics-fleet-analytics/figures/route_profitability.svg', caption: 'Margen neto (%) y coste por kilómetro en corredores' }
                 ]
+            },
+            {
+                id: 27,
+                featured: true,
+                featuredRank: 2,
+                caseStudy: {
+                    impact: '€965,568 en ingresos netos (margen bruto 71.8%) sobre 8,691 pedidos limpios, 347 duplicados eliminados y 7/7 tests de calidad PASS.'
+                },
+                title: 'Analytics Engineering con dbt y DuckDB/SQL',
+                description: 'Proyecto dbt por capas (staging, intermediate y marts) sobre datos sucios multimoneda EUR/USD/GBP con deduplicación, churn mensual, LTV:CAC por canal y 7 tests automáticos de calidad.',
+                overview: {
+                    what: 'Arquitectura moderna de Analytics Engineering que transforma exportaciones crudas de retail y suscripciones en tablas analíticas listas para dirección.',
+                    how: 'El generador incluye duplicados, espacios/mayúsculas inconsistentes, países nulos, pedidos cancelados e importes negativos (con opción --live-fx a la API de Frankfurter). dbt/SQL construye vistas staging, enriquecimiento multimoneda en intermediate y marts de MRR, churn y unit economics (mejor canal: Referral 20.4x vs. Paid Search 2.2x).',
+                    stack: 'dbt, DuckDB / SQLite, SQL (CTEs y Window Functions), Python, YAML y pytest.'
+                },
+                technologies: ['dbt', 'DuckDB', 'SQL', 'Analytics Engineering', 'Python', 'Data Quality'],
+                domain: 'bi',
+                category: 'Business Intelligence & SQL',
+                details: 'Capas staging/intermediate/marts en dbt, conversión multimoneda EUR/USD/GBP, unit economics LTV:CAC, 7 tests DQ y explorador SQL interactivo.',
+                githubUrl: REPO_BASE + '/tree/main/projects/retail-dbt-analytics',
+                demoUrl: 'projects/retail-dbt-analytics/demo.html',
+                docsUrl: '',
+                downloadUrl: '',
+                thumbnail: 'projects/retail-dbt-analytics/figures/mrr_margin_trend.svg',
+                gallery: [
+                    { src: 'projects/retail-dbt-analytics/figures/mrr_margin_trend.svg', caption: 'Ingresos netos mensuales (EUR), media móvil 3M y margen bruto' },
+                    { src: 'projects/retail-dbt-analytics/figures/channel_ltv_cac.svg', caption: 'Unit economics por canal: LTV bruto frente a CAC' },
+                    { src: 'projects/retail-dbt-analytics/figures/dq_lineage_summary.svg', caption: 'Linaje raw → staging → intermediate → marts y auditoría DQ' }
+                ]
+            },
+            {
+                id: 28,
+                featured: true,
+                featuredRank: 3,
+                caseStudy: {
+                    impact: 'Veredicto SHIP sobre N = 28,000 usuarios: lift de +1.24 pp (p = 0.00002), SRM PASS e impacto estimado de €1,524,975/año.'
+                },
+                title: 'A/B Testing y Experimentación de Producto',
+                description: 'Evaluación estadística de un rediseño de checkout (N = 28.000): potencia, control SRM, z-test, bootstrap (4.000), posterior Bayesiana Beta-Binomial, guardrails y ajuste Holm-Bonferroni por segmentos.',
+                overview: {
+                    what: 'Marco completo de experimentación de producto para decidir con rigor si desplegar, iterar o detener un nuevo flujo de compra en 1 página.',
+                    how: 'Valida la aleatorización con chi-cuadrado (SRM), estima el lift de conversión con z-test, bootstrap no paramétrico y probabilidad Bayesiana P(B > A), vigila latencia, errores y reembolsos como guardrails, y corrige el análisis por dispositivo y tipo de usuario con Holm-Bonferroni. Incluye calculadora A/B y de potencia en vivo.',
+                    stack: 'Python, SciPy, NumPy, Pandas, pytest, HTML/JavaScript y SVG.'
+                },
+                technologies: ['Python', 'A/B Testing', 'Statistics', 'SciPy', 'Hypothesis Testing', 'JavaScript'],
+                domain: 'statistics',
+                category: 'Estadística y Experimentación',
+                details: 'Análisis A/B end-to-end con SRM, potencia, bootstrap, Bayes Beta-Binomial, Holm-Bonferroni, guardrails y calculadora interactiva.',
+                githubUrl: REPO_BASE + '/tree/main/projects/ab-testing-experimentation',
+                demoUrl: 'projects/ab-testing-experimentation/demo.html',
+                docsUrl: '',
+                downloadUrl: '',
+                thumbnail: 'projects/ab-testing-experimentation/figures/ab_lift_ci.svg',
+                gallery: [
+                    { src: 'projects/ab-testing-experimentation/figures/ab_lift_ci.svg', caption: 'Forest plot del lift de conversión e IC 95% por segmento' },
+                    { src: 'projects/ab-testing-experimentation/figures/bootstrap_posterior.svg', caption: 'Distribución bootstrap y probabilidad Bayesiana P(B > A)' },
+                    { src: 'projects/ab-testing-experimentation/figures/power_mde_curve.svg', caption: 'Curva de tamaño muestral frente a MDE relativo' }
+                ]
+            },
+            {
+                id: 29,
+                featured: true,
+                featuredRank: 4,
+                caseStudy: {
+                    impact: '€718,311 en 3,415 pedidos (margen 25.1%, +0.35% vs. presupuesto), libro Excel con fórmulas vivas, 18 medidas DAX y PDF ejecutivo.'
+                },
+                title: 'Pack Ejecutivo Excel + Power BI (Retail Iberia)',
+                description: 'Entregable P&L de negocio con libro Excel (.xlsx) basado en fórmulas vivas SUMIFS/IFERROR y gráficos nativos, kit Power BI (18 medidas DAX, Power Query M, esquema en estrella y RLS) y PDF ejecutivo.',
+                overview: {
+                    what: 'Cuadro de mando financiero y comercial para seguimiento de ventas reales frente a presupuesto, márgenes por categoría y clasificación Pareto ABC en 5 regiones.',
+                    how: 'Genera un esquema en estrella limpio (ventas, presupuesto, productos y tiendas), un archivo .xlsx descargable con 6 pestañas automatizadas y controles de calidad, un resumen ejecutivo en PDF de 1 página, el código DAX/Power Query M listo para Power BI Desktop y un visor web interactivo por año.',
+                    stack: 'Excel (.xlsx), openpyxl, Power BI, DAX, Power Query (M), Python y PDF.'
+                },
+                technologies: ['Excel', 'Power BI', 'DAX', 'Power Query', 'openpyxl', 'BI'],
+                domain: 'bi',
+                category: 'Business Intelligence & SQL',
+                details: 'Pack Retail Iberia con .xlsx descargable (fórmulas SUMIFS/IFERROR y 2 gráficos), 18 medidas DAX, Power Query M, esquema en estrella y PDF.',
+                githubUrl: REPO_BASE + '/tree/main/projects/retail-bi-excel-pack',
+                demoUrl: 'projects/retail-bi-excel-pack/demo.html',
+                docsUrl: 'projects/retail-bi-excel-pack/reports/Resumen_Ejecutivo_Retail_BI.pdf',
+                downloadUrl: 'projects/retail-bi-excel-pack/output/Retail_Executive_KPI_Pack.xlsx',
+                thumbnail: 'projects/retail-bi-excel-pack/figures/revenue_vs_budget.svg',
+                gallery: [
+                    { src: 'projects/retail-bi-excel-pack/figures/revenue_vs_budget.svg', caption: 'Ingresos reales mensuales frente a presupuesto (EUR)' },
+                    { src: 'projects/retail-bi-excel-pack/figures/region_margin_mix.svg', caption: 'Desviación vs. presupuesto y margen bruto por región' },
+                    { src: 'projects/retail-bi-excel-pack/figures/pareto_abc_profit.svg', caption: 'Análisis Pareto ABC de beneficio bruto acumulado por SKU' }
+                ]
             }
         ],
         en: [
             {
                 id: 0,
                 featured: true,
-                featuredRank: 3,
+                featuredRank: 6,
                 caseStudy: {
                     impact: 'Loads CSV/Excel files in browser memory, cleans missing values, runs statistical tests, and exports Python scripts or PDF reports with no server uploads.'
                 },
@@ -724,8 +813,6 @@
             },
             {
                 id: 3,
-                featured: true,
-                featuredRank: 5,
                 caseStudy: {
                     impact: '0.8245 test ROC-AUC on a 10,000-loan portfolio, Platt calibration, and an interactive credit scorecard simulator in the browser.'
                 },
@@ -795,8 +882,6 @@
             },
             {
                 id: 6,
-                featured: true,
-                featuredRank: 6,
                 caseStudy: {
                     impact: 'Learns continuous Lorenz and Rössler dynamics in latent space while preserving Lyapunov exponents and Poincaré cross-sections.'
                 },
@@ -869,8 +954,6 @@
             },
             {
                 id: 9,
-                featured: true,
-                featuredRank: 4,
                 caseStudy: {
                     impact: '0.89 AUC, 0.92 SHAP fidelity, and quantified demographic parity gap (0.16), published with an executive PDF report and browser What-If dashboard.'
                 },
@@ -944,6 +1027,7 @@
             },
             {
                 id: 12,
+                tier: 'academic',
                 title: 'Artificial Ecosystem Simulator',
                 description: 'Agent-based 2D ecological simulation on a 200x200 terrain grid in Pygame (plus --headless CLI mode): models predators, herbivores, genetic traits, seasons, and terrain-weighted A* pathfinding.',
                 overview: {
@@ -966,6 +1050,7 @@
             },
             {
                 id: 13,
+                tier: 'academic',
                 title: 'Civilization Evolutionary Model',
                 description: 'Stochastic grid simulation over procedural terrain tracking the expansion and decline of competing cultures under shifting climate and geology, modeling trade, diplomacy, and technology in Python.',
                 overview: {
@@ -1016,6 +1101,7 @@
             },
             {
                 id: 15,
+                tier: 'academic',
                 title: 'PCA Analysis – Teno Project',
                 description: 'SPSS report condensing 10 soil chemistry measurements across 39 goat-grazing plots in the Teno Peninsula into principal components using Z-scores, KMO/Bartlett tests, and Varimax, Quartimax, and Equamax rotations.',
                 overview: {
@@ -1038,6 +1124,7 @@
             },
             {
                 id: 16,
+                tier: 'academic',
                 title: 'Clustering Analysis – Teno Project (Iris Dataset)',
                 description: 'SPSS clustering and ANOVA report: published under the Teno cover template, it evaluates unsupervised separation on the 150-sample Iris dataset using single linkage, Ward dendrograms, K-Means, and ANOVA.',
                 overview: {
@@ -1060,6 +1147,7 @@
             },
             {
                 id: 17,
+                tier: 'academic',
                 title: 'Linear Regression – New York Rivers',
                 description: 'SPSS multiple linear regression report on nitrogen levels across 20 New York rivers (Ali S. Hadi dataset), modeling adjacent land uses with Forward Selection, Durbin-Watson, and Cook’s distance.',
                 overview: {
@@ -1082,6 +1170,7 @@
             },
             {
                 id: 18,
+                tier: 'academic',
                 title: 'Clustering Analysis – New York Rivers',
                 description: 'SPSS and R presentation grouping 20 New York rivers across five hierarchical linkages, Elbow/Silhouette selection in factoextra (k=2), K-Means, PCA projections, and ANOVA.',
                 overview: {
@@ -1148,6 +1237,7 @@
             },
             {
                 id: 21,
+                tier: 'academic',
                 title: 'LOESS Modeling, Clustering & PCA',
                 description: 'Applied R script covering OLS and LOESS regression, normality diagnostics, PCA stability across 1,000 Bootstrap resamples, five dendrograms, K-Medoids/K-Means selection, and 3D Plotly charts.',
                 overview: {
@@ -1170,6 +1260,7 @@
             },
             {
                 id: 22,
+                tier: 'academic',
                 title: 'LOESS Regression, Bootstrap & PCA',
                 description: 'R inference script focused on nonlinear curves and collinearity: benchmarks stepAIC against LOESS smoothing, computes 95% Bootstrap confidence intervals, and applies GPArotation factor rotations.',
                 overview: {
@@ -1266,7 +1357,7 @@
             {
                 id: 26,
                 featured: true,
-                featuredRank: 2,
+                featuredRank: 5,
                 caseStudy: {
                     impact: '96.2% precision, 100% recall, and 0.980 F1 on held-out test trips (€11,156 estimated excess diesel) plus an interactive Route A vs. B calculator.'
                 },
@@ -1289,6 +1380,93 @@
                 gallery: [
                     { src: 'projects/logistics-fleet-analytics/figures/fuel_anomalies.svg', caption: 'Flagged fuel consumption anomalies (GBR + Isolation Forest)' },
                     { src: 'projects/logistics-fleet-analytics/figures/route_profitability.svg', caption: 'Net margin (%) and cost per km by corridor' }
+                ]
+            },
+            {
+                id: 27,
+                featured: true,
+                featuredRank: 2,
+                caseStudy: {
+                    impact: '€965,568 net revenue (71.8% gross margin) across 8,691 clean orders, 347 duplicates removed, and 7/7 DQ assertions PASS.'
+                },
+                title: 'Analytics Engineering with dbt & DuckDB/SQL',
+                description: 'Layered dbt project (staging, intermediate, marts) over messy multi-currency EUR/USD/GBP data with deduplication, monthly churn, channel LTV:CAC, and 7 automated data quality assertions.',
+                overview: {
+                    what: 'Modern Analytics Engineering architecture turning raw retail and subscription exports into tested, executive-ready business marts.',
+                    how: 'Includes duplicate snapshots, inconsistent casing/whitespace, null countries, cancelled/negative rows (plus optional --live-fx from Frankfurter API). dbt/SQL builds staging views, FX-converted intermediate orders, and revenue/churn/LTV:CAC marts (best channel: Referral 20.4x vs. Paid Search 2.2x).',
+                    stack: 'dbt, DuckDB / SQLite, SQL (CTEs & Window Functions), Python, YAML, and pytest.'
+                },
+                technologies: ['dbt', 'DuckDB', 'SQL', 'Analytics Engineering', 'Python', 'Data Quality'],
+                domain: 'bi',
+                category: 'Business Intelligence & SQL',
+                details: 'Staging/intermediate/marts dbt layers, EUR/USD/GBP FX conversion, LTV:CAC unit economics, 7 DQ tests, and interactive SQL explorer.',
+                githubUrl: REPO_BASE + '/tree/main/projects/retail-dbt-analytics',
+                demoUrl: 'projects/retail-dbt-analytics/demo.html',
+                docsUrl: '',
+                downloadUrl: '',
+                thumbnail: 'projects/retail-dbt-analytics/figures/mrr_margin_trend.svg',
+                gallery: [
+                    { src: 'projects/retail-dbt-analytics/figures/mrr_margin_trend.svg', caption: 'Monthly net revenue (EUR), 3M rolling average & gross margin' },
+                    { src: 'projects/retail-dbt-analytics/figures/channel_ltv_cac.svg', caption: 'Channel unit economics: gross-profit LTV vs. CAC' },
+                    { src: 'projects/retail-dbt-analytics/figures/dq_lineage_summary.svg', caption: 'Raw → staging → intermediate → marts lineage & DQ audit' }
+                ]
+            },
+            {
+                id: 28,
+                featured: true,
+                featuredRank: 3,
+                caseStudy: {
+                    impact: 'SHIP decision on N = 28,000 users: +1.24 pp conversion lift (p = 0.00002), SRM PASS, and €1,524,975/yr projected impact.'
+                },
+                title: 'Product A/B Testing & Experimentation',
+                description: 'End-to-end checkout redesign experiment (N = 28,000): power sizing, SRM check, two-proportion z-test, bootstrap (4,000), Bayesian Beta-Binomial posterior, guardrails, and Holm-Bonferroni segments.',
+                overview: {
+                    what: 'Product experimentation framework built to decide rigorously whether to ship, iterate, or hold a simplified 1-page checkout flow.',
+                    how: 'Checks randomization via chi-square SRM, estimates conversion lift via z-test, non-parametric bootstrap, and Bayesian P(B > A), monitors latency, checkout errors, and refunds as guardrails, and adjusts device/user-type segments with Holm-Bonferroni. Ships with a live A/B & power calculator.',
+                    stack: 'Python, SciPy, NumPy, Pandas, pytest, HTML/JavaScript, and SVG.'
+                },
+                technologies: ['Python', 'A/B Testing', 'Statistics', 'SciPy', 'Hypothesis Testing', 'JavaScript'],
+                domain: 'statistics',
+                category: 'Statistics & Experimentation',
+                details: 'Full A/B workflow with SRM, power analysis, bootstrap, Bayesian posterior, Holm-Bonferroni adjustment, guardrails, and live calculator.',
+                githubUrl: REPO_BASE + '/tree/main/projects/ab-testing-experimentation',
+                demoUrl: 'projects/ab-testing-experimentation/demo.html',
+                docsUrl: '',
+                downloadUrl: '',
+                thumbnail: 'projects/ab-testing-experimentation/figures/ab_lift_ci.svg',
+                gallery: [
+                    { src: 'projects/ab-testing-experimentation/figures/ab_lift_ci.svg', caption: 'Conversion lift forest plot & 95% CI across segments' },
+                    { src: 'projects/ab-testing-experimentation/figures/bootstrap_posterior.svg', caption: 'Bootstrap lift distribution & Bayesian P(B > A)' },
+                    { src: 'projects/ab-testing-experimentation/figures/power_mde_curve.svg', caption: 'Required sample size vs. relative MDE curve' }
+                ]
+            },
+            {
+                id: 29,
+                featured: true,
+                featuredRank: 4,
+                caseStudy: {
+                    impact: '€718,311 across 3,415 orders (25.1% margin, +0.35% vs. budget), live-formula Excel pack, 18 DAX measures, and 1-page PDF.'
+                },
+                title: 'Executive Excel + Power BI Pack (Retail Iberia)',
+                description: 'Business P&L deliverable featuring a formula-driven Excel workbook (.xlsx with SUMIFS/IFERROR & native charts), Power BI semantic kit (18 DAX measures, Power Query M, star schema & RLS), and executive PDF.',
+                overview: {
+                    what: 'Commercial and financial reporting pack tracking actual revenue vs. budget, category margins, and ABC Pareto SKU profit concentration across 5 Iberian regions.',
+                    how: 'Builds a clean star schema (sales, budget, products, stores), a 6-sheet .xlsx workbook with live formulas and data quality checks, a 1-page selectable-text executive PDF, DAX & Power Query M scripts for Power BI Desktop, and an interactive web preview.',
+                    stack: 'Excel (.xlsx), openpyxl, Power BI, DAX, Power Query (M), Python, and PDF.'
+                },
+                technologies: ['Excel', 'Power BI', 'DAX', 'Power Query', 'openpyxl', 'BI'],
+                domain: 'bi',
+                category: 'Business Intelligence & SQL',
+                details: 'Retail Iberia pack with downloadable .xlsx (live SUMIFS/IFERROR + 2 charts), 18 DAX measures, Power Query M, star schema, and PDF.',
+                githubUrl: REPO_BASE + '/tree/main/projects/retail-bi-excel-pack',
+                demoUrl: 'projects/retail-bi-excel-pack/demo.html',
+                docsUrl: 'projects/retail-bi-excel-pack/reports/Resumen_Ejecutivo_Retail_BI.pdf',
+                downloadUrl: 'projects/retail-bi-excel-pack/output/Retail_Executive_KPI_Pack.xlsx',
+                thumbnail: 'projects/retail-bi-excel-pack/figures/revenue_vs_budget.svg',
+                gallery: [
+                    { src: 'projects/retail-bi-excel-pack/figures/revenue_vs_budget.svg', caption: 'Monthly actual revenue vs. budget (EUR)' },
+                    { src: 'projects/retail-bi-excel-pack/figures/region_margin_mix.svg', caption: 'Budget variance & gross margin by region' },
+                    { src: 'projects/retail-bi-excel-pack/figures/pareto_abc_profit.svg', caption: 'ABC Pareto cumulative gross profit curve by SKU' }
                 ]
             }
         ]

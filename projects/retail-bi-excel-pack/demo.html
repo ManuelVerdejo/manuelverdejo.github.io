@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pack Ejecutivo Excel + Power BI — Retail Iberia</title>
+<style>
+  :root { --bg:#f8fafc; --surface:#fff; --border:#e2e8f0; --text:#0f172a; --muted:#475569; --soft:#64748b; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; padding:2rem 1rem 3rem; }
+  .wrap { max-width:1080px; margin:0 auto; }
+  .topbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; padding-bottom:1.25rem; border-bottom:1px solid var(--border); margin-bottom:1.75rem; }
+  h1 { font-size:1.55rem; letter-spacing:-0.02em; }
+  .sub { color:var(--muted); font-size:0.92rem; margin-top:0.25rem; }
+  .actions { display:flex; flex-wrap:wrap; gap:0.45rem; }
+  .btn { display:inline-block; padding:0.48rem 0.9rem; border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:4px; text-decoration:none; font-size:0.83rem; font-weight:600; cursor:pointer; }
+  .btn-dark { background:#0f172a; color:#fff; border-color:#0f172a; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:0.9rem; margin-bottom:1.5rem; }
+  .kpi { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:1rem 1.1rem; }
+  .kpi-label { font-size:0.75rem; text-transform:uppercase; letter-spacing:0.04em; color:var(--soft); font-weight:600; }
+  .kpi-val { font-size:1.42rem; font-weight:700; margin-top:0.2rem; }
+  .kpi-note { font-size:0.78rem; color:var(--muted); margin-top:0.15rem; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:4px; padding:1.25rem; margin-bottom:1.25rem; }
+  .card h2 { font-size:1.05rem; margin-bottom:0.75rem; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+  img.fig { width:100%; height:auto; display:block; border:1px solid #eef2f6; border-radius:4px; background:#fff; }
+  .tabs { display:flex; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.75rem; }
+  .tab { appearance:none; border:1px solid var(--border); background:#fff; color:var(--muted); padding:0.35rem 0.72rem; border-radius:4px; cursor:pointer; font-size:0.8rem; font-weight:600; }
+  .tab.active { background:#0f172a; color:#fff; border-color:#0f172a; }
+  table { width:100%; border-collapse:collapse; font-size:0.84rem; }
+  th, td { padding:0.55rem 0.65rem; border-bottom:1px solid #eef2f6; text-align:left; }
+  th { color:var(--soft); font-weight:600; font-size:0.78rem; background:#f8fafc; }
+  td.num, th.num { text-align:right; font-family:ui-monospace,Consolas,monospace; }
+  pre { background:#0f172a; color:#e2e8f0; padding:1rem; border-radius:4px; overflow-x:auto; font-size:0.79rem; line-height:1.5; max-height:360px; }
+  @media (max-width:820px) { .grid2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>Pack Ejecutivo Excel + Power BI — Retail Iberia</h1>
+      <p class="sub">Libro <code>.xlsx</code> con fórmulas vivas, Power Query M, 18 medidas DAX, modelo en estrella y resumen ejecutivo en PDF.</p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-dark" href="output/Retail_Executive_KPI_Pack.xlsx" download>Descargar .xlsx</a>
+      <a class="btn" href="reports/Resumen_Ejecutivo_Retail_BI.pdf" target="_blank" rel="noopener noreferrer">PDF Ejecutivo</a>
+      <a class="btn" href="../../index.html#proyectos">&larr; Portafolio</a>
+    </div>
+  </div>
+
+  <div class="kpis" id="kpi-strip">
+    <div class="kpi"><div class="kpi-label">Ingresos Netos</div><div class="kpi-val" id="k-rev">&euro;718,311</div><div class="kpi-note" id="k-ord">3,415 pedidos</div></div>
+    <div class="kpi"><div class="kpi-label">Beneficio Bruto</div><div class="kpi-val" id="k-gp">&euro;180,076</div><div class="kpi-note">2024–2025</div></div>
+    <div class="kpi"><div class="kpi-label">Margen Bruto %</div><div class="kpi-val" id="k-mg">25.1%</div><div class="kpi-note">Mejor cat.: Moda</div></div>
+    <div class="kpi"><div class="kpi-label">Var. vs Presupuesto</div><div class="kpi-val" id="k-var">+0.3%</div><div class="kpi-note">SKUs clase A: 9</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Filtro interactivo por año y región</h2>
+    <div class="tabs" id="year-tabs">
+      <button type="button" class="tab active" data-year="ALL">Todos (2024–2025)</button>
+      <button type="button" class="tab" data-year="2024">2024</button>
+      <button type="button" class="tab" data-year="2025">2025</button>
+    </div>
+    <table>
+      <thead><tr><th>Región</th><th class="num">Pedidos</th><th class="num">Real EUR</th><th class="num">Presupuesto EUR</th><th class="num">Var. %</th><th class="num">Beneficio EUR</th><th class="num">Margen %</th></tr></thead>
+      <tbody id="reg-tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>Visualizaciones ejecutivas</h2>
+    <img class="fig" src="figures/revenue_vs_budget.svg" alt="Ingresos vs presupuesto mensual">
+    <div class="grid2" style="margin-top:1rem;">
+      <img class="fig" src="figures/region_margin_mix.svg" alt="Mix regional y margen">
+      <img class="fig" src="figures/pareto_abc_profit.svg" alt="Curva Pareto ABC">
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Código Power BI (DAX &amp; Power Query M)</h2>
+    <div class="tabs">
+      <button type="button" class="tab active" id="tab-dax">measures.dax (18 medidas)</button>
+      <button type="button" class="tab" id="tab-pq">transform.pq (Power Query M)</button>
+    </div>
+    <pre><code id="bi-code"></code></pre>
+  </div>
+</div>
+<script>
+(function () {
+  var DATA = {"regionYear": [{"anio": 2024, "region": "Andalucia", "orders_count": 342, "revenue_eur": 70754.32, "gross_profit_eur": 18066.0, "budget_eur": 69859.42}, {"anio": 2024, "region": "Cataluna", "orders_count": 399, "revenue_eur": 80047.32, "gross_profit_eur": 20254.45, "budget_eur": 79364.19}, {"anio": 2024, "region": "Levante", "orders_count": 262, "revenue_eur": 54172.59, "gross_profit_eur": 13743.32, "budget_eur": 57906.76}, {"anio": 2024, "region": "Madrid", "orders_count": 393, "revenue_eur": 87801.19, "gross_profit_eur": 22430.73, "budget_eur": 83148.59999999999}, {"anio": 2024, "region": "Norte", "orders_count": 246, "revenue_eur": 46268.89, "gross_profit_eur": 11553.14, "budget_eur": 45622.32}, {"anio": 2025, "region": "Andalucia", "orders_count": 361, "revenue_eur": 76222.6, "gross_profit_eur": 19034.44, "budget_eur": 77074.71}, {"anio": 2025, "region": "Cataluna", "orders_count": 377, "revenue_eur": 83133.6, "gross_profit_eur": 20817.670000000002, "budget_eur": 82210.27}, {"anio": 2025, "region": "Levante", "orders_count": 336, "revenue_eur": 75412.77, "gross_profit_eur": 18480.33, "budget_eur": 80442.03}, {"anio": 2025, "region": "Madrid", "orders_count": 405, "revenue_eur": 84791.41, "gross_profit_eur": 21011.37, "budget_eur": 79999.84}, {"anio": 2025, "region": "Norte", "orders_count": 294, "revenue_eur": 59706.79, "gross_profit_eur": 14684.1, "budget_eur": 60205.14}], "dax": "// Power BI DAX Measures Library — Retail Executive KPI Pack\n// Model: Star Schema (Fact_Ventas -> Dim_Calendario, Dim_Tiendas, Dim_Productos, Dim_Presupuesto)\n\n// 1. Core Financial KPIs\nIngresos Totales =\n    SUM(Fact_Ventas[ingreso_neto_eur])\n\nCOGS Total =\n    SUM(Fact_Ventas[coste_total_eur])\n\nBeneficio Bruto =\n    [Ingresos Totales] - [COGS Total]\n\nMargen Bruto % =\n    DIVIDE([Beneficio Bruto], [Ingresos Totales], 0)\n\nUnidades Vendidas =\n    SUM(Fact_Ventas[unidades])\n\nPedidos Unicos =\n    DISTINCTCOUNT(Fact_Ventas[order_id])\n\nTicket Medio (AOV) =\n    DIVIDE([Ingresos Totales], [Pedidos Unicos], 0)\n\n// 2. Budget & Variance\nPresupuesto EUR =\n    SUM(Dim_Presupuesto[presupuesto_eur])\n\nDesviacion Presupuesto EUR =\n    [Ingresos Totales] - [Presupuesto EUR]\n\nDesviacion Presupuesto % =\n    DIVIDE([Desviacion Presupuesto EUR], [Presupuesto EUR], 0)\n\nCumplimiento Presupuesto % =\n    DIVIDE([Ingresos Totales], [Presupuesto EUR], 0)\n\n// 3. Time Intelligence (requires Dim_Calendario marked as Date Table)\nIngresos YTD =\n    TOTALYTD([Ingresos Totales], Dim_Calendario[Fecha])\n\nIngresos PY =\n    CALCULATE([Ingresos Totales], SAMEPERIODLASTYEAR(Dim_Calendario[Fecha]))\n\nCrecimiento YoY % =\n    DIVIDE([Ingresos Totales] - [Ingresos PY], [Ingresos PY], BLANK())\n\n// 4. Returns & Quality\nPedidos Devueltos =\n    CALCULATE(DISTINCTCOUNT(Fact_Ventas[order_id]), Fact_Ventas[es_devolucion] = 1)\n\nTasa Devolucion % =\n    DIVIDE([Pedidos Devueltos], [Pedidos Unicos], 0)\n\n// 5. Pareto & Executive Formatting\nPeso Beneficio SKU % =\n    DIVIDE(\n        [Beneficio Bruto],\n        CALCULATE([Beneficio Bruto], ALLSELECTED(Dim_Productos[sku])),\n        0\n    )\n\nBeneficio Acumulado SKU =\n    VAR CurrentProfit = [Beneficio Bruto]\n    RETURN\n        CALCULATE(\n            [Beneficio Bruto],\n            FILTER(\n                ALLSELECTED(Dim_Productos[sku]),\n                [Beneficio Bruto] >= CurrentProfit\n            )\n        )\n\nSemaforo Presupuesto =\n    SWITCH(\n        TRUE(),\n        [Cumplimiento Presupuesto %] >= 1.00, \"En objetivo\",\n        [Cumplimiento Presupuesto %] >= 0.95, \"Atencion\",\n        \"Por debajo\"\n    )\n", "pq": "// Power Query (M) — Retail Executive KPI Pack\n// Loads fact_ventas.csv & enforces clean schema, types, and calculated financial columns.\n\nlet\n    BaseFolder = \"C:\\data\\retail-bi-excel-pack\\data\\\",\n    Source = Csv.Document(\n        File.Contents(BaseFolder & \"fact_ventas.csv\"),\n        [Delimiter = \",\", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]\n    ),\n    PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),\n    Typed = Table.TransformColumnTypes(PromotedHeaders, {\n        {\"order_id\", Int64.Type},\n        {\"fecha\", type date},\n        {\"anio\", Int64.Type},\n        {\"mes\", type text},\n        {\"store_id\", type text},\n        {\"region\", type text},\n        {\"sku\", type text},\n        {\"categoria\", type text},\n        {\"unidades\", Int64.Type},\n        {\"precio_unitario_eur\", type number},\n        {\"descuento_pct\", type number},\n        {\"ingreso_neto_eur\", type number},\n        {\"coste_total_eur\", type number},\n        {\"beneficio_bruto_eur\", type number},\n        {\"es_devolucion\", Int64.Type}\n    }),\n    Trimmed = Table.TransformColumns(Typed, {\n        {\"region\", Text.Trim, type text},\n        {\"categoria\", Text.Trim, type text},\n        {\"sku\", Text.Upper, type text}\n    }),\n    ValidRows = Table.SelectRows(Trimmed, each [order_id] <> null and [ingreso_neto_eur] >= 0),\n    AddedMarginPct = Table.AddColumn(\n        ValidRows,\n        \"margen_linea_pct\",\n        each if [ingreso_neto_eur] > 0 then Number.Round([beneficio_bruto_eur] / [ingreso_neto_eur], 4) else 0,\n        type number\n    )\nin\n    AddedMarginPct\n"};
+  var activeYear = 'ALL';
+  var tbody = document.getElementById('reg-tbody');
+
+  function fmtEur(v) { return '€' + Math.round(v).toLocaleString('es-ES'); }
+  function render() {
+    var filtered = activeYear === 'ALL' ? DATA.regionYear : DATA.regionYear.filter(function (r) { return String(r.anio) === activeYear; });
+    var agg = {};
+    filtered.forEach(function (r) {
+      if (!agg[r.region]) agg[r.region] = {region:r.region, orders:0, rev:0, bud:0, gp:0};
+      agg[r.region].orders += r.orders_count;
+      agg[r.region].rev += r.revenue_eur;
+      agg[r.region].bud += r.budget_eur;
+      agg[r.region].gp += r.gross_profit_eur;
+    });
+    var list = Object.keys(agg).map(function (k) { return agg[k]; }).sort(function (a, b) { return b.rev - a.rev; });
+    var tRev = 0, tBud = 0, tGp = 0, tOrd = 0;
+    tbody.innerHTML = list.map(function (r) {
+      tRev += r.rev; tBud += r.bud; tGp += r.gp; tOrd += r.orders;
+      var vpct = r.bud ? ((r.rev - r.bud) / r.bud * 100) : 0;
+      var mg = r.rev ? (r.gp / r.rev * 100) : 0;
+      return '<tr><td><strong>' + r.region + '</strong></td>' +
+        '<td class="num">' + r.orders.toLocaleString('es-ES') + '</td>' +
+        '<td class="num">' + fmtEur(r.rev) + '</td>' +
+        '<td class="num">' + fmtEur(r.bud) + '</td>' +
+        '<td class="num">' + (vpct >= 0 ? '+' : '') + vpct.toFixed(1) + '%</td>' +
+        '<td class="num">' + fmtEur(r.gp) + '</td>' +
+        '<td class="num">' + mg.toFixed(1) + '%</td></tr>';
+    }).join('');
+    document.getElementById('k-rev').textContent = fmtEur(tRev);
+    document.getElementById('k-ord').textContent = tOrd.toLocaleString('es-ES') + ' pedidos';
+    document.getElementById('k-gp').textContent = fmtEur(tGp);
+    document.getElementById('k-mg').textContent = (tRev ? (tGp / tRev * 100) : 0).toFixed(1) + '%';
+    var tv = tBud ? ((tRev - tBud) / tBud * 100) : 0;
+    document.getElementById('k-var').textContent = (tv >= 0 ? '+' : '') + tv.toFixed(1) + '%';
+  }
+
+  var yTabs = document.getElementById('year-tabs');
+  yTabs.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-year]');
+    if (!b) return;
+    activeYear = b.getAttribute('data-year');
+    Array.prototype.forEach.call(yTabs.children, function (c) { c.classList.remove('active'); });
+    b.classList.add('active');
+    render();
+  });
+  render();
+
+  var biCode = document.getElementById('bi-code');
+  var tabDax = document.getElementById('tab-dax');
+  var tabPq = document.getElementById('tab-pq');
+  biCode.textContent = DATA.dax;
+  tabDax.addEventListener('click', function () { tabDax.classList.add('active'); tabPq.classList.remove('active'); biCode.textContent = DATA.dax; });
+  tabPq.addEventListener('click', function () { tabPq.classList.add('active'); tabDax.classList.remove('active'); biCode.textContent = DATA.pq; });
+})();
+</script>
+</body>
+</html>

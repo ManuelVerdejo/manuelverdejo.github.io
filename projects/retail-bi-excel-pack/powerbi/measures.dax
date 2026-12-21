@@ -1,0 +1,81 @@
+// Power BI DAX Measures Library — Retail Executive KPI Pack
+// Model: Star Schema (Fact_Ventas -> Dim_Calendario, Dim_Tiendas, Dim_Productos, Dim_Presupuesto)
+
+// 1. Core Financial KPIs
+Ingresos Totales =
+    SUM(Fact_Ventas[ingreso_neto_eur])
+
+COGS Total =
+    SUM(Fact_Ventas[coste_total_eur])
+
+Beneficio Bruto =
+    [Ingresos Totales] - [COGS Total]
+
+Margen Bruto % =
+    DIVIDE([Beneficio Bruto], [Ingresos Totales], 0)
+
+Unidades Vendidas =
+    SUM(Fact_Ventas[unidades])
+
+Pedidos Unicos =
+    DISTINCTCOUNT(Fact_Ventas[order_id])
+
+Ticket Medio (AOV) =
+    DIVIDE([Ingresos Totales], [Pedidos Unicos], 0)
+
+// 2. Budget & Variance
+Presupuesto EUR =
+    SUM(Dim_Presupuesto[presupuesto_eur])
+
+Desviacion Presupuesto EUR =
+    [Ingresos Totales] - [Presupuesto EUR]
+
+Desviacion Presupuesto % =
+    DIVIDE([Desviacion Presupuesto EUR], [Presupuesto EUR], 0)
+
+Cumplimiento Presupuesto % =
+    DIVIDE([Ingresos Totales], [Presupuesto EUR], 0)
+
+// 3. Time Intelligence (requires Dim_Calendario marked as Date Table)
+Ingresos YTD =
+    TOTALYTD([Ingresos Totales], Dim_Calendario[Fecha])
+
+Ingresos PY =
+    CALCULATE([Ingresos Totales], SAMEPERIODLASTYEAR(Dim_Calendario[Fecha]))
+
+Crecimiento YoY % =
+    DIVIDE([Ingresos Totales] - [Ingresos PY], [Ingresos PY], BLANK())
+
+// 4. Returns & Quality
+Pedidos Devueltos =
+    CALCULATE(DISTINCTCOUNT(Fact_Ventas[order_id]), Fact_Ventas[es_devolucion] = 1)
+
+Tasa Devolucion % =
+    DIVIDE([Pedidos Devueltos], [Pedidos Unicos], 0)
+
+// 5. Pareto & Executive Formatting
+Peso Beneficio SKU % =
+    DIVIDE(
+        [Beneficio Bruto],
+        CALCULATE([Beneficio Bruto], ALLSELECTED(Dim_Productos[sku])),
+        0
+    )
+
+Beneficio Acumulado SKU =
+    VAR CurrentProfit = [Beneficio Bruto]
+    RETURN
+        CALCULATE(
+            [Beneficio Bruto],
+            FILTER(
+                ALLSELECTED(Dim_Productos[sku]),
+                [Beneficio Bruto] >= CurrentProfit
+            )
+        )
+
+Semaforo Presupuesto =
+    SWITCH(
+        TRUE(),
+        [Cumplimiento Presupuesto %] >= 1.00, "En objetivo",
+        [Cumplimiento Presupuesto %] >= 0.95, "Atencion",
+        "Por debajo"
+    )

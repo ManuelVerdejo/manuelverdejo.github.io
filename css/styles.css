@@ -945,6 +945,56 @@ a {
     transform: rotate(180deg);
 }
 
+/* Academic Archive Disclosure */
+.academic-archive-disclosure {
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-default);
+}
+
+.academic-archive-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    padding: 0.72rem 1rem;
+    background: var(--bg-band);
+    border: 1px solid var(--border-default);
+    border-radius: 4px;
+    user-select: none;
+    transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.academic-archive-summary::-webkit-details-marker {
+    display: none;
+}
+
+.academic-archive-summary:hover {
+    color: var(--text-primary);
+    border-color: var(--text-muted);
+    background: var(--bg-surface-raised);
+}
+
+.academic-archive-chevron {
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    transition: transform var(--transition-fast);
+    flex-shrink: 0;
+}
+
+.academic-archive-disclosure[open] .academic-archive-chevron {
+    transform: rotate(180deg);
+}
+
+.academic-project-grid {
+    margin-top: 1.25rem;
+}
+
 .filters-disclosure-body {
     display: flex;
     flex-direction: column;

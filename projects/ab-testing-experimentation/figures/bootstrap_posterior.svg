@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 310" role="img" aria-label="Distribución bootstrap del lift de conversión">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="58" y="28" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="14" font-weight="700">Distribución Bootstrap del Lift (4.000 réplicas) · P(B &gt; A) = 100.0%</text>
+<rect x="58.0" y="259.5" width="21.8" height="2.5" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="80.8" y="258.9" width="21.8" height="3.1" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="103.6" y="258.3" width="21.8" height="3.7" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="126.4" y="256.4" width="21.8" height="5.6" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="149.2" y="249.0" width="21.8" height="13.0" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="172.1" y="237.8" width="21.8" height="24.2" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="194.9" y="226.6" width="21.8" height="35.4" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="217.7" y="216.6" width="21.8" height="45.4" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="240.5" y="198.6" width="21.8" height="63.4" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="263.3" y="171.3" width="21.8" height="90.7" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="286.1" y="147.1" width="21.8" height="114.9" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="308.9" y="121.6" width="21.8" height="140.4" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="331.7" y="98.6" width="21.8" height="163.4" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="354.6" y="72.5" width="21.8" height="189.5" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="377.4" y="66.9" width="21.8" height="195.1" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="400.2" y="57.0" width="21.8" height="205.0" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="423.0" y="52.0" width="21.8" height="210.0" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="445.8" y="66.3" width="21.8" height="195.7" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="468.6" y="70.0" width="21.8" height="192.0" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="491.4" y="106.7" width="21.8" height="155.3" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="514.2" y="124.7" width="21.8" height="137.3" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="537.1" y="171.9" width="21.8" height="90.1" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="559.9" y="193.7" width="21.8" height="68.3" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="582.7" y="216.0" width="21.8" height="46.0" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="605.5" y="226.6" width="21.8" height="35.4" fill="#1e3a5f" fill-opacity="0.86"/>
+<rect x="628.3" y="245.2" width="21.8" height="16.8" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="651.1" y="240.9" width="21.8" height="21.1" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="673.9" y="250.2" width="21.8" height="11.8" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="696.8" y="255.8" width="21.8" height="6.2" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="719.6" y="260.1" width="21.8" height="1.9" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="742.4" y="260.8" width="21.8" height="1.2" fill="#cbd5e1" fill-opacity="0.86"/>
+<rect x="765.2" y="261.4" width="21.8" height="0.6" fill="#cbd5e1" fill-opacity="0.86"/>
+<text x="58.0" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">+0.27</text>
+<text x="204.0" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">+0.66</text>
+<text x="350.0" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">+1.06</text>
+<text x="496.0" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">+1.45</text>
+<text x="642.0" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">+1.85</text>
+<text x="788.0" y="288" text-anchor="middle" fill="#64748b" font-family="monospace" font-size="10">+2.24</text>
+<text x="423.0" y="305" text-anchor="middle" fill="#475569" font-family="Inter,sans-serif" font-size="10">Lift absoluto (puntos porcentuales) · IC 95% bootstrap: [+0.66, +1.80] pp</text>
+</svg>

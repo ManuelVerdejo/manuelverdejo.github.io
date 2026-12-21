@@ -8,6 +8,7 @@ import warnings
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -101,7 +102,7 @@ def check_html_pages():
             val = m.group(1)
             if val.startswith(("http://", "https://", "data:", "mailto:", "#")):
                 continue
-            clean_val = val.split("?", 1)[0].split("#", 1)[0]
+            clean_val = unquote(val.split("?", 1)[0].split("#", 1)[0])
             target = (fpath.parent / clean_val).resolve()
             assert target.exists(), f"Broken relative link in {fpath.relative_to(ROOT)}: {val}"
     print(f"[PASS] Validated {len(html_targets)} HTML pages (UTF-8, tag balance, relative links)")
@@ -109,7 +110,7 @@ def check_html_pages():
 
 def check_readmes():
     md_files = [ROOT / "README.md"] + sorted((ROOT / "projects").glob("*/README.md"))
-    assert len(md_files) == 22, f"Expected 22 README.md files, got {len(md_files)}"
+    assert len(md_files) == 25, f"Expected 25 README.md files, got {len(md_files)}"
     for md in md_files:
         text = md.read_text(encoding="utf-8")
         assert "\ufffd" not in text, f"Replacement char in {md}"
@@ -117,7 +118,7 @@ def check_readmes():
             target_raw = m.group(1).strip()
             if target_raw.startswith(("http://", "https://", "#")):
                 continue
-            target = (md.parent / target_raw).resolve()
+            target = (md.parent / unquote(target_raw.strip("<>"))).resolve()
             assert target.exists(), f"Broken link in {md.relative_to(ROOT)}: {target_raw}"
     print(f"[PASS] Validated {len(md_files)} README.md files (0 broken links)")
 
@@ -179,7 +180,7 @@ def check_js():
             checked_inline_scripts += 1
 
     proj_data = load_window_var(ROOT / "js/data/projects.js", "PORTFOLIO_PROJECTS")
-    assert len(proj_data["es"]) == 27 and len(proj_data["en"]) == 27
+    assert len(proj_data["es"]) == 30 and len(proj_data["en"]) == 30
     repo_prefix = "https://github.com/ManuelVerdejo/manuelverdejo.github.io/"
     for lang in ("es", "en"):
         for p in proj_data[lang]:
@@ -217,7 +218,7 @@ def check_js():
 
     print(
         f"[PASS] JS syntax ({checked_inline_scripts} inline scripts), "
-        "27 projects (ES/EN + galleries), and 63 certificates verified"
+        "30 projects (ES/EN + galleries), and 63 certificates verified"
     )
 
 

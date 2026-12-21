@@ -1,0 +1,19 @@
+sku,producto,categoria,precio_lista_eur,coste_unitario_eur
+SKU-001,Electronica Pro 1,Electronica,185.0,143.68
+SKU-002,Electronica Pro 2,Electronica,157.25,118.93
+SKU-003,Electronica Pro 3,Electronica,212.75,166.33
+SKU-004,Electronica Pro 4,Electronica,138.75,107.11
+SKU-005,Electronica Pro 5,Electronica,170.2,125.15
+SKU-006,Hogar Pro 1,Hogar,72.0,43.35
+SKU-007,Hogar Pro 2,Hogar,64.8,38.37
+SKU-008,Hogar Pro 3,Hogar,59.04,35.03
+SKU-009,Hogar Pro 4,Hogar,77.76,43.76
+SKU-010,Hogar Pro 5,Hogar,68.4,39.51
+SKU-011,Moda Pro 1,Moda,58.0,25.26
+SKU-012,Moda Pro 2,Moda,64.96,29.56
+SKU-013,Moda Pro 3,Moda,45.24,20.13
+SKU-014,Moda Pro 4,Moda,54.52,24.61
+SKU-015,Deportes Pro 1,Deportes,84.0,45.99
+SKU-016,Deportes Pro 2,Deportes,73.92,39.77
+SKU-017,Deportes Pro 3,Deportes,88.2,48.72
+SKU-018,Deportes Pro 4,Deportes,75.6,40.13

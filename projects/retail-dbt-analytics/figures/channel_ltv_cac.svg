@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 330" role="img" aria-label="Comparativa LTV frente a CAC por canal de adquisición">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="28" y="28" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="14" font-weight="700">Unit Economics por Canal — LTV (Margen Bruto) vs CAC (EUR)</text>
+<rect x="570" y="17" width="11" height="11" rx="2" fill="#0f172a"/>
+<text x="586" y="26" fill="#334155" font-family="Inter,sans-serif" font-size="10.5">LTV Bruto</text>
+<rect x="656" y="17" width="11" height="11" rx="2" fill="#94a3b8"/>
+<text x="672" y="26" fill="#334155" font-family="Inter,sans-serif" font-size="10.5">CAC</text>
+<text x="116" y="78.4" text-anchor="end" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">Referral</text>
+<rect x="128" y="57.8" width="497.4" height="16.6" rx="2" fill="#0f172a"/>
+<text x="631.4" y="70.4" fill="#0f172a" font-family="monospace" font-size="10">€5,012 (20.4x)</text>
+<rect x="128" y="78.4" width="24.4" height="16.6" rx="2" fill="#94a3b8"/>
+<text x="158.4" y="91.0" fill="#475569" font-family="monospace" font-size="10">€246 · 2.8m</text>
+<text x="116" y="127.2" text-anchor="end" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">Organic</text>
+<rect x="128" y="106.6" width="239.1" height="16.6" rx="2" fill="#0f172a"/>
+<text x="373.1" y="119.2" fill="#0f172a" font-family="monospace" font-size="10">€2,410 (13.2x)</text>
+<rect x="128" y="127.2" width="18.2" height="16.6" rx="2" fill="#94a3b8"/>
+<text x="152.2" y="139.8" fill="#475569" font-family="monospace" font-size="10">€183 · 2.5m</text>
+<text x="116" y="176.0" text-anchor="end" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">Partner</text>
+<rect x="128" y="155.4" width="477.5" height="16.6" rx="2" fill="#0f172a"/>
+<text x="611.5" y="168.0" fill="#0f172a" font-family="monospace" font-size="10">€4,812 (12.4x)</text>
+<rect x="128" y="176.0" width="38.4" height="16.6" rx="2" fill="#94a3b8"/>
+<text x="172.4" y="188.6" fill="#475569" font-family="monospace" font-size="10">€387 · 4.4m</text>
+<text x="116" y="224.8" text-anchor="end" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">LinkedIn</text>
+<rect x="128" y="204.2" width="335.6" height="16.6" rx="2" fill="#0f172a"/>
+<text x="469.6" y="216.8" fill="#0f172a" font-family="monospace" font-size="10">€3,381 (6.4x)</text>
+<rect x="128" y="224.8" width="52.2" height="16.6" rx="2" fill="#94a3b8"/>
+<text x="186.2" y="237.4" fill="#475569" font-family="monospace" font-size="10">€526 · 6.0m</text>
+<text x="116" y="273.6" text-anchor="end" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">Paid Search</text>
+<rect x="128" y="253.0" width="131.5" height="16.6" rx="2" fill="#0f172a"/>
+<text x="265.5" y="265.6" fill="#0f172a" font-family="monospace" font-size="10">€1,325 (2.2x)</text>
+<rect x="128" y="273.6" width="60.8" height="16.6" rx="2" fill="#94a3b8"/>
+<text x="194.8" y="286.2" fill="#475569" font-family="monospace" font-size="10">€612 · 9.1m</text>
+</svg>

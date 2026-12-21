@@ -21,12 +21,12 @@ manuelverdejo.github.io/
 ├── js/
 │   ├── app.js                     # Filtering, featured showcase, galleries, shareable URLs & modals
 │   └── data/
-│       ├── projects.js            # Structured metadata for all 27 projects (ES & EN)
+│       ├── projects.js            # Structured metadata for all 30 projects (ES & EN)
 │       └── certificates.js        # Structured metadata for all 63 credentials (ES & EN)
 ├── assets/img/og-image.jpg        # Social preview banner
 ├── cv/                            # Official CVs (Spanish & English)
 ├── certificates/                  # 63 verified PDF credentials organized into 7 tracks
-├── projects/                      # 21 documented project folders (27 projects)
+├── projects/                      # 24 documented project folders (30 projects)
 ├── scripts/validate_portfolio.py  # Automated hygiene, link & syntax validator
 ├── robots.txt & sitemap.xml       # Search engine indexing metadata
 └── LICENSE                        # MIT License
@@ -34,12 +34,15 @@ manuelverdejo.github.io/
 
 ---
 
-## Projects Catalog (27 Projects)
+## Projects Catalog (30 Projects)
 
 ### Data Analysis, AutoML, SQL & Predictive ML
 | # | Project | Stack | Code / Folder | Live / Report |
 | :-: | :--- | :--- | :--- | :--- |
 | 25 | **SQL & Analytics Engineering — E-Commerce** | SQL, SQLite, Window Functions, Cohort & RFM | [`projects/sql-ecommerce-analytics`](projects/sql-ecommerce-analytics/README.md) | [Live SQL Report](projects/sql-ecommerce-analytics/reports/sql_analytics_report.html) |
+| 27 | **Retail Analytics Engineering (dbt + DuckDB/SQL)** | dbt, DuckDB, SQLite, Multi-Currency, Churn & LTV:CAC | [`projects/retail-dbt-analytics`](projects/retail-dbt-analytics/README.md) | [Interactive Demo](projects/retail-dbt-analytics/demo.html) |
+| 28 | **Product A/B Testing & Experimentation** | Python, SciPy, SRM, Bootstrap, Bayes, Holm-Bonferroni | [`projects/ab-testing-experimentation`](projects/ab-testing-experimentation/README.md) | [Live Calculator](projects/ab-testing-experimentation/demo.html) |
+| 29 | **Retail Iberia — Executive Excel + Power BI Pack** | Excel (`.xlsx`), openpyxl, DAX, Power Query M, PDF | [`projects/retail-bi-excel-pack`](projects/retail-bi-excel-pack/README.md) | [Interactive Demo](projects/retail-bi-excel-pack/demo.html) · [Excel Pack](projects/retail-bi-excel-pack/output/Retail_Executive_KPI_Pack.xlsx) |
 | 26 | **Logistics Fleet Analytics & Route Optimization** | Python, Gradient Boosting, Isolation Forest, JS | [`projects/logistics-fleet-analytics`](projects/logistics-fleet-analytics/README.md) | [Route Calculator](projects/logistics-fleet-analytics/calculator/index.html) |
 | 00 | **EDA Master PRO** | JS (ES6+), Arquero, Vega-Lite, Plotly | [`projects/eda-master-pro`](projects/eda-master-pro/README.md) | [Live App](projects/eda-master-pro/index.html) · [Manual](projects/eda-master-pro/Manual.pdf) |
 | 01 | **House Price Prediction** | Python, Scikit-learn, XGBoost, LightGBM | [`projects/house-price-prediction`](projects/house-price-prediction/README.md) | [Manual](projects/house-price-prediction/Manual.pdf) |
@@ -87,8 +90,8 @@ manuelverdejo.github.io/
 
 ## Curriculum Vitae & Certifications
 
-- **CV (Español):** [`cv/CV_Analista_de_Datos_Manuel_Verdejo_Garcia.pdf`](cv/CV_Analista_de_Datos_Manuel_Verdejo_Garcia.pdf)
-- **CV (English):** [`cv/CV_Data_Analyst_Manuel_Verdejo_Garcia.pdf`](cv/CV_Data_Analyst_Manuel_Verdejo_Garcia.pdf)
+- **CV (Español):** [`cv/CV Español.pdf`](cv/CV%20Espa%C3%B1ol.pdf)
+- **CV (English):** [`cv/CV English.pdf`](cv/CV%20English.pdf)
 - **Verified Certifications (`certificates/`, 63 credentials across 7 tracks):**
   - [`analytics-productivity/`](certificates/analytics-productivity/) (9) — Google Data Analytics (240h), Excel, EDA, Financial Risk Analytics, BILIB BI/Office
   - [`business-intelligence/`](certificates/business-intelligence/) (5) — Power BI (DAX, Modeling, Visualization), BILIB BI & Big Data (120h)

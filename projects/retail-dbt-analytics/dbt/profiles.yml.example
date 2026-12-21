@@ -1,0 +1,17 @@
+# Copy this file to ~/.dbt/profiles.yml to run directly with dbt-duckdb or dbt-postgres.
+retail_analytics_duckdb:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: '../data/retail_analytics.duckdb'
+      threads: 4
+    postgres_prod:
+      type: postgres
+      host: "{{ env_var('DBT_PG_HOST', 'localhost') }}"
+      port: "{{ env_var('DBT_PG_PORT', '5432') | int }}"
+      user: "{{ env_var('DBT_PG_USER', 'analytics_user') }}"
+      pass: "{{ env_var('DBT_PG_PASSWORD', '') }}"
+      dbname: "{{ env_var('DBT_PG_DBNAME', 'retail_dw') }}"
+      schema: analytics
+      threads: 4

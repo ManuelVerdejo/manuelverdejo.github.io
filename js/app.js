@@ -7,7 +7,7 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261221e';
+    var ASSET_VERSION = '20261221f';
 
     function withAssetVersion(url) {
         if (!url) return url;
@@ -19,12 +19,14 @@
     var I18N = {
         es: {
             showing: function (visible, total) { return 'Mostrando ' + visible + ' de ' + total + ' proyectos'; },
+            showingCurated: function (applied, academic) { return 'Mostrando ' + applied + ' proyectos aplicados (+ ' + academic + ' prácticas académicas)'; },
             viewDetails: 'Detalles',
             details: 'Detalles',
             liveDemo: 'Ver demo',
             liveBadge: 'Demo',
             viewReport: 'Ver informe',
             downloadPbix: 'Descargar .pbix',
+            downloadXlsx: 'Descargar .xlsx',
             github: 'GitHub',
             viewOnGithub: 'Ver en GitHub',
             openDemo: 'Abrir demo',
@@ -49,12 +51,14 @@
         },
         en: {
             showing: function (visible, total) { return 'Showing ' + visible + ' of ' + total + ' projects'; },
+            showingCurated: function (applied, academic) { return 'Showing ' + applied + ' applied projects (+ ' + academic + ' academic exercises)'; },
             viewDetails: 'Details',
             details: 'Details',
             liveDemo: 'Open demo',
             liveBadge: 'Demo',
             viewReport: 'View report',
             downloadPbix: 'Download .pbix',
+            downloadXlsx: 'Download .xlsx',
             github: 'GitHub',
             viewOnGithub: 'View on GitHub',
             openDemo: 'Open demo',
@@ -219,7 +223,7 @@
         if (!modal || !titleElem || !contentElem) return;
 
         var safeTitle = escapeHtml(title);
-        var safeUrl = escapeHtml(pdfUrl);
+        var safeUrl = escapeHtml(encodeURI(pdfUrl));
 
         titleElem.textContent = title;
         contentElem.innerHTML =
@@ -261,6 +265,8 @@
         var projectCount = document.getElementById('project-count');
         var featuredGrid = document.getElementById('featured-grid');
         var projectGrid = document.getElementById('project-grid');
+        var academicArchive = document.getElementById('academic-archive');
+        var academicGrid = document.getElementById('academic-project-grid');
         var tableContainer = document.getElementById('project-table-container');
         var tableBody = document.getElementById('project-table-body');
         var viewGridBtn = document.getElementById('view-grid-btn');
@@ -283,8 +289,9 @@
                     text.liveDemo + ' &#8599;</a>';
             }
             if (project.downloadUrl) {
+                var dlLabel = project.downloadUrl.slice(-5).toLowerCase() === '.xlsx' ? text.downloadXlsx : text.downloadPbix;
                 return '<a href="' + escapeHtml(project.downloadUrl) + '" class="' + cls + '"' + styleAttr + ' download>' +
-                    text.downloadPbix + '</a>';
+                    dlLabel + '</a>';
             }
             if (project.docsUrl && project.githubUrl && project.githubUrl.slice(-4).toLowerCase() === '.pdf') {
                 return '<button type="button" class="' + cls + '"' + styleAttr + ' data-action="open-pdf" data-pdf-url="' + escapeHtml(project.docsUrl) + '" data-pdf-title="' + escapeHtml(project.title) + '">' +
@@ -369,31 +376,44 @@
             }
         }
 
-        function renderProjects(filteredProjects) {
+        function buildProjectCardElement(project) {
+            var thumbHtml = project.thumbnail
+                ? '<button type="button" class="project-card-thumb" data-project-id="' + project.id + '" aria-label="' + escapeHtml(project.title) + '"><img src="' + escapeHtml(withAssetVersion(project.thumbnail)) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></button>'
+                : '';
+            var techInline = (project.technologies || []).slice(0, 3).join(' · ');
+
+            var card = document.createElement('article');
+            card.className = 'project-card';
+            card.innerHTML =
+                thumbHtml +
+                '<div class="project-card-body">' +
+                    '<h3 class="project-card-title">' + escapeHtml(project.title) + '</h3>' +
+                    '<p class="project-tech-inline">' + escapeHtml(techInline) + '</p>' +
+                    '<div class="project-card-actions">' +
+                        '<button type="button" class="inline-link inline-link-strong" data-project-id="' + project.id + '">' +
+                            text.viewDetails +
+                        '</button>' +
+                        buildPrimaryAction(project, 'inline-link', '') +
+                    '</div>' +
+                '</div>';
+            return card;
+        }
+
+        function renderProjects(filteredProjects, isUnfiltered) {
             projectGrid.innerHTML = '';
+            if (academicGrid) academicGrid.innerHTML = '';
             if (tableBody) tableBody.innerHTML = '';
 
-            filteredProjects.forEach(function (project) {
-                var thumbHtml = project.thumbnail
-                    ? '<button type="button" class="project-card-thumb" data-project-id="' + project.id + '" aria-label="' + escapeHtml(project.title) + '"><img src="' + escapeHtml(withAssetVersion(project.thumbnail)) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></button>'
-                    : '';
-                var techInline = (project.technologies || []).slice(0, 3).join(' · ');
+            var useCuratedSplit = Boolean(isUnfiltered && academicArchive && academicGrid);
+            var mainList = useCuratedSplit
+                ? filteredProjects.filter(function (p) { return p.tier !== 'academic'; })
+                : filteredProjects;
+            var academicList = useCuratedSplit
+                ? filteredProjects.filter(function (p) { return p.tier === 'academic'; })
+                : [];
 
-                var card = document.createElement('article');
-                card.className = 'project-card';
-                card.innerHTML =
-                    thumbHtml +
-                    '<div class="project-card-body">' +
-                        '<h3 class="project-card-title">' + escapeHtml(project.title) + '</h3>' +
-                        '<p class="project-tech-inline">' + escapeHtml(techInline) + '</p>' +
-                        '<div class="project-card-actions">' +
-                            '<button type="button" class="inline-link inline-link-strong" data-project-id="' + project.id + '">' +
-                                text.viewDetails +
-                            '</button>' +
-                            buildPrimaryAction(project, 'inline-link', '') +
-                        '</div>' +
-                    '</div>';
-                projectGrid.appendChild(card);
+            mainList.forEach(function (project) {
+                projectGrid.appendChild(buildProjectCardElement(project));
 
                 if (tableBody) {
                     var tr = document.createElement('tr');
@@ -417,8 +437,17 @@
                 }
             });
 
-            projectCount.textContent = text.showing(filteredProjects.length, projects.length);
-            syncViewContainers(filteredProjects.length > 0);
+            if (useCuratedSplit && academicList.length > 0) {
+                academicList.forEach(function (project) {
+                    academicGrid.appendChild(buildProjectCardElement(project));
+                });
+                academicArchive.style.display = 'block';
+                projectCount.textContent = text.showingCurated(mainList.length, academicList.length);
+            } else {
+                if (academicArchive) academicArchive.style.display = 'none';
+                projectCount.textContent = text.showing(mainList.length, projects.length);
+            }
+            syncViewContainers(mainList.length > 0);
         }
 
         function matchesTechFilter(project, filterValue) {
@@ -427,9 +456,12 @@
             return project.technologies.some(function (t) {
                 var tl = t.toLowerCase();
                 if (f === 'python') return tl.indexOf('python') !== -1;
-                if (f === 'sql') return tl.indexOf('sql') !== -1 || tl.indexOf('sqlite') !== -1;
+                if (f === 'sql') return tl.indexOf('sql') !== -1 || tl.indexOf('sqlite') !== -1 || tl.indexOf('duckdb') !== -1 || tl.indexOf('dbt') !== -1;
+                if (f === 'dbt') return tl.indexOf('dbt') !== -1 || tl.indexOf('duckdb') !== -1;
+                if (f === 'excel') return tl.indexOf('excel') !== -1 || tl.indexOf('openpyxl') !== -1 || tl.indexOf('power query') !== -1;
+                if (f === 'a/b testing') return tl.indexOf('a/b') !== -1 || tl.indexOf('hypothesis') !== -1 || tl.indexOf('experiment') !== -1;
                 if (f === 'r') return tl === 'r' || tl.indexOf('r ') === 0;
-                if (f === 'power bi') return tl.indexOf('power bi') !== -1 || tl === 'bi' || tl.indexOf('dax') !== -1;
+                if (f === 'power bi') return tl.indexOf('power bi') !== -1 || tl === 'bi' || tl.indexOf('dax') !== -1 || tl.indexOf('power query') !== -1;
                 if (f === 'machine learning') {
                     return tl.indexOf('machine learning') !== -1 || tl === 'ml' ||
                         tl.indexOf('xgboost') !== -1 || tl.indexOf('lightgbm') !== -1 ||
@@ -444,6 +476,7 @@
 
         function filterProjects(skipUrlSync) {
             var searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+            var isUnfiltered = !searchTerm && currentDomainFilter === 'all' && currentTechFilter === 'all';
             var filtered = projects.filter(function (project) {
                 var matchesSearch = !searchTerm ||
                     project.title.toLowerCase().indexOf(searchTerm) !== -1 ||
@@ -463,7 +496,7 @@
                 return matchesSearch && matchesDomain && matchesTech;
             });
 
-            renderProjects(filtered);
+            renderProjects(filtered, isUnfiltered);
             if (!skipUrlSync) syncUrlState();
         }
 
@@ -514,9 +547,10 @@
                 );
             }
             if (project.downloadUrl) {
+                var modalDlLabel = project.downloadUrl.slice(-5).toLowerCase() === '.xlsx' ? text.downloadXlsx : text.downloadPbix;
                 actions.push(
                     '<a href="' + escapeHtml(project.downloadUrl) + '" class="btn btn-primary" download>' +
-                        text.downloadPbix +
+                        modalDlLabel +
                     '</a>'
                 );
             }
