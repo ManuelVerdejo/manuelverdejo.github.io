@@ -300,6 +300,7 @@ def _build_demo_html(metrics: dict, out_path: Path) -> None:
   .grid2 {{ display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }}
   img.fig {{ width:100%; height:auto; display:block; border:1px solid var(--border); border-radius:4px; background:#fff; padding:4px; }}
   [data-theme="dark"] img.fig {{ background:#e9eef5; filter:brightness(0.95) contrast(1.03); }}
+  .table-wrap {{ width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }}
   table {{ width:100%; border-collapse:collapse; font-size:0.84rem; }}
   th, td {{ padding:0.55rem 0.65rem; border-bottom:1px solid var(--row-border); text-align:left; }}
   th {{ color:var(--soft); font-weight:600; font-size:0.77rem; background:var(--surface-alt); }}
@@ -353,10 +354,10 @@ def _build_demo_html(metrics: dict, out_path: Path) -> None:
       <a class="btn" href="output/mart_monthly_revenue_churn.csv" download="mart_monthly_revenue_churn.csv">Descargar Mart Mensual CSV</a>
     </div>
     <div class="tabs" id="channel-tabs"></div>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Canal</th><th class="num">Clientes</th><th class="num">Gasto EUR</th><th class="num">CAC</th><th class="num">LTV Bruto</th><th class="num">LTV:CAC</th><th class="num">Payback</th><th class="num">Churn/m</th></tr></thead>
       <tbody id="channel-tbody"></tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card">
@@ -364,10 +365,10 @@ def _build_demo_html(metrics: dict, out_path: Path) -> None:
       <h2>Economía por Plan (<code>mart_plan_tier_economics</code>)</h2>
       <a class="btn" href="output/mart_plan_tier_economics.csv" download="mart_plan_tier_economics.csv">CSV Planes</a>
     </div>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Plan</th><th class="num">Clientes</th><th class="num">Pedidos</th><th class="num">Ingresos EUR</th><th class="num">Peso %</th><th class="num">Margen %</th><th class="num">ARPU</th><th class="num">Churn/m</th></tr></thead>
       <tbody>{tier_rows_html}</tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card">
@@ -379,10 +380,10 @@ def _build_demo_html(metrics: dict, out_path: Path) -> None:
   <div class="grid2">
     <div class="card">
       <h2>Tests de calidad (dbt + SQL)</h2>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Test ID</th><th>Regla</th><th class="num">Fallos</th><th>Estado</th></tr></thead>
         <tbody>{dq_rows_html}</tbody>
-      </table>
+      </table></div>
     </div>
     <div class="card">
       <h2>Recomendaciones de negocio</h2>

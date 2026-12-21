@@ -679,6 +679,7 @@ def _build_demo_html(metrics: dict, out_path: Path) -> None:
   .tabs {{ display:flex; flex-wrap:wrap; gap:0.4rem; align-items:center; }}
   .tab {{ appearance:none; border:1px solid var(--border); background:var(--surface); color:var(--muted); padding:0.35rem 0.72rem; border-radius:4px; cursor:pointer; font-size:0.8rem; font-weight:600; }}
   .tab.active {{ background:var(--btn-dark); color:var(--btn-dark-txt); border-color:var(--btn-dark); }}
+  .table-wrap {{ width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }}
   table {{ width:100%; border-collapse:collapse; font-size:0.84rem; }}
   th, td {{ padding:0.55rem 0.65rem; border-bottom:1px solid var(--row-border); text-align:left; }}
   th {{ color:var(--soft); font-weight:600; font-size:0.77rem; background:var(--surface-alt); }}
@@ -724,10 +725,10 @@ def _build_demo_html(metrics: dict, out_path: Path) -> None:
         {cat_buttons}
       </div>
     </div>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Región</th><th class="num">Pedidos</th><th class="num">Real EUR</th><th class="num">Presupuesto EUR</th><th class="num">Var. %</th><th class="num">Beneficio EUR</th><th class="num">Margen %</th></tr></thead>
       <tbody id="reg-tbody"></tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="card">

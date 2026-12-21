@@ -451,6 +451,7 @@ def _build_demo_html(results: dict, out_path: Path) -> None:
   .grid2 {{ display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }}
   img.fig {{ width:100%; height:auto; display:block; border:1px solid var(--border); border-radius:4px; background:#fff; padding:4px; }}
   [data-theme="dark"] img.fig {{ background:#e9eef5; filter:brightness(0.95) contrast(1.03); }}
+  .table-wrap {{ width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }}
   table {{ width:100%; border-collapse:collapse; font-size:0.82rem; }}
   th, td {{ padding:0.52rem 0.55rem; border-bottom:1px solid var(--row-border); text-align:left; }}
   th {{ color:var(--soft); font-weight:600; font-size:0.75rem; background:var(--surface-alt); }}
@@ -511,44 +512,44 @@ def _build_demo_html(results: dict, out_path: Path) -> None:
   <div class="grid2">
     <div class="card">
       <h2>Reducción de varianza CUPED (Revenue / Visitor)</h2>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Estimador</th><th class="num">Dif. EUR</th><th class="num">SE EUR</th><th class="num">IC 95%</th><th class="num">p-valor</th></tr></thead>
         <tbody>
           <tr><td>Sin ajustar (Raw)</td><td class="num">&euro;{cuped["raw_diff_eur"]:+.3f}</td><td class="num">&euro;{cuped["raw_se_eur"]:.4f}</td><td class="num">[&euro;{cuped["raw_ci_low_eur"]:+.2f}, &euro;{cuped["raw_ci_high_eur"]:+.2f}]</td><td class="num">{_fmt_p(cuped["raw_p_value"])}</td></tr>
           <tr><td><strong>CUPED (&theta;={cuped["theta"]:.3f})</strong></td><td class="num"><strong>&euro;{cuped["cuped_diff_eur"]:+.3f}</strong></td><td class="num"><strong>&euro;{cuped["cuped_se_eur"]:.4f}</strong></td><td class="num">[&euro;{cuped["cuped_ci_low_eur"]:+.2f}, &euro;{cuped["cuped_ci_high_eur"]:+.2f}]</td><td class="num">{_fmt_p(cuped["cuped_p_value"])}</td></tr>
         </tbody>
-      </table>
+      </table></div>
       <p class="kpi-note" style="margin-top:0.65rem;">Covariable pre-experimento: gasto previo 90d (<code>pre_exp_spend_eur</code>, independiente del tratamiento). Reducción de varianza lograda: <strong>{cuped["variance_reduction_pct"]:.1f}%</strong>, permitiendo detectar efectos más pequeños con la misma muestra.</p>
     </div>
 
     <div class="card">
       <h2>Estabilidad Semana 1 vs Semana 2 (Novelty Check)</h2>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Ventana</th><th class="num">CR A</th><th class="num">CR B</th><th class="num">Lift (pp)</th><th class="num">p-valor</th></tr></thead>
         <tbody>
           <tr><td><strong>Semana 1 (D1–D7)</strong></td><td class="num">{nov["week1_control_rate"]*100:.2f}%</td><td class="num">{nov["week1_treatment_rate"]*100:.2f}%</td><td class="num">{nov["week1_lift_pp"]:+.2f} pp</td><td class="num">{_fmt_p(nov["week1_p"])}</td></tr>
           <tr><td><strong>Semana 2 (D8–D14)</strong></td><td class="num">{nov["week2_control_rate"]*100:.2f}%</td><td class="num">{nov["week2_treatment_rate"]*100:.2f}%</td><td class="num">{nov["week2_lift_pp"]:+.2f} pp</td><td class="num">{_fmt_p(nov["week2_p"])}</td></tr>
         </tbody>
-      </table>
+      </table></div>
       <p class="kpi-note" style="margin-top:0.65rem;">Estado: <span class="badge {nov_cls}">{html.escape(nov["status"])}</span> — {html.escape(nov["note"])}</p>
     </div>
   </div>
 
   <div class="card">
     <h2>Segmentación con corrección Holm-Bonferroni</h2>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Dimensión</th><th>Segmento</th><th class="num">N</th><th class="num">CR A</th><th class="num">CR B</th><th class="num">Lift</th><th class="num">IC 95%</th><th class="num">p bruto</th><th class="num">p Holm</th><th>Estado</th></tr></thead>
       <tbody>{seg_rows}</tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="grid2">
     <div class="card">
       <h2>Métricas Secundarias y Guardrails</h2>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Métrica</th><th class="num">Control</th><th class="num">Tratamiento</th><th class="num">Umbral práctico</th><th class="num">p</th><th>Estado</th></tr></thead>
         <tbody>{guard_rows}</tbody>
-      </table>
+      </table></div>
     </div>
 
     <div class="card">

@@ -7,7 +7,8 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261221g';
+    var ASSET_VERSION = '20261221h';
+    var lastFocusedElement = null;
 
     function withAssetVersion(url) {
         if (!url) return url;
@@ -141,9 +142,10 @@
         if (themeToggle) {
             var themeIcon = themeToggle.querySelector('.theme-icon');
             var html = document.documentElement;
-            var savedTheme = localStorage.getItem('theme') || 'light';
+            var savedTheme = localStorage.getItem('theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 
             html.setAttribute('data-theme', savedTheme);
+            themeToggle.setAttribute('aria-pressed', String(savedTheme === 'dark'));
             if (themeIcon) themeIcon.innerHTML = savedTheme === 'dark' ? SUN_ICON_SVG : MOON_ICON_SVG;
 
             themeToggle.addEventListener('click', function () {
@@ -151,6 +153,7 @@
                 var newTheme = currentTheme === 'dark' ? 'light' : 'dark';
                 html.setAttribute('data-theme', newTheme);
                 localStorage.setItem('theme', newTheme);
+                themeToggle.setAttribute('aria-pressed', String(newTheme === 'dark'));
                 if (themeIcon) themeIcon.innerHTML = newTheme === 'dark' ? SUN_ICON_SVG : MOON_ICON_SVG;
             });
         }
@@ -162,6 +165,10 @@
                 try {
                     localStorage.setItem('preferredLanguage', nextLang);
                 } catch (err) { /* ignore storage restrictions */ }
+                var baseHref = (langToggle.getAttribute('href') || '').split('?')[0].split('#')[0];
+                if (baseHref) {
+                    langToggle.setAttribute('href', baseHref + window.location.search + window.location.hash);
+                }
             });
         }
     }
@@ -246,8 +253,11 @@
                 '</a>' +
             '</div>';
 
+        lastFocusedElement = document.activeElement;
         modal.style.display = 'block';
         document.body.style.overflow = 'hidden';
+        var closeBtn = document.getElementById('cert-modal-close');
+        if (closeBtn) closeBtn.focus();
     }
 
     function closePdfModal() {
@@ -260,6 +270,10 @@
                 var iframe = contentElem.querySelector('iframe');
                 if (iframe) iframe.src = '';
                 contentElem.innerHTML = '';
+            }
+            if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                lastFocusedElement.focus();
+                lastFocusedElement = null;
             }
         }
     }
@@ -509,14 +523,20 @@
 
         function applyFilterButtonsUI() {
             domainFilterBtns.forEach(function (b) {
-                b.classList.toggle('active', b.dataset.filterDomain === currentDomainFilter);
+                var active = b.dataset.filterDomain === currentDomainFilter;
+                b.classList.toggle('active', active);
+                b.setAttribute('aria-pressed', String(active));
             });
             techFilterBtns.forEach(function (b) {
-                b.classList.toggle('active', b.dataset.filterTech === currentTechFilter);
+                var active = b.dataset.filterTech === currentTechFilter;
+                b.classList.toggle('active', active);
+                b.setAttribute('aria-pressed', String(active));
             });
             if (viewGridBtn && viewTableBtn) {
                 viewGridBtn.classList.toggle('active', currentView === 'grid');
+                viewGridBtn.setAttribute('aria-pressed', String(currentView === 'grid'));
                 viewTableBtn.classList.toggle('active', currentView === 'table');
+                viewTableBtn.setAttribute('aria-pressed', String(currentView === 'table'));
             }
         }
 
@@ -627,10 +647,13 @@
                 galleryHtml +
                 '<div class="project-modal-actions">' + actions.join('') + '</div>';
 
+            lastFocusedElement = document.activeElement;
             modal.style.display = 'block';
             document.body.style.overflow = 'hidden';
             activeModalProjectId = project.id;
             if (!skipUrlSync) syncUrlState();
+            var projCloseBtn = document.getElementById('modal-close');
+            if (projCloseBtn) projCloseBtn.focus();
         }
 
         function closeProjectModal(skipUrlSync) {
@@ -640,6 +663,10 @@
                 document.body.style.overflow = 'auto';
                 activeModalProjectId = null;
                 if (!skipUrlSync) syncUrlState();
+                if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                    lastFocusedElement.focus();
+                    lastFocusedElement = null;
+                }
             }
         }
 

@@ -1874,3 +1874,18 @@ a {
         grid-template-columns: 1fr;
     }
 }
+
+.project-card-thumb:focus-visible {
+    outline: 2px solid var(--border-active);
+    outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

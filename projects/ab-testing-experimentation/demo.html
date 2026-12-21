@@ -28,6 +28,7 @@
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
   img.fig { width:100%; height:auto; display:block; border:1px solid var(--border); border-radius:4px; background:#fff; padding:4px; }
   [data-theme="dark"] img.fig { background:#e9eef5; filter:brightness(0.95) contrast(1.03); }
+  .table-wrap { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
   table { width:100%; border-collapse:collapse; font-size:0.82rem; }
   th, td { padding:0.52rem 0.55rem; border-bottom:1px solid var(--row-border); text-align:left; }
   th { color:var(--soft); font-weight:600; font-size:0.75rem; background:var(--surface-alt); }
@@ -88,51 +89,51 @@
   <div class="grid2">
     <div class="card">
       <h2>Reducción de varianza CUPED (Revenue / Visitor)</h2>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Estimador</th><th class="num">Dif. EUR</th><th class="num">SE EUR</th><th class="num">IC 95%</th><th class="num">p-valor</th></tr></thead>
         <tbody>
           <tr><td>Sin ajustar (Raw)</td><td class="num">&euro;+0.537</td><td class="num">&euro;0.2389</td><td class="num">[&euro;+0.07, &euro;+1.01]</td><td class="num">0.0244</td></tr>
           <tr><td><strong>CUPED (&theta;=0.348)</strong></td><td class="num"><strong>&euro;+0.572</strong></td><td class="num"><strong>&euro;0.2034</strong></td><td class="num">[&euro;+0.17, &euro;+0.97]</td><td class="num">0.0049</td></tr>
         </tbody>
-      </table>
+      </table></div>
       <p class="kpi-note" style="margin-top:0.65rem;">Covariable pre-experimento: gasto previo 90d (<code>pre_exp_spend_eur</code>, independiente del tratamiento). Reducción de varianza lograda: <strong>27.5%</strong>, permitiendo detectar efectos más pequeños con la misma muestra.</p>
     </div>
 
     <div class="card">
       <h2>Estabilidad Semana 1 vs Semana 2 (Novelty Check)</h2>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Ventana</th><th class="num">CR A</th><th class="num">CR B</th><th class="num">Lift (pp)</th><th class="num">p-valor</th></tr></thead>
         <tbody>
           <tr><td><strong>Semana 1 (D1–D7)</strong></td><td class="num">5.55%</td><td class="num">6.49%</td><td class="num">+0.94 pp</td><td class="num">0.0195</td></tr>
           <tr><td><strong>Semana 2 (D8–D14)</strong></td><td class="num">6.19%</td><td class="num">7.41%</td><td class="num">+1.21 pp</td><td class="num">0.0043</td></tr>
         </tbody>
-      </table>
+      </table></div>
       <p class="kpi-note" style="margin-top:0.65rem;">Estado: <span class="badge badge-ok">STABLE</span> — El lift se sostiene en Semana 2 sin caída por efecto novedad.</p>
     </div>
   </div>
 
   <div class="card">
     <h2>Segmentación con corrección Holm-Bonferroni</h2>
-    <table>
+    <div class="table-wrap"><table>
       <thead><tr><th>Dimensión</th><th>Segmento</th><th class="num">N</th><th class="num">CR A</th><th class="num">CR B</th><th class="num">Lift</th><th class="num">IC 95%</th><th class="num">p bruto</th><th class="num">p Holm</th><th>Estado</th></tr></thead>
       <tbody><tr><td><strong>device</strong></td><td>Desktop</td><td class="num">10,649</td><td class="num">6.42%</td><td class="num">7.23%</td><td class="num">+0.81 pp</td><td class="num">[-0.15, +1.76]</td><td class="num">0.0994</td><td class="num">0.0994</td><td><span class="badge badge-neu">No sig.</span></td></tr>
 <tr><td><strong>device</strong></td><td>Mobile</td><td class="num">17,351</td><td class="num">5.53%</td><td class="num">6.78%</td><td class="num">+1.25 pp</td><td class="num">[+0.53, +1.96]</td><td class="num">0.0006</td><td class="num">0.0026</td><td><span class="badge badge-ok">Sig.</span></td></tr>
 <tr><td><strong>user_type</strong></td><td>New</td><td class="num">16,236</td><td class="num">4.87%</td><td class="num">5.85%</td><td class="num">+0.98 pp</td><td class="num">[+0.29, +1.67]</td><td class="num">0.0056</td><td class="num">0.0168</td><td><span class="badge badge-ok">Sig.</span></td></tr>
 <tr><td><strong>user_type</strong></td><td>Returning</td><td class="num">11,764</td><td class="num">7.26%</td><td class="num">8.48%</td><td class="num">+1.21 pp</td><td class="num">[+0.24, +2.19]</td><td class="num">0.0145</td><td class="num">0.0289</td><td><span class="badge badge-ok">Sig.</span></td></tr></tbody>
-    </table>
+    </table></div>
   </div>
 
   <div class="grid2">
     <div class="card">
       <h2>Métricas Secundarias y Guardrails</h2>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th>Métrica</th><th class="num">Control</th><th class="num">Tratamiento</th><th class="num">Umbral práctico</th><th class="num">p</th><th>Estado</th></tr></thead>
         <tbody><tr><td><strong>Revenue / Visitor (EUR)</strong></td><td class="num">€4.58</td><td class="num">€5.12</td><td class="num">&gt;= Control</td><td class="num">0.0244</td><td><span class="badge badge-ok">PASS</span></td></tr>
 <tr><td><strong>RPV Mann-Whitney (no param.)</strong></td><td class="num">€4.58</td><td class="num">€5.12</td><td class="num">&gt;= Control</td><td class="num">0.0004</td><td><span class="badge badge-ok">PASS</span></td></tr>
 <tr><td><strong>Tasa de error checkout</strong></td><td class="num">1.06%</td><td class="num">1.15%</td><td class="num">&lt;= +0.25 pp</td><td class="num">0.4778</td><td><span class="badge badge-ok">PASS</span></td></tr>
 <tr><td><strong>Latencia media (ms)</strong></td><td class="num">411.2 ms</td><td class="num">418.0 ms</td><td class="num">&lt;= +25.0 ms</td><td class="num">< 0.0001</td><td><span class="badge badge-ok">PASS</span></td></tr>
 <tr><td><strong>Tasa de reembolso</strong></td><td class="num">3.91%</td><td class="num">2.66%</td><td class="num">&lt;= +0.50 pp</td><td class="num">0.1345</td><td><span class="badge badge-ok">PASS</span></td></tr></tbody>
-      </table>
+      </table></div>
     </div>
 
     <div class="card">
