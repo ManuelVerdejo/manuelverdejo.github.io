@@ -646,16 +646,16 @@ a {
 .stack-cards-grid {
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
+    gap: 0.9rem;
     height: 100%;
 }
 
 .stack-card {
     flex: 1;
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 1.05rem;
-    padding: 1.35rem 1.45rem;
+    padding: 1.05rem 1.35rem;
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
     border-radius: var(--radius-lg);
@@ -670,7 +670,6 @@ a {
     padding: 0.2rem 0.5rem;
     border-radius: 4px;
     flex-shrink: 0;
-    margin-top: 0.1rem;
 }
 
 .stack-card-title {
