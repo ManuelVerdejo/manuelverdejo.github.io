@@ -7,7 +7,7 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261221b';
+    var ASSET_VERSION = '20261221c';
 
     function withAssetVersion(url) {
         if (!url) return url;
