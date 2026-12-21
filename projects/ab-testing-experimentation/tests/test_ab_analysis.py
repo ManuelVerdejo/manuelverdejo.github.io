@@ -41,6 +41,7 @@ def test_end_to_end_ab_analysis(tmp_path):
         figures_dir=tmp_path / "figures",
         demo_path=tmp_path / "demo.html",
         n_bootstrap=1000,
+        regenerate=True,
     )
     assert not res["srm"]["srm_detected"]
     assert res["verdict"] == "SHIP"
@@ -51,11 +52,21 @@ def test_end_to_end_ab_analysis(tmp_path):
     assert abs(res["bootstrap"]["ci_high_pp"] - res["primary_conversion"]["ci_high_pp"]) < 0.25
     assert all(g["status"] == "PASS" for g in res["guardrails"])
 
+    # CUPED should meaningfully reduce RPV variance and shrink SE
+    cuped = res["cuped_rpv"]
+    assert cuped["variance_reduction_pct"] > 5.0
+    assert cuped["cuped_se_eur"] < cuped["raw_se_eur"]
+
+    # Daily trajectory must cover all 14 days
+    assert len(res["daily_trajectory"]) == 14
+    assert res["novelty_check"]["status"] in ("STABLE", "WATCH")
+
     for p in (
         tmp_path / "output" / "ab_results.json",
         tmp_path / "figures" / "ab_lift_ci.svg",
         tmp_path / "figures" / "bootstrap_posterior.svg",
         tmp_path / "figures" / "power_mde_curve.svg",
+        tmp_path / "figures" / "daily_trajectory.svg",
         tmp_path / "demo.html",
     ):
         assert p.exists() and p.stat().st_size > 200

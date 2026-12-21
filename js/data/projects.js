@@ -656,19 +656,19 @@
                 featured: true,
                 featuredRank: 2,
                 caseStudy: {
-                    impact: '€965,568 en ingresos netos (margen bruto 71.8%) sobre 8,691 pedidos limpios, 347 duplicados eliminados y 7/7 tests de calidad PASS.'
+                    impact: '€965,568 en ingresos netos (margen bruto 71.8%) sobre 8,691 pedidos limpios, 347 duplicados eliminados y 8/8 tests de calidad PASS.'
                 },
                 title: 'Analytics Engineering con dbt y DuckDB/SQL',
-                description: 'Proyecto dbt por capas (staging, intermediate y marts) sobre datos sucios multimoneda EUR/USD/GBP con deduplicación, churn mensual, LTV:CAC por canal y 7 tests automáticos de calidad.',
+                description: 'Proyecto dbt con macros Jinja source()/ref() por capas (staging, intermediate y 3 marts: MRR/churn, LTV:CAC y planes) sobre datos multimoneda EUR/USD/GBP y 8 tests automáticos de calidad.',
                 overview: {
                     what: 'Arquitectura moderna de Analytics Engineering que transforma exportaciones crudas de retail y suscripciones en tablas analíticas listas para dirección.',
-                    how: 'El generador incluye duplicados, espacios/mayúsculas inconsistentes, países nulos, pedidos cancelados e importes negativos (con opción --live-fx a la API de Frankfurter). dbt/SQL construye vistas staging, enriquecimiento multimoneda en intermediate y marts de MRR, churn y unit economics (mejor canal: Referral 20.4x vs. Paid Search 2.2x).',
-                    stack: 'dbt, DuckDB / SQLite, SQL (CTEs y Window Functions), Python, YAML y pytest.'
+                    how: 'Declara fuentes en sources.yml y enlaza modelos con ref() (más opción --live-fx a Frankfurter API). Construye vistas staging con deduplicación, enriquecimiento multimoneda en intermediate y 3 marts (mensual, canal y planes Starter/Growth/Scale; mejor canal: Referral 20.4x vs. Paid Search 2.2x) con descarga CSV y modo claro/oscuro.',
+                    stack: 'dbt (Jinja source/ref), DuckDB / SQLite, SQL (CTEs y Window Functions), Python, YAML y pytest.'
                 },
                 technologies: ['dbt', 'DuckDB', 'SQL', 'Analytics Engineering', 'Python', 'Data Quality'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
-                details: 'Capas staging/intermediate/marts en dbt, conversión multimoneda EUR/USD/GBP, unit economics LTV:CAC, 7 tests DQ y explorador SQL interactivo.',
+                details: 'Capas staging/intermediate/3 marts en dbt Jinja, conversión EUR/USD/GBP, unit economics LTV:CAC, 8 tests DQ y explorador SQL interactivo.',
                 githubUrl: REPO_BASE + '/tree/main/projects/retail-dbt-analytics',
                 demoUrl: 'projects/retail-dbt-analytics/demo.html',
                 docsUrl: '',
@@ -677,7 +677,7 @@
                 gallery: [
                     { src: 'projects/retail-dbt-analytics/figures/mrr_margin_trend.svg', caption: 'Ingresos netos mensuales (EUR), media móvil 3M y margen bruto' },
                     { src: 'projects/retail-dbt-analytics/figures/channel_ltv_cac.svg', caption: 'Unit economics por canal: LTV bruto frente a CAC' },
-                    { src: 'projects/retail-dbt-analytics/figures/dq_lineage_summary.svg', caption: 'Linaje raw → staging → intermediate → marts y auditoría DQ' }
+                    { src: 'projects/retail-dbt-analytics/figures/dq_lineage_summary.svg', caption: 'Linaje raw → staging → intermediate → marts y auditoría 8/8 DQ' }
                 ]
             },
             {
@@ -685,19 +685,19 @@
                 featured: true,
                 featuredRank: 3,
                 caseStudy: {
-                    impact: 'Veredicto SHIP sobre N = 28,000 usuarios: lift de +1.24 pp (p = 0.00002), SRM PASS e impacto estimado de €1,524,975/año.'
+                    impact: 'Veredicto SHIP (N = 28,000): lift +1.08 pp (p = 0.00023), CUPED -27.5% varianza RPV, Novelty STABLE e impacto de €1,173,081/año.'
                 },
                 title: 'A/B Testing y Experimentación de Producto',
-                description: 'Evaluación estadística de un rediseño de checkout (N = 28.000): potencia, control SRM, z-test, bootstrap (4.000), posterior Bayesiana Beta-Binomial, guardrails y ajuste Holm-Bonferroni por segmentos.',
+                description: 'Evaluación de un rediseño de checkout (14 días, N = 28.000): potencia, SRM, z-test, bootstrap (4.000), Bayes, CUPED (-27.5% varianza), Novelty Check y Holm-Bonferroni.',
                 overview: {
                     what: 'Marco completo de experimentación de producto para decidir con rigor si desplegar, iterar o detener un nuevo flujo de compra en 1 página.',
-                    how: 'Valida la aleatorización con chi-cuadrado (SRM), estima el lift de conversión con z-test, bootstrap no paramétrico y probabilidad Bayesiana P(B > A), vigila latencia, errores y reembolsos como guardrails, y corrige el análisis por dispositivo y tipo de usuario con Holm-Bonferroni. Incluye calculadora A/B y de potencia en vivo.',
+                    how: 'Comprueba SRM por chi-cuadrado, estima lift de conversión (z-test, bootstrap y Bayes P(B > A)), aplica CUPED con gasto previo 90d sobre RPV (-27.5% varianza), evalúa estabilidad Semana 1 vs 2, vigila guardrails con umbrales prácticos y corrige segmentos con Holm-Bonferroni. Incluye calculadora con 3 escenarios.',
                     stack: 'Python, SciPy, NumPy, Pandas, pytest, HTML/JavaScript y SVG.'
                 },
-                technologies: ['Python', 'A/B Testing', 'Statistics', 'SciPy', 'Hypothesis Testing', 'JavaScript'],
+                technologies: ['Python', 'A/B Testing', 'Statistics', 'SciPy', 'Hypothesis Testing', 'CUPED', 'JavaScript'],
                 domain: 'statistics',
                 category: 'Estadística y Experimentación',
-                details: 'Análisis A/B end-to-end con SRM, potencia, bootstrap, Bayes Beta-Binomial, Holm-Bonferroni, guardrails y calculadora interactiva.',
+                details: 'Análisis A/B end-to-end con SRM, potencia, bootstrap, Bayes, CUPED, trayectoria 14 días (novelty check), Holm-Bonferroni y calculadora interactiva.',
                 githubUrl: REPO_BASE + '/tree/main/projects/ab-testing-experimentation',
                 demoUrl: 'projects/ab-testing-experimentation/demo.html',
                 docsUrl: '',
@@ -705,6 +705,7 @@
                 thumbnail: 'projects/ab-testing-experimentation/figures/ab_lift_ci.svg',
                 gallery: [
                     { src: 'projects/ab-testing-experimentation/figures/ab_lift_ci.svg', caption: 'Forest plot del lift de conversión e IC 95% por segmento' },
+                    { src: 'projects/ab-testing-experimentation/figures/daily_trajectory.svg', caption: 'Trayectoria acumulada días 1–14 y novelty check (S1 vs S2)' },
                     { src: 'projects/ab-testing-experimentation/figures/bootstrap_posterior.svg', caption: 'Distribución bootstrap y probabilidad Bayesiana P(B > A)' },
                     { src: 'projects/ab-testing-experimentation/figures/power_mde_curve.svg', caption: 'Curva de tamaño muestral frente a MDE relativo' }
                 ]
@@ -714,19 +715,19 @@
                 featured: true,
                 featuredRank: 4,
                 caseStudy: {
-                    impact: '€718,311 en 3,415 pedidos (margen 25.1%, +0.35% vs. presupuesto), libro Excel con fórmulas vivas, 18 medidas DAX y PDF ejecutivo.'
+                    impact: '€678,096 en 3,415 pedidos (margen 25.9%, brecha regional de 11.7 pp), Excel con formato condicional, 18 medidas DAX y PDF ejecutivo.'
                 },
                 title: 'Pack Ejecutivo Excel + Power BI (Retail Iberia)',
-                description: 'Entregable P&L de negocio con libro Excel (.xlsx) basado en fórmulas vivas SUMIFS/IFERROR y gráficos nativos, kit Power BI (18 medidas DAX, Power Query M, esquema en estrella y RLS) y PDF ejecutivo.',
+                description: 'Entregable P&L con libro Excel (.xlsx) de fórmulas vivas, formato condicional y gráficos nativos, kit Power BI (18 medidas DAX, Power Query M, esquema en estrella y RLS) y PDF ejecutivo.',
                 overview: {
-                    what: 'Cuadro de mando financiero y comercial para seguimiento de ventas reales frente a presupuesto, márgenes por categoría y clasificación Pareto ABC en 5 regiones.',
-                    how: 'Genera un esquema en estrella limpio (ventas, presupuesto, productos y tiendas), un archivo .xlsx descargable con 6 pestañas automatizadas y controles de calidad, un resumen ejecutivo en PDF de 1 página, el código DAX/Power Query M listo para Power BI Desktop y un visor web interactivo por año.',
+                    what: 'Cuadro de mando financiero y comercial para diagnosticar desviaciones vs. presupuesto, erosión de margen por mix/descuento (brecha regional de 11.7 pp) y Pareto ABC.',
+                    how: 'Genera esquema en estrella en UTF-8 (Cataluña, Andalucía, Electrónica), libro .xlsx descargable con 6 pestañas automatizadas, reglas de formato condicional y barras de datos, PDF ejecutivo de 1 página, DAX/Power Query M listos para Power BI y visor web con filtros cruzados por año y categoría.',
                     stack: 'Excel (.xlsx), openpyxl, Power BI, DAX, Power Query (M), Python y PDF.'
                 },
                 technologies: ['Excel', 'Power BI', 'DAX', 'Power Query', 'openpyxl', 'BI'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
-                details: 'Pack Retail Iberia con .xlsx descargable (fórmulas SUMIFS/IFERROR y 2 gráficos), 18 medidas DAX, Power Query M, esquema en estrella y PDF.',
+                details: 'Pack Retail Iberia con .xlsx descargable (SUMIFS/IFERROR, formato condicional y 2 gráficos), 18 medidas DAX, Power Query M y PDF.',
                 githubUrl: REPO_BASE + '/tree/main/projects/retail-bi-excel-pack',
                 demoUrl: 'projects/retail-bi-excel-pack/demo.html',
                 docsUrl: 'projects/retail-bi-excel-pack/reports/Resumen_Ejecutivo_Retail_BI.pdf',
@@ -1387,19 +1388,19 @@
                 featured: true,
                 featuredRank: 2,
                 caseStudy: {
-                    impact: '€965,568 net revenue (71.8% gross margin) across 8,691 clean orders, 347 duplicates removed, and 7/7 DQ assertions PASS.'
+                    impact: '€965,568 net revenue (71.8% gross margin) across 8,691 clean orders, 347 duplicates removed, and 8/8 DQ assertions PASS.'
                 },
                 title: 'Analytics Engineering with dbt & DuckDB/SQL',
-                description: 'Layered dbt project (staging, intermediate, marts) over messy multi-currency EUR/USD/GBP data with deduplication, monthly churn, channel LTV:CAC, and 7 automated data quality assertions.',
+                description: 'Layered dbt project using Jinja source()/ref() macros (staging, intermediate, and 3 marts: MRR/churn, LTV:CAC & plan tiers) over multi-currency EUR/USD/GBP data with 8 DQ tests.',
                 overview: {
                     what: 'Modern Analytics Engineering architecture turning raw retail and subscription exports into tested, executive-ready business marts.',
-                    how: 'Includes duplicate snapshots, inconsistent casing/whitespace, null countries, cancelled/negative rows (plus optional --live-fx from Frankfurter API). dbt/SQL builds staging views, FX-converted intermediate orders, and revenue/churn/LTV:CAC marts (best channel: Referral 20.4x vs. Paid Search 2.2x).',
-                    stack: 'dbt, DuckDB / SQLite, SQL (CTEs & Window Functions), Python, YAML, and pytest.'
+                    how: 'Declares sources in sources.yml and links models via ref() (plus optional --live-fx from Frankfurter API). Builds staging deduplication views, FX-converted intermediate orders, and 3 marts (monthly, channel & Starter/Growth/Scale tiers; best channel: Referral 20.4x vs. Paid Search 2.2x) with CSV downloads and light/dark mode.',
+                    stack: 'dbt (Jinja source/ref), DuckDB / SQLite, SQL (CTEs & Window Functions), Python, YAML, and pytest.'
                 },
                 technologies: ['dbt', 'DuckDB', 'SQL', 'Analytics Engineering', 'Python', 'Data Quality'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
-                details: 'Staging/intermediate/marts dbt layers, EUR/USD/GBP FX conversion, LTV:CAC unit economics, 7 DQ tests, and interactive SQL explorer.',
+                details: 'Staging/intermediate/3 marts dbt Jinja layers, EUR/USD/GBP FX conversion, LTV:CAC unit economics, 8 DQ tests, and interactive SQL explorer.',
                 githubUrl: REPO_BASE + '/tree/main/projects/retail-dbt-analytics',
                 demoUrl: 'projects/retail-dbt-analytics/demo.html',
                 docsUrl: '',
@@ -1408,7 +1409,7 @@
                 gallery: [
                     { src: 'projects/retail-dbt-analytics/figures/mrr_margin_trend.svg', caption: 'Monthly net revenue (EUR), 3M rolling average & gross margin' },
                     { src: 'projects/retail-dbt-analytics/figures/channel_ltv_cac.svg', caption: 'Channel unit economics: gross-profit LTV vs. CAC' },
-                    { src: 'projects/retail-dbt-analytics/figures/dq_lineage_summary.svg', caption: 'Raw → staging → intermediate → marts lineage & DQ audit' }
+                    { src: 'projects/retail-dbt-analytics/figures/dq_lineage_summary.svg', caption: 'Raw → staging → intermediate → marts lineage & 8/8 DQ audit' }
                 ]
             },
             {
@@ -1416,19 +1417,19 @@
                 featured: true,
                 featuredRank: 3,
                 caseStudy: {
-                    impact: 'SHIP decision on N = 28,000 users: +1.24 pp conversion lift (p = 0.00002), SRM PASS, and €1,524,975/yr projected impact.'
+                    impact: 'SHIP decision (N = 28,000): +1.08 pp lift (p = 0.00023), CUPED -27.5% RPV variance, Novelty STABLE, and €1,173,081/yr impact.'
                 },
                 title: 'Product A/B Testing & Experimentation',
-                description: 'End-to-end checkout redesign experiment (N = 28,000): power sizing, SRM check, two-proportion z-test, bootstrap (4,000), Bayesian Beta-Binomial posterior, guardrails, and Holm-Bonferroni segments.',
+                description: 'Checkout redesign experiment (14 days, N = 28,000): power sizing, SRM, z-test, bootstrap (4,000), Bayesian posterior, CUPED (-27.5% variance), Novelty Check & Holm-Bonferroni.',
                 overview: {
                     what: 'Product experimentation framework built to decide rigorously whether to ship, iterate, or hold a simplified 1-page checkout flow.',
-                    how: 'Checks randomization via chi-square SRM, estimates conversion lift via z-test, non-parametric bootstrap, and Bayesian P(B > A), monitors latency, checkout errors, and refunds as guardrails, and adjusts device/user-type segments with Holm-Bonferroni. Ships with a live A/B & power calculator.',
+                    how: 'Checks randomization via chi-square SRM, estimates conversion lift (z-test, bootstrap & Bayes P(B > A)), runs unbiased CUPED on RPV using 90d pre-experiment spend (-27.5% variance), compares Week 1 vs Week 2 stability, checks guardrails against practical thresholds, and adjusts segments with Holm-Bonferroni. Includes 3-preset live calculator.',
                     stack: 'Python, SciPy, NumPy, Pandas, pytest, HTML/JavaScript, and SVG.'
                 },
-                technologies: ['Python', 'A/B Testing', 'Statistics', 'SciPy', 'Hypothesis Testing', 'JavaScript'],
+                technologies: ['Python', 'A/B Testing', 'Statistics', 'SciPy', 'Hypothesis Testing', 'CUPED', 'JavaScript'],
                 domain: 'statistics',
                 category: 'Statistics & Experimentation',
-                details: 'Full A/B workflow with SRM, power analysis, bootstrap, Bayesian posterior, Holm-Bonferroni adjustment, guardrails, and live calculator.',
+                details: 'Full A/B workflow with SRM, power analysis, bootstrap, Bayes, CUPED, 14-day trajectory (novelty check), Holm-Bonferroni, and live calculator.',
                 githubUrl: REPO_BASE + '/tree/main/projects/ab-testing-experimentation',
                 demoUrl: 'projects/ab-testing-experimentation/demo.html',
                 docsUrl: '',
@@ -1436,6 +1437,7 @@
                 thumbnail: 'projects/ab-testing-experimentation/figures/ab_lift_ci.svg',
                 gallery: [
                     { src: 'projects/ab-testing-experimentation/figures/ab_lift_ci.svg', caption: 'Conversion lift forest plot & 95% CI across segments' },
+                    { src: 'projects/ab-testing-experimentation/figures/daily_trajectory.svg', caption: '14-day cumulative trajectory & novelty check (W1 vs W2)' },
                     { src: 'projects/ab-testing-experimentation/figures/bootstrap_posterior.svg', caption: 'Bootstrap lift distribution & Bayesian P(B > A)' },
                     { src: 'projects/ab-testing-experimentation/figures/power_mde_curve.svg', caption: 'Required sample size vs. relative MDE curve' }
                 ]
@@ -1445,19 +1447,19 @@
                 featured: true,
                 featuredRank: 4,
                 caseStudy: {
-                    impact: '€718,311 across 3,415 orders (25.1% margin, +0.35% vs. budget), live-formula Excel pack, 18 DAX measures, and 1-page PDF.'
+                    impact: '€678,096 across 3,415 orders (25.9% margin, 11.7 pp regional spread), conditional-formatted Excel pack, 18 DAX measures, and 1-page PDF.'
                 },
                 title: 'Executive Excel + Power BI Pack (Retail Iberia)',
-                description: 'Business P&L deliverable featuring a formula-driven Excel workbook (.xlsx with SUMIFS/IFERROR & native charts), Power BI semantic kit (18 DAX measures, Power Query M, star schema & RLS), and executive PDF.',
+                description: 'Business P&L deliverable with live-formula Excel workbook (.xlsx with conditional formatting & native charts), Power BI kit (18 DAX measures, Power Query M, star schema & RLS), and executive PDF.',
                 overview: {
-                    what: 'Commercial and financial reporting pack tracking actual revenue vs. budget, category margins, and ABC Pareto SKU profit concentration across 5 Iberian regions.',
-                    how: 'Builds a clean star schema (sales, budget, products, stores), a 6-sheet .xlsx workbook with live formulas and data quality checks, a 1-page selectable-text executive PDF, DAX & Power Query M scripts for Power BI Desktop, and an interactive web preview.',
+                    what: 'Commercial and financial reporting pack diagnosing budget variance, regional mix/discount margin erosion (11.7 pp spread), and ABC Pareto SKU profit concentration.',
+                    how: 'Builds a UTF-8 star schema (Cataluña, Andalucía, Electrónica), a 6-sheet .xlsx workbook with live formulas, CellIs/DataBar conditional formatting and DQ checks, a 1-page executive PDF, DAX & Power Query M scripts, and a cross-filtered Year/Category interactive web preview.',
                     stack: 'Excel (.xlsx), openpyxl, Power BI, DAX, Power Query (M), Python, and PDF.'
                 },
                 technologies: ['Excel', 'Power BI', 'DAX', 'Power Query', 'openpyxl', 'BI'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
-                details: 'Retail Iberia pack with downloadable .xlsx (live SUMIFS/IFERROR + 2 charts), 18 DAX measures, Power Query M, star schema, and PDF.',
+                details: 'Retail Iberia pack with downloadable .xlsx (SUMIFS/IFERROR, conditional formatting & 2 charts), 18 DAX measures, Power Query M, and PDF.',
                 githubUrl: REPO_BASE + '/tree/main/projects/retail-bi-excel-pack',
                 demoUrl: 'projects/retail-bi-excel-pack/demo.html',
                 docsUrl: 'projects/retail-bi-excel-pack/reports/Resumen_Ejecutivo_Retail_BI.pdf',

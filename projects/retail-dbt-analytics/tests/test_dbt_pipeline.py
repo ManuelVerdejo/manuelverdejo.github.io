@@ -12,8 +12,8 @@ from generate_raw_data import generate_raw_datasets  # noqa: E402
 from run_pipeline import run_pipeline  # noqa: E402
 
 
-def test_dbt_yaml_configs_valid():
-    for rel in ("dbt/dbt_project.yml", "dbt/models/schema.yml"):
+def test_dbt_yaml_configs_and_jinja_macros():
+    for rel in ("dbt/dbt_project.yml", "dbt/models/sources.yml", "dbt/models/schema.yml"):
         data = yaml.safe_load((PROJ_DIR / rel).read_text(encoding="utf-8"))
         assert isinstance(data, dict)
     schema = yaml.safe_load((PROJ_DIR / "dbt/models/schema.yml").read_text(encoding="utf-8"))
@@ -24,7 +24,20 @@ def test_dbt_yaml_configs_valid():
         "int_orders_enriched",
         "mart_monthly_revenue_churn",
         "mart_channel_unit_economics",
+        "mart_plan_tier_economics",
     }.issubset(model_names)
+
+    for stg in (PROJ_DIR / "dbt/models/staging").glob("*.sql"):
+        assert "{{ source(" in stg.read_text(encoding="utf-8"), f"Missing source() in {stg.name}"
+    for rel in (
+        "dbt/models/intermediate/int_orders_enriched.sql",
+        "dbt/models/marts/mart_monthly_revenue_churn.sql",
+        "dbt/models/marts/mart_channel_unit_economics.sql",
+        "dbt/models/marts/mart_plan_tier_economics.sql",
+        "dbt/tests/assert_positive_net_revenue.sql",
+        "dbt/tests/assert_no_orphan_orders.sql",
+    ):
+        assert "{{ ref(" in (PROJ_DIR / rel).read_text(encoding="utf-8"), f"Missing ref() in {rel}"
 
 
 def test_pipeline_end_to_end(tmp_path):
@@ -37,7 +50,7 @@ def test_pipeline_end_to_end(tmp_path):
     metrics = run_pipeline(raw_dir=raw_dir, output_dir=out_dir, figures_dir=fig_dir, demo_path=demo_path)
 
     assert metrics["summary"]["dq_violations_total"] == 0
-    assert metrics["summary"]["dq_passed"] == 7
+    assert metrics["summary"]["dq_passed"] == 8
     assert metrics["summary"]["deduped_orders"] > 0
     assert len(metrics["monthly_kpis"]) == 24
     assert len(metrics["channel_unit_economics"]) == 5
@@ -45,10 +58,15 @@ def test_pipeline_end_to_end(tmp_path):
         assert ch["ltv_to_cac_ratio"] > 0
         assert ch["cac_eur"] > 0
 
+    tiers = metrics["plan_tier_economics"]
+    assert len(tiers) == 3
+    assert abs(sum(t["revenue_share_pct"] for t in tiers) - 100.0) < 0.2
+
     for artifact in (
         out_dir / "pipeline_metrics.json",
         out_dir / "mart_monthly_revenue_churn.csv",
         out_dir / "mart_channel_unit_economics.csv",
+        out_dir / "mart_plan_tier_economics.csv",
         fig_dir / "mrr_margin_trend.svg",
         fig_dir / "channel_ltv_cac.svg",
         fig_dir / "dq_lineage_summary.svg",

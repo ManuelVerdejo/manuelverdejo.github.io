@@ -1,5 +1,5 @@
 {
-  "engine": "SQLite 3.41.2 (dbt-compatible SQL)",
+  "engine": "SQLite 3.41.2 (dbt Jinja SQL)",
   "raw_counts": {
     "raw_customers": 960,
     "raw_orders": 9048,
@@ -14,7 +14,8 @@
     "stg_fx_rates": 72,
     "int_orders_enriched": 8691,
     "mart_monthly_revenue_churn": 24,
-    "mart_channel_unit_economics": 5
+    "mart_channel_unit_economics": 5,
+    "mart_plan_tier_economics": 3
   },
   "summary": {
     "total_revenue_eur": 965568.12,
@@ -23,8 +24,8 @@
     "avg_monthly_churn_pct": 2.62,
     "valid_orders": 8691,
     "deduped_orders": 347,
-    "dq_passed": 7,
-    "dq_total": 7,
+    "dq_passed": 8,
+    "dq_total": 8,
     "dq_violations_total": 0,
     "best_channel": "Referral",
     "best_ltv_cac": 20.37,
@@ -65,6 +66,11 @@
     {
       "id": "valid_fx_currencies",
       "label": "stg_orders supported currencies (EUR/USD/GBP)",
+      "violation_count": 0
+    },
+    {
+      "id": "no_pre_signup_orders",
+      "label": "int_orders_enriched order_date >= signup_date",
       "violation_count": 0
     }
   ],
@@ -442,6 +448,41 @@
       "ltv_to_cac_ratio": 2.16,
       "payback_months": 9.1,
       "avg_monthly_churn_pct": 5.07
+    }
+  ],
+  "plan_tier_economics": [
+    {
+      "plan_tier": "Scale",
+      "customers_count": 206,
+      "orders_count": 1883,
+      "net_revenue_eur": 466042.67,
+      "revenue_share_pct": 48.27,
+      "gross_profit_eur": 321759.33,
+      "gross_margin_pct": 69.04,
+      "arpu_eur": 247.5,
+      "monthly_churn_pct": 1.59
+    },
+    {
+      "plan_tier": "Growth",
+      "customers_count": 364,
+      "orders_count": 3445,
+      "net_revenue_eur": 352186.89,
+      "revenue_share_pct": 36.47,
+      "gross_profit_eur": 257750.81,
+      "gross_margin_pct": 73.19,
+      "arpu_eur": 102.23,
+      "monthly_churn_pct": 2.73
+    },
+    {
+      "plan_tier": "Starter",
+      "customers_count": 390,
+      "orders_count": 3363,
+      "net_revenue_eur": 147338.56,
+      "revenue_share_pct": 15.26,
+      "gross_profit_eur": 113887.63,
+      "gross_margin_pct": 77.3,
+      "arpu_eur": 43.81,
+      "monthly_churn_pct": 3.95
     }
   ]
 }

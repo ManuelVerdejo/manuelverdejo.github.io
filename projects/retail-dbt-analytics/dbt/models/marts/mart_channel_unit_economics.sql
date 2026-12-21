@@ -3,14 +3,14 @@ WITH channel_spend AS (
     SELECT
         TRIM(acquisition_channel) AS acquisition_channel,
         ROUND(SUM(CAST(marketing_spend_eur AS REAL)), 2) AS total_spend_eur
-    FROM raw_marketing_spend
+    FROM {{ source('raw', 'raw_marketing_spend') }}
     GROUP BY TRIM(acquisition_channel)
 ),
 channel_customers AS (
     SELECT
         acquisition_channel,
         COUNT(DISTINCT customer_id) AS customers_acquired
-    FROM stg_customers
+    FROM {{ ref('stg_customers') }}
     GROUP BY acquisition_channel
 ),
 channel_revenue AS (
@@ -19,7 +19,7 @@ channel_revenue AS (
         ROUND(SUM(net_amount_eur), 2) AS total_revenue_eur,
         ROUND(SUM(gross_profit_eur), 2) AS total_gross_profit_eur,
         COUNT(DISTINCT order_id) AS total_orders
-    FROM int_orders_enriched
+    FROM {{ ref('int_orders_enriched') }}
     GROUP BY acquisition_channel
 ),
 channel_churn AS (
@@ -30,8 +30,8 @@ channel_churn AS (
             / NULLIF(COUNT(s.subscription_id), 0),
             2
         ) AS avg_monthly_churn_pct
-    FROM stg_subscriptions s
-    INNER JOIN stg_customers c
+    FROM {{ ref('stg_subscriptions') }} s
+    INNER JOIN {{ ref('stg_customers') }} c
         ON s.customer_id = c.customer_id
     GROUP BY c.acquisition_channel
 )

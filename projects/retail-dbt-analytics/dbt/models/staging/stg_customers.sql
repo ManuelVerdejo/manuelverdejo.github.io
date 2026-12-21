@@ -15,5 +15,5 @@ SELECT
     COALESCE(NULLIF(TRIM(country), ''), 'Unknown') AS country,
     TRIM(plan_tier) AS plan_tier,
     UPPER(TRIM(default_currency)) AS default_currency
-FROM raw_customers
+FROM {{ source('raw', 'raw_customers') }}
 WHERE customer_id IS NOT NULL

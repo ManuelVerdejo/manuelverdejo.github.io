@@ -1,9 +1,9 @@
 sku,producto,categoria,precio_lista_eur,coste_unitario_eur
-SKU-001,Electronica Pro 1,Electronica,185.0,143.68
-SKU-002,Electronica Pro 2,Electronica,157.25,118.93
-SKU-003,Electronica Pro 3,Electronica,212.75,166.33
-SKU-004,Electronica Pro 4,Electronica,138.75,107.11
-SKU-005,Electronica Pro 5,Electronica,170.2,125.15
+SKU-001,Electrónica Pro 1,Electrónica,185.0,143.68
+SKU-002,Electrónica Pro 2,Electrónica,157.25,118.93
+SKU-003,Electrónica Pro 3,Electrónica,212.75,166.33
+SKU-004,Electrónica Pro 4,Electrónica,138.75,107.11
+SKU-005,Electrónica Pro 5,Electrónica,170.2,125.15
 SKU-006,Hogar Pro 1,Hogar,72.0,43.35
 SKU-007,Hogar Pro 2,Hogar,64.8,38.37
 SKU-008,Hogar Pro 3,Hogar,59.04,35.03

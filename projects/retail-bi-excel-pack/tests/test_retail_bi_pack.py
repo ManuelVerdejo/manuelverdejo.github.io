@@ -20,7 +20,8 @@ def test_build_retail_bi_pack_end_to_end(tmp_path):
         seed=42,
     )
     assert metrics["summary"]["orders_count"] > 2000
-    assert metrics["summary"]["gross_margin_pct"] > 25.0
+    assert metrics["summary"]["gross_margin_pct"] > 20.0
+    assert metrics["summary"]["margin_spread_pp"] >= 5.0
 
     xlsx_path = tmp_path / "output" / "Retail_Executive_KPI_Pack.xlsx"
     assert xlsx_path.exists() and xlsx_path.stat().st_size > 5000
@@ -37,6 +38,10 @@ def test_build_retail_bi_pack_end_to_end(tmp_path):
 
     ws_exec = wb["Resumen_Ejecutivo"]
     assert len(ws_exec._charts) >= 2
+    assert len(ws_exec.conditional_formatting) >= 1
+    assert len(wb["Mensual_vs_Presupuesto"].conditional_formatting) >= 1
+    assert len(wb["Pareto_Productos"].conditional_formatting) >= 1
+
     formulas = [
         str(ws_exec["A5"].value),
         str(ws_exec["E5"].value),

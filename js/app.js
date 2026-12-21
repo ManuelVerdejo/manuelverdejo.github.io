@@ -7,7 +7,7 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261221f';
+    var ASSET_VERSION = '20261221g';
 
     function withAssetVersion(url) {
         if (!url) return url;
@@ -224,6 +224,13 @@
 
         var safeTitle = escapeHtml(title);
         var safeUrl = escapeHtml(encodeURI(pdfUrl));
+        var fileName = 'document.pdf';
+        try {
+            fileName = decodeURIComponent(String(pdfUrl || '').split('?')[0].split('#')[0].split('/').pop() || 'document.pdf');
+        } catch (err) {
+            fileName = String(pdfUrl || '').split('/').pop() || 'document.pdf';
+        }
+        var safeFileName = escapeHtml(fileName);
 
         titleElem.textContent = title;
         contentElem.innerHTML =
@@ -233,7 +240,7 @@
                     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' +
                     text.openNewTab +
                 '</a>' +
-                '<a href="' + safeUrl + '" class="btn btn-primary" download>' +
+                '<a href="' + safeUrl + '" class="btn btn-primary" download="' + safeFileName + '">' +
                     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>' +
                     text.downloadPdf +
                 '</a>' +

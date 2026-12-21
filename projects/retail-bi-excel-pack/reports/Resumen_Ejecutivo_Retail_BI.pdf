@@ -5,7 +5,7 @@
 3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >> endobj
 4 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> endobj
 5 0 obj << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> endobj
-6 0 obj << /Length 4827 >> stream
+6 0 obj << /Length 4804 >> stream
 0.06 0.09 0.16 rg 0.0 742.0 595.0 100.0 re f
 BT 1 1 1 rg /F2 20.0 Tf 1 0 0 1 42.0 798.0 Tm (Retail Iberia \227 Resumen Ejecutivo P&L y BI) Tj ET
 BT 0.80 0.84 0.88 rg /F1 10.5 Tf 1 0 0 1 42.0 774.0 Tm (Pack Excel + Power BI \(DAX / Power Query / Star Schema\) \267 Periodo 2024\2262025) Tj ET
@@ -13,54 +13,54 @@ BT 0.58 0.64 0.72 rg /F1 9.0 Tf 1 0 0 1 42.0 756.0 Tm (Autor: Manuel Verdejo Gar
 0.97 0.98 0.99 rg 42.0 658.0 119.0 60.0 re f
 0.89 0.91 0.94 RG 0.8 w 42.0 658.0 119.0 60.0 re S
 BT 0.39 0.45 0.55 rg /F2 7.5 Tf 1 0 0 1 54.0 699.0 Tm (INGRESOS NETOS) Tj ET
-BT 0.06 0.09 0.16 rg /F2 13.5 Tf 1 0 0 1 54.0 675.0 Tm (EUR 718,311) Tj ET
+BT 0.06 0.09 0.16 rg /F2 13.5 Tf 1 0 0 1 54.0 675.0 Tm (EUR 678,096) Tj ET
 0.97 0.98 0.99 rg 172.5 658.0 119.0 60.0 re f
 0.89 0.91 0.94 RG 0.8 w 172.5 658.0 119.0 60.0 re S
 BT 0.39 0.45 0.55 rg /F2 7.5 Tf 1 0 0 1 184.5 699.0 Tm (BENEFICIO BRUTO) Tj ET
-BT 0.06 0.09 0.16 rg /F2 13.5 Tf 1 0 0 1 184.5 675.0 Tm (EUR 180,076) Tj ET
+BT 0.06 0.09 0.16 rg /F2 13.5 Tf 1 0 0 1 184.5 675.0 Tm (EUR 175,992) Tj ET
 0.97 0.98 0.99 rg 303.0 658.0 119.0 60.0 re f
 0.89 0.91 0.94 RG 0.8 w 303.0 658.0 119.0 60.0 re S
 BT 0.39 0.45 0.55 rg /F2 7.5 Tf 1 0 0 1 315.0 699.0 Tm (MARGEN BRUTO) Tj ET
-BT 0.06 0.09 0.16 rg /F2 13.5 Tf 1 0 0 1 315.0 675.0 Tm (25.1%) Tj ET
+BT 0.06 0.09 0.16 rg /F2 13.5 Tf 1 0 0 1 315.0 675.0 Tm (25.9%) Tj ET
 0.97 0.98 0.99 rg 433.5 658.0 119.0 60.0 re f
 0.89 0.91 0.94 RG 0.8 w 433.5 658.0 119.0 60.0 re S
 BT 0.39 0.45 0.55 rg /F2 7.5 Tf 1 0 0 1 445.5 699.0 Tm (VS PRESUPUESTO) Tj ET
-BT 0.06 0.09 0.16 rg /F2 13.5 Tf 1 0 0 1 445.5 675.0 Tm (+0.3%) Tj ET
+BT 0.06 0.09 0.16 rg /F2 13.5 Tf 1 0 0 1 445.5 675.0 Tm (-0.1%) Tj ET
 BT 0.06 0.09 0.16 rg /F2 13.0 Tf 1 0 0 1 42.0 622.0 Tm (Desempe\361o por Regi\363n \227 Ingresos Netos vs. Presupuesto \(EUR\)) Tj ET
-BT 0.06 0.09 0.16 rg /F2 10.0 Tf 1 0 0 1 42.0 599.0 Tm (Madrid) Tj ET
-0.12 0.23 0.37 rg 128.0 602.0 258.9 9.0 re f
-0.58 0.64 0.72 rg 128.0 592.0 244.8 7.0 re f
-BT 0.20 0.25 0.33 rg /F1 8.8 Tf 1 0 0 1 428.0 597.0 Tm (EUR 173k  \(+5.8% vs ppt \267 Mg 25.2%\)) Tj ET
-BT 0.06 0.09 0.16 rg /F2 10.0 Tf 1 0 0 1 42.0 563.0 Tm (Cataluna) Tj ET
-0.12 0.23 0.37 rg 128.0 566.0 244.8 9.0 re f
-0.58 0.64 0.72 rg 128.0 556.0 242.4 7.0 re f
-BT 0.20 0.25 0.33 rg /F1 8.8 Tf 1 0 0 1 428.0 561.0 Tm (EUR 163k  \(+1.0% vs ppt \267 Mg 25.2%\)) Tj ET
-BT 0.06 0.09 0.16 rg /F2 10.0 Tf 1 0 0 1 42.0 527.0 Tm (Andalucia) Tj ET
-0.12 0.23 0.37 rg 128.0 530.0 220.5 9.0 re f
-0.58 0.64 0.72 rg 128.0 520.0 220.4 7.0 re f
-BT 0.20 0.25 0.33 rg /F1 8.8 Tf 1 0 0 1 428.0 525.0 Tm (EUR 147k  \(+0.0% vs ppt \267 Mg 25.2%\)) Tj ET
-BT 0.06 0.09 0.16 rg /F2 10.0 Tf 1 0 0 1 42.0 491.0 Tm (Levante) Tj ET
-0.12 0.23 0.37 rg 128.0 494.0 194.4 9.0 re f
-0.58 0.64 0.72 rg 128.0 484.0 207.6 7.0 re f
-BT 0.20 0.25 0.33 rg /F1 8.8 Tf 1 0 0 1 428.0 489.0 Tm (EUR 130k  \(-6.3% vs ppt \267 Mg 24.9%\)) Tj ET
+BT 0.06 0.09 0.16 rg /F2 10.0 Tf 1 0 0 1 42.0 599.0 Tm (Andaluc\355a) Tj ET
+0.12 0.23 0.37 rg 128.0 602.0 242.7 9.0 re f
+0.58 0.64 0.72 rg 128.0 592.0 242.6 7.0 re f
+BT 0.20 0.25 0.33 rg /F1 8.8 Tf 1 0 0 1 428.0 597.0 Tm (EUR 147k  \(+0.1% vs ppt \267 Mg 25.1%\)) Tj ET
+BT 0.06 0.09 0.16 rg /F2 10.0 Tf 1 0 0 1 42.0 563.0 Tm (Levante) Tj ET
+0.12 0.23 0.37 rg 128.0 566.0 242.4 9.0 re f
+0.58 0.64 0.72 rg 128.0 556.0 258.9 7.0 re f
+BT 0.20 0.25 0.33 rg /F1 8.8 Tf 1 0 0 1 428.0 561.0 Tm (EUR 147k  \(-6.4% vs ppt \267 Mg 19.5%\)) Tj ET
+BT 0.06 0.09 0.16 rg /F2 10.0 Tf 1 0 0 1 42.0 527.0 Tm (Madrid) Tj ET
+0.12 0.23 0.37 rg 128.0 530.0 231.2 9.0 re f
+0.58 0.64 0.72 rg 128.0 520.0 218.5 7.0 re f
+BT 0.20 0.25 0.33 rg /F1 8.8 Tf 1 0 0 1 428.0 525.0 Tm (EUR 140k  \(+5.8% vs ppt \267 Mg 31.2%\)) Tj ET
+BT 0.06 0.09 0.16 rg /F2 10.0 Tf 1 0 0 1 42.0 491.0 Tm (Catalu\361a) Tj ET
+0.12 0.23 0.37 rg 128.0 494.0 223.8 9.0 re f
+0.58 0.64 0.72 rg 128.0 484.0 221.3 7.0 re f
+BT 0.20 0.25 0.33 rg /F1 8.8 Tf 1 0 0 1 428.0 489.0 Tm (EUR 135k  \(+1.1% vs ppt \267 Mg 30.2%\)) Tj ET
 BT 0.06 0.09 0.16 rg /F2 10.0 Tf 1 0 0 1 42.0 455.0 Tm (Norte) Tj ET
-0.12 0.23 0.37 rg 128.0 458.0 159.0 9.0 re f
-0.58 0.64 0.72 rg 128.0 448.0 158.8 7.0 re f
-BT 0.20 0.25 0.33 rg /F1 8.8 Tf 1 0 0 1 428.0 453.0 Tm (EUR 106k  \(+0.1% vs ppt \267 Mg 24.8%\)) Tj ET
+0.12 0.23 0.37 rg 128.0 458.0 180.2 9.0 re f
+0.58 0.64 0.72 rg 128.0 448.0 179.9 7.0 re f
+BT 0.20 0.25 0.33 rg /F1 8.8 Tf 1 0 0 1 428.0 453.0 Tm (EUR 109k  \(+0.1% vs ppt \267 Mg 23.9%\)) Tj ET
 0.89 0.91 0.94 rg 42.0 412.0 511.0 1.0 re f
 BT 0.06 0.09 0.16 rg /F2 13.0 Tf 1 0 0 1 42.0 384.0 Tm (Conclusiones Clave y Plan de Acci\363n) Tj ET
-BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 354.0 Tm (1. Rentabilidad por mix: Moda aporta el mayor margen bruto \(53.7%\),) Tj ET
-BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 335.0 Tm (   mientras que Electr\363nica genera volumen pero presiona el margen medio.) Tj ET
-BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 316.0 Tm (2. Foco regional: Madrid lidera el cumplimiento sobre presupuesto;) Tj ET
-BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 297.0 Tm (   Levante requiere revisi\363n comercial y promocional para cerrar su desviaci\363n.) Tj ET
-BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 278.0 Tm (3. Concentraci\363n Pareto: los 9 SKUs clase A explican ~80% del beneficio bruto.) Tj ET
+BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 354.0 Tm (1. Rentabilidad por mix: Moda aporta el mayor margen bruto \(54.1%\),) Tj ET
+BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 335.0 Tm (   generando una brecha regional de 11.7 pp por mix de categor\355a y descuentos.) Tj ET
+BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 316.0 Tm (2. Foco regional: Madrid lidera cumplimiento y margen;) Tj ET
+BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 297.0 Tm (   Levante requiere contenci\363n promocional y mayor peso de Moda/Hogar.) Tj ET
+BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 278.0 Tm (3. Concentraci\363n Pareto: los 10 SKUs clase A explican ~80% del beneficio bruto.) Tj ET
 BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 259.0 Tm (   Priorizar stock de seguridad y acuerdos con proveedor en esas referencias.) Tj ET
 BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 240.0 Tm (4. Gobierno y calidad: 3,415 pedidos validados con 5 controles autom\341ticos) Tj ET
 BT 0.20 0.25 0.33 rg /F1 10.0 Tf 1 0 0 1 42.0 221.0 Tm (   en Excel \(0 nulos, 0 negativos\) y modelo en estrella listo para Power BI con RLS.) Tj ET
 0.97 0.98 0.99 rg 42.0 108.0 511.0 74.0 re f
 0.89 0.91 0.94 RG 0.8 w 42.0 108.0 511.0 74.0 re S
 BT 0.06 0.09 0.16 rg /F2 10.5 Tf 1 0 0 1 58.0 160.0 Tm (Entregables del Pack \(todos reproducibles\):) Tj ET
-BT 0.28 0.33 0.41 rg /F1 9.2 Tf 1 0 0 1 58.0 141.0 Tm (- output/Retail_Executive_KPI_Pack.xlsx  \(6 pesta\361as con f\363rmulas SUMIFS, IFERROR y 2 gr\341ficos\)) Tj ET
+BT 0.28 0.33 0.41 rg /F1 9.2 Tf 1 0 0 1 58.0 141.0 Tm (- output/Retail_Executive_KPI_Pack.xlsx  \(6 pesta\361as, formato condicional y 2 gr\341ficos\)) Tj ET
 BT 0.28 0.33 0.41 rg /F1 9.2 Tf 1 0 0 1 58.0 125.0 Tm (- powerbi/measures.dax, transform.pq, star_schema.md  \(18 medidas DAX, Power Query M y RLS\)) Tj ET
 BT 0.45 0.50 0.58 rg /F1 8.0 Tf 1 0 0 1 42.0 46.0 Tm (manuelverdejo.github.io  \267  Generado autom\341ticamente por build_retail_bi_pack.py) Tj ET
 endstream endobj
@@ -75,5 +75,5 @@ xref
 0000000456 00000 n 
 trailer << /Size 7 /Root 1 0 R >>
 startxref
-5335
+5312
 %%EOF

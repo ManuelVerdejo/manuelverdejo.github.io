@@ -1,0 +1,16 @@
+version: 2
+
+sources:
+  - name: raw
+    description: 'Raw operational CSV exports ingested into DuckDB/SQLite before staging transformations.'
+    tables:
+      - name: raw_customers
+        description: 'Unnormalized customer records with mixed casing/whitespace and null countries.'
+      - name: raw_orders
+        description: 'Multi-currency order snapshots containing duplicates, cancellations, and negative test rows.'
+      - name: raw_subscriptions
+        description: 'Monthly subscription status snapshots per customer.'
+      - name: raw_fx_rates
+        description: 'Monthly EUR conversion multipliers for EUR, USD, and GBP.'
+      - name: raw_marketing_spend
+        description: 'Monthly acquisition marketing spend by channel in EUR.'

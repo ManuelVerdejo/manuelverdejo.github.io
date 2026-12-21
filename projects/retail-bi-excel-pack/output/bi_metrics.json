@@ -1,417 +1,710 @@
 {
   "summary": {
     "orders_count": 3415,
-    "total_revenue_eur": 718311.48,
-    "total_gross_profit_eur": 180075.55,
-    "total_budget_eur": 715833.28,
-    "gross_margin_pct": 25.07,
-    "budget_variance_pct": 0.35,
+    "total_revenue_eur": 678095.88,
+    "total_gross_profit_eur": 175991.85,
+    "total_budget_eur": 678679.0,
+    "gross_margin_pct": 25.95,
+    "budget_variance_pct": -0.09,
+    "margin_spread_pp": 11.68,
     "top_margin_category": "Moda",
-    "top_margin_pct": 53.7,
+    "top_margin_pct": 54.1,
     "best_region": "Madrid",
     "worst_region": "Levante",
-    "class_a_skus": 9
+    "class_a_skus": 10
   },
   "regions": [
     {
-      "region": "Madrid",
-      "orders_count": 798,
-      "revenue_eur": 172592.6,
-      "gross_profit_eur": 43442.1,
-      "budget_eur": 163148.44,
-      "var_pct": 5.788691574372395,
-      "margin_pct": 25.170314370372772
-    },
-    {
-      "region": "Cataluna",
-      "orders_count": 776,
-      "revenue_eur": 163180.92,
-      "gross_profit_eur": 41072.12,
-      "budget_eur": 161574.46,
-      "var_pct": 0.9942536710319323,
-      "margin_pct": 25.169682828114954
-    },
-    {
-      "region": "Andalucia",
+      "region": "Andalucía",
       "orders_count": 703,
-      "revenue_eur": 146976.92,
-      "gross_profit_eur": 37100.44,
-      "budget_eur": 146934.13,
-      "var_pct": 0.029121892918961813,
-      "margin_pct": 25.24235777971126
+      "revenue_eur": 146927.67,
+      "gross_profit_eur": 36864.03,
+      "budget_eur": 146848.19999999998,
+      "var_pct": 0.054117108687767555,
+      "margin_pct": 25.089916691661955
     },
     {
       "region": "Levante",
       "orders_count": 598,
-      "revenue_eur": 129585.36,
-      "gross_profit_eur": 32223.65,
-      "budget_eur": 138348.79,
-      "var_pct": -6.334301875715723,
-      "margin_pct": 24.86673648936886
+      "revenue_eur": 146743.08,
+      "gross_profit_eur": 28596.32,
+      "budget_eur": 156722.03,
+      "var_pct": -6.367292460415432,
+      "margin_pct": 19.48733800598979
+    },
+    {
+      "region": "Madrid",
+      "orders_count": 798,
+      "revenue_eur": 139920.15,
+      "gross_profit_eur": 43609.48,
+      "budget_eur": 132250.72,
+      "var_pct": 5.7991593542931135,
+      "margin_pct": 31.16740512356512
+    },
+    {
+      "region": "Cataluña",
+      "orders_count": 776,
+      "revenue_eur": 135438.35,
+      "gross_profit_eur": 40889.33,
+      "budget_eur": 133943.82,
+      "var_pct": 1.1157886940957773,
+      "margin_pct": 30.190363364586176
     },
     {
       "region": "Norte",
       "orders_count": 540,
-      "revenue_eur": 105975.68,
-      "gross_profit_eur": 26237.24,
-      "budget_eur": 105827.45999999999,
-      "var_pct": 0.14005816637761237,
-      "margin_pct": 24.75779348620363
+      "revenue_eur": 109066.63,
+      "gross_profit_eur": 26032.69,
+      "budget_eur": 108914.23,
+      "var_pct": 0.13992661932238673,
+      "margin_pct": 23.868611325022144
     }
   ],
-  "region_year": [
+  "region_year_cat": [
     {
       "anio": 2024,
-      "region": "Andalucia",
-      "orders_count": 342,
-      "revenue_eur": 70754.32,
-      "gross_profit_eur": 18066.0,
-      "budget_eur": 69859.42
+      "region": "Andalucía",
+      "categoria": "Deportes",
+      "orders_count": 26,
+      "revenue_eur": 3687.13,
+      "gross_profit_eur": 1619.59
     },
     {
       "anio": 2024,
-      "region": "Cataluna",
-      "orders_count": 399,
-      "revenue_eur": 80047.32,
-      "gross_profit_eur": 20254.45,
-      "budget_eur": 79364.19
+      "region": "Andalucía",
+      "categoria": "Electrónica",
+      "orders_count": 203,
+      "revenue_eur": 55036.39,
+      "gross_profit_eur": 11218.83
+    },
+    {
+      "anio": 2024,
+      "region": "Andalucía",
+      "categoria": "Hogar",
+      "orders_count": 75,
+      "revenue_eur": 8178.91,
+      "gross_profit_eur": 3147.17
+    },
+    {
+      "anio": 2024,
+      "region": "Andalucía",
+      "categoria": "Moda",
+      "orders_count": 38,
+      "revenue_eur": 3596.58,
+      "gross_profit_eur": 1952.39
+    },
+    {
+      "anio": 2024,
+      "region": "Cataluña",
+      "categoria": "Deportes",
+      "orders_count": 52,
+      "revenue_eur": 6198.18,
+      "gross_profit_eur": 2732.15
+    },
+    {
+      "anio": 2024,
+      "region": "Cataluña",
+      "categoria": "Electrónica",
+      "orders_count": 140,
+      "revenue_eur": 39580.56,
+      "gross_profit_eur": 8454.98
+    },
+    {
+      "anio": 2024,
+      "region": "Cataluña",
+      "categoria": "Hogar",
+      "orders_count": 135,
+      "revenue_eur": 12933.75,
+      "gross_profit_eur": 5118.94
+    },
+    {
+      "anio": 2024,
+      "region": "Cataluña",
+      "categoria": "Moda",
+      "orders_count": 72,
+      "revenue_eur": 6882.51,
+      "gross_profit_eur": 3734.33
     },
     {
       "anio": 2024,
       "region": "Levante",
-      "orders_count": 262,
-      "revenue_eur": 54172.59,
-      "gross_profit_eur": 13743.32,
-      "budget_eur": 57906.76
+      "categoria": "Deportes",
+      "orders_count": 12,
+      "revenue_eur": 1570.8,
+      "gross_profit_eur": 640.04
+    },
+    {
+      "anio": 2024,
+      "region": "Levante",
+      "categoria": "Electrónica",
+      "orders_count": 210,
+      "revenue_eur": 57149.25,
+      "gross_profit_eur": 10270.72
+    },
+    {
+      "anio": 2024,
+      "region": "Levante",
+      "categoria": "Hogar",
+      "orders_count": 35,
+      "revenue_eur": 3135.63,
+      "gross_profit_eur": 1124.96
+    },
+    {
+      "anio": 2024,
+      "region": "Levante",
+      "categoria": "Moda",
+      "orders_count": 5,
+      "revenue_eur": 400.66,
+      "gross_profit_eur": 216.54
     },
     {
       "anio": 2024,
       "region": "Madrid",
-      "orders_count": 393,
-      "revenue_eur": 87801.19,
-      "gross_profit_eur": 22430.73,
-      "budget_eur": 83148.59999999999
+      "categoria": "Deportes",
+      "orders_count": 50,
+      "revenue_eur": 6245.94,
+      "gross_profit_eur": 2800.14
+    },
+    {
+      "anio": 2024,
+      "region": "Madrid",
+      "categoria": "Electrónica",
+      "orders_count": 134,
+      "revenue_eur": 41713.91,
+      "gross_profit_eur": 8891.24
+    },
+    {
+      "anio": 2024,
+      "region": "Madrid",
+      "categoria": "Hogar",
+      "orders_count": 108,
+      "revenue_eur": 12866.18,
+      "gross_profit_eur": 5191.34
+    },
+    {
+      "anio": 2024,
+      "region": "Madrid",
+      "categoria": "Moda",
+      "orders_count": 101,
+      "revenue_eur": 10022.01,
+      "gross_profit_eur": 5448.41
     },
     {
       "anio": 2024,
       "region": "Norte",
-      "orders_count": 246,
-      "revenue_eur": 46268.89,
-      "gross_profit_eur": 11553.14,
-      "budget_eur": 45622.32
+      "categoria": "Deportes",
+      "orders_count": 26,
+      "revenue_eur": 2783.25,
+      "gross_profit_eur": 1218.4199999999998
+    },
+    {
+      "anio": 2024,
+      "region": "Norte",
+      "categoria": "Electrónica",
+      "orders_count": 155,
+      "revenue_eur": 39482.49,
+      "gross_profit_eur": 7921.66
+    },
+    {
+      "anio": 2024,
+      "region": "Norte",
+      "categoria": "Hogar",
+      "orders_count": 46,
+      "revenue_eur": 4555.1900000000005,
+      "gross_profit_eur": 1731.25
+    },
+    {
+      "anio": 2024,
+      "region": "Norte",
+      "categoria": "Moda",
+      "orders_count": 19,
+      "revenue_eur": 1253.85,
+      "gross_profit_eur": 659.92
     },
     {
       "anio": 2025,
-      "region": "Andalucia",
-      "orders_count": 361,
-      "revenue_eur": 76222.6,
-      "gross_profit_eur": 19034.44,
-      "budget_eur": 77074.71
+      "region": "Andalucía",
+      "categoria": "Deportes",
+      "orders_count": 33,
+      "revenue_eur": 4054.21,
+      "gross_profit_eur": 1754.42
     },
     {
       "anio": 2025,
-      "region": "Cataluna",
-      "orders_count": 377,
-      "revenue_eur": 83133.6,
-      "gross_profit_eur": 20817.670000000002,
-      "budget_eur": 82210.27
+      "region": "Andalucía",
+      "categoria": "Electrónica",
+      "orders_count": 222,
+      "revenue_eur": 61564.77,
+      "gross_profit_eur": 12434.47
+    },
+    {
+      "anio": 2025,
+      "region": "Andalucía",
+      "categoria": "Hogar",
+      "orders_count": 70,
+      "revenue_eur": 7372.26,
+      "gross_profit_eur": 2903.62
+    },
+    {
+      "anio": 2025,
+      "region": "Andalucía",
+      "categoria": "Moda",
+      "orders_count": 36,
+      "revenue_eur": 3437.42,
+      "gross_profit_eur": 1833.54
+    },
+    {
+      "anio": 2025,
+      "region": "Cataluña",
+      "categoria": "Deportes",
+      "orders_count": 38,
+      "revenue_eur": 5160.75,
+      "gross_profit_eur": 2309.6
+    },
+    {
+      "anio": 2025,
+      "region": "Cataluña",
+      "categoria": "Electrónica",
+      "orders_count": 150,
+      "revenue_eur": 44549.92,
+      "gross_profit_eur": 9498.65
+    },
+    {
+      "anio": 2025,
+      "region": "Cataluña",
+      "categoria": "Hogar",
+      "orders_count": 116,
+      "revenue_eur": 13548.64,
+      "gross_profit_eur": 5455.03
+    },
+    {
+      "anio": 2025,
+      "region": "Cataluña",
+      "categoria": "Moda",
+      "orders_count": 73,
+      "revenue_eur": 6584.04,
+      "gross_profit_eur": 3585.65
     },
     {
       "anio": 2025,
       "region": "Levante",
-      "orders_count": 336,
-      "revenue_eur": 75412.77,
-      "gross_profit_eur": 18480.33,
-      "budget_eur": 80442.03
+      "categoria": "Deportes",
+      "orders_count": 18,
+      "revenue_eur": 1847.7,
+      "gross_profit_eur": 768.1
+    },
+    {
+      "anio": 2025,
+      "region": "Levante",
+      "categoria": "Electrónica",
+      "orders_count": 277,
+      "revenue_eur": 78734.06999999999,
+      "gross_profit_eur": 14049.84
+    },
+    {
+      "anio": 2025,
+      "region": "Levante",
+      "categoria": "Hogar",
+      "orders_count": 33,
+      "revenue_eur": 3210.6,
+      "gross_profit_eur": 1171.52
+    },
+    {
+      "anio": 2025,
+      "region": "Levante",
+      "categoria": "Moda",
+      "orders_count": 8,
+      "revenue_eur": 694.37,
+      "gross_profit_eur": 354.6
     },
     {
       "anio": 2025,
       "region": "Madrid",
-      "orders_count": 405,
-      "revenue_eur": 84791.41,
-      "gross_profit_eur": 21011.37,
-      "budget_eur": 79999.84
+      "categoria": "Deportes",
+      "orders_count": 53,
+      "revenue_eur": 7024.32,
+      "gross_profit_eur": 3133.43
+    },
+    {
+      "anio": 2025,
+      "region": "Madrid",
+      "categoria": "Electrónica",
+      "orders_count": 148,
+      "revenue_eur": 42436.02,
+      "gross_profit_eur": 9273.06
+    },
+    {
+      "anio": 2025,
+      "region": "Madrid",
+      "categoria": "Hogar",
+      "orders_count": 116,
+      "revenue_eur": 12251.23,
+      "gross_profit_eur": 4886.88
+    },
+    {
+      "anio": 2025,
+      "region": "Madrid",
+      "categoria": "Moda",
+      "orders_count": 88,
+      "revenue_eur": 7360.54,
+      "gross_profit_eur": 3984.98
     },
     {
       "anio": 2025,
       "region": "Norte",
-      "orders_count": 294,
-      "revenue_eur": 59706.79,
-      "gross_profit_eur": 14684.1,
-      "budget_eur": 60205.14
+      "categoria": "Deportes",
+      "orders_count": 22,
+      "revenue_eur": 3276.54,
+      "gross_profit_eur": 1420.96
+    },
+    {
+      "anio": 2025,
+      "region": "Norte",
+      "categoria": "Electrónica",
+      "orders_count": 195,
+      "revenue_eur": 49790.08,
+      "gross_profit_eur": 9888.96
+    },
+    {
+      "anio": 2025,
+      "region": "Norte",
+      "categoria": "Hogar",
+      "orders_count": 64,
+      "revenue_eur": 7022.18,
+      "gross_profit_eur": 2705.75
+    },
+    {
+      "anio": 2025,
+      "region": "Norte",
+      "categoria": "Moda",
+      "orders_count": 13,
+      "revenue_eur": 903.05,
+      "gross_profit_eur": 485.77
+    }
+  ],
+  "budget_by_region_year": [
+    {
+      "anio": 2024,
+      "region": "Andalucía",
+      "budget_eur": 69589.38
+    },
+    {
+      "anio": 2024,
+      "region": "Cataluña",
+      "budget_eur": 64979.67
+    },
+    {
+      "anio": 2024,
+      "region": "Levante",
+      "budget_eur": 66557.03
+    },
+    {
+      "anio": 2024,
+      "region": "Madrid",
+      "budget_eur": 67072.82
+    },
+    {
+      "anio": 2024,
+      "region": "Norte",
+      "budget_eur": 47410.49
+    },
+    {
+      "anio": 2025,
+      "region": "Andalucía",
+      "budget_eur": 77258.81999999999
+    },
+    {
+      "anio": 2025,
+      "region": "Cataluña",
+      "budget_eur": 68964.15
+    },
+    {
+      "anio": 2025,
+      "region": "Levante",
+      "budget_eur": 90165.0
+    },
+    {
+      "anio": 2025,
+      "region": "Madrid",
+      "budget_eur": 65177.9
+    },
+    {
+      "anio": 2025,
+      "region": "Norte",
+      "budget_eur": 61503.74
     }
   ],
   "monthly": [
     {
       "mes": "2024-01",
-      "revenue_eur": 24090.53,
-      "gross_profit_eur": 6193.49,
-      "budget_eur": 23347.469999999998
+      "revenue_eur": 24461.6,
+      "gross_profit_eur": 6245.23,
+      "budget_eur": 23880.98
     },
     {
       "mes": "2024-02",
-      "revenue_eur": 24261.09,
-      "gross_profit_eur": 6382.57,
-      "budget_eur": 24223.29
+      "revenue_eur": 22877.27,
+      "gross_profit_eur": 6248.7699999999995,
+      "budget_eur": 22982.78
     },
     {
       "mes": "2024-03",
-      "revenue_eur": 24308.38,
-      "gross_profit_eur": 6353.52,
-      "budget_eur": 24539.97
+      "revenue_eur": 21852.34,
+      "gross_profit_eur": 6253.34,
+      "budget_eur": 22165.9
     },
     {
       "mes": "2024-04",
-      "revenue_eur": 31787.68,
-      "gross_profit_eur": 8022.75,
-      "budget_eur": 32034.43
+      "revenue_eur": 29274.14,
+      "gross_profit_eur": 7637.44,
+      "budget_eur": 29670.86
     },
     {
       "mes": "2024-05",
-      "revenue_eur": 31362.35,
-      "gross_profit_eur": 7698.22,
-      "budget_eur": 31703.0
+      "revenue_eur": 29114.13,
+      "gross_profit_eur": 7485.6,
+      "budget_eur": 29551.75
     },
     {
       "mes": "2024-06",
-      "revenue_eur": 31441.62,
-      "gross_profit_eur": 7843.79,
-      "budget_eur": 30625.06
+      "revenue_eur": 29508.11,
+      "gross_profit_eur": 7753.34,
+      "budget_eur": 28830.190000000002
     },
     {
       "mes": "2024-07",
-      "revenue_eur": 32337.68,
-      "gross_profit_eur": 8173.63,
-      "budget_eur": 31574.46
+      "revenue_eur": 30140.29,
+      "gross_profit_eur": 7983.01,
+      "budget_eur": 29569.61
     },
     {
       "mes": "2024-08",
-      "revenue_eur": 31161.69,
-      "gross_profit_eur": 8078.04,
-      "budget_eur": 31140.07
+      "revenue_eur": 28279.93,
+      "gross_profit_eur": 7540.83,
+      "budget_eur": 28375.510000000002
     },
     {
       "mes": "2024-09",
-      "revenue_eur": 27111.2,
-      "gross_profit_eur": 6849.51,
-      "budget_eur": 27153.54
+      "revenue_eur": 24318.56,
+      "gross_profit_eur": 6640.21,
+      "budget_eur": 24515.72
     },
     {
       "mes": "2024-10",
-      "revenue_eur": 23476.93,
-      "gross_profit_eur": 5827.8,
-      "budget_eur": 23084.02
+      "revenue_eur": 22952.2,
+      "gross_profit_eur": 5933.84,
+      "budget_eur": 22635.23
     },
     {
       "mes": "2024-11",
-      "revenue_eur": 28387.73,
-      "gross_profit_eur": 7434.67,
-      "budget_eur": 27401.85
+      "revenue_eur": 27324.24,
+      "gross_profit_eur": 7408.57,
+      "budget_eur": 26376.77
     },
     {
       "mes": "2024-12",
-      "revenue_eur": 29317.43,
-      "gross_profit_eur": 7189.65,
-      "budget_eur": 29074.129999999997
+      "revenue_eur": 27170.36,
+      "gross_profit_eur": 6962.84,
+      "budget_eur": 27054.09
     },
     {
       "mes": "2025-01",
-      "revenue_eur": 25609.55,
-      "gross_profit_eur": 6632.81,
-      "budget_eur": 25661.59
+      "revenue_eur": 24002.04,
+      "gross_profit_eur": 6603.32,
+      "budget_eur": 24230.68
     },
     {
       "mes": "2025-02",
-      "revenue_eur": 28600.95,
-      "gross_profit_eur": 7016.0199999999995,
-      "budget_eur": 29047.75
+      "revenue_eur": 27016.77,
+      "gross_profit_eur": 6536.29,
+      "budget_eur": 27531.17
     },
     {
       "mes": "2025-03",
-      "revenue_eur": 31186.4,
-      "gross_profit_eur": 7686.09,
-      "budget_eur": 31583.62
+      "revenue_eur": 28566.989999999998,
+      "gross_profit_eur": 7385.6,
+      "budget_eur": 29055.059999999998
     },
     {
       "mes": "2025-04",
-      "revenue_eur": 34797.9,
-      "gross_profit_eur": 8067.13,
-      "budget_eur": 34091.52
+      "revenue_eur": 32131.94,
+      "gross_profit_eur": 7812.05,
+      "budget_eur": 31591.29
     },
     {
       "mes": "2025-05",
-      "revenue_eur": 28933.0,
-      "gross_profit_eur": 7564.71,
-      "budget_eur": 29023.9
+      "revenue_eur": 27283.75,
+      "gross_profit_eur": 7454.51,
+      "budget_eur": 27487.11
     },
     {
       "mes": "2025-06",
-      "revenue_eur": 35613.35,
-      "gross_profit_eur": 8474.05,
-      "budget_eur": 35283.38
+      "revenue_eur": 33670.24,
+      "gross_profit_eur": 8175.96,
+      "budget_eur": 33543.68
     },
     {
       "mes": "2025-07",
-      "revenue_eur": 34953.88,
-      "gross_profit_eur": 8700.33,
-      "budget_eur": 35753.56
+      "revenue_eur": 32159.35,
+      "gross_profit_eur": 8375.84,
+      "budget_eur": 33078.71
     },
     {
       "mes": "2025-08",
-      "revenue_eur": 36462.33,
-      "gross_profit_eur": 8817.5,
-      "budget_eur": 37496.81
+      "revenue_eur": 35430.08,
+      "gross_profit_eur": 8679.22,
+      "budget_eur": 36557.14
     },
     {
       "mes": "2025-09",
-      "revenue_eur": 30821.85,
-      "gross_profit_eur": 7927.44,
-      "budget_eur": 29768.72
+      "revenue_eur": 29328.829999999998,
+      "gross_profit_eur": 7965.31,
+      "budget_eur": 28342.53
     },
     {
       "mes": "2025-10",
-      "revenue_eur": 27537.670000000002,
-      "gross_profit_eur": 6844.2699999999995,
-      "budget_eur": 27349.42
+      "revenue_eur": 25919.5,
+      "gross_profit_eur": 6758.8,
+      "budget_eur": 25926.06
     },
     {
       "mes": "2025-11",
-      "revenue_eur": 32452.65,
-      "gross_profit_eur": 7997.9,
-      "budget_eur": 32344.6
+      "revenue_eur": 33430.78,
+      "gross_profit_eur": 8183.0199999999995,
+      "budget_eur": 33399.84
     },
     {
       "mes": "2025-12",
-      "revenue_eur": 32297.64,
-      "gross_profit_eur": 8299.66,
-      "budget_eur": 32527.120000000003
+      "revenue_eur": 31882.44,
+      "gross_profit_eur": 7968.91,
+      "budget_eur": 32326.34
     }
   ],
   "pareto": [
     {
       "sku": "SKU-001",
-      "gross_profit_eur": 48258.7,
-      "share_pct": 26.799140694003153,
-      "cum_pct": 26.799140694003153,
+      "gross_profit_eur": 41281.82,
+      "share_pct": 23.45666574901054,
+      "cum_pct": 23.45666574901054,
       "abc": "A"
     },
     {
       "sku": "SKU-002",
-      "gross_profit_eur": 26856.49,
-      "share_pct": 14.914012479761968,
-      "cum_pct": 41.71315317376512,
+      "gross_profit_eur": 21639.11,
+      "share_pct": 12.295518229963493,
+      "cum_pct": 35.75218397897403,
       "abc": "A"
     },
     {
       "sku": "SKU-003",
-      "gross_profit_eur": 19637.57,
-      "share_pct": 10.905183963064392,
-      "cum_pct": 52.61833713682951,
+      "gross_profit_eur": 18453.920000000002,
+      "share_pct": 10.48566737607452,
+      "cum_pct": 46.23785135504855,
       "abc": "A"
     },
     {
       "sku": "SKU-005",
-      "gross_profit_eur": 12599.38,
-      "share_pct": 6.99671887716017,
-      "cum_pct": 59.61505601398968,
+      "gross_profit_eur": 10746.32,
+      "share_pct": 6.10614639257443,
+      "cum_pct": 52.34399774762298,
       "abc": "A"
     },
     {
       "sku": "SKU-004",
-      "gross_profit_eur": 10569.23,
-      "share_pct": 5.869330955812713,
-      "cum_pct": 65.48438696980239,
+      "gross_profit_eur": 9781.24,
+      "share_pct": 5.557780090384868,
+      "cum_pct": 57.901777838007845,
       "abc": "A"
     },
     {
       "sku": "SKU-006",
-      "gross_profit_eur": 8018.099999999999,
-      "share_pct": 4.45263113176664,
-      "cum_pct": 69.93701810156902,
+      "gross_profit_eur": 9041.7,
+      "share_pct": 5.137567449856344,
+      "cum_pct": 63.03934528786419,
       "abc": "A"
     },
     {
       "sku": "SKU-009",
-      "gross_profit_eur": 6705.3,
-      "share_pct": 3.7236037874103403,
-      "cum_pct": 73.66062188897936,
+      "gross_profit_eur": 7218.18,
+      "share_pct": 4.101428560470272,
+      "cum_pct": 67.14077384833446,
       "abc": "A"
     },
     {
-      "sku": "SKU-007",
-      "gross_profit_eur": 6303.09,
-      "share_pct": 3.500247534992952,
-      "cum_pct": 77.16086942397231,
+      "sku": "SKU-012",
+      "gross_profit_eur": 6712.91,
+      "share_pct": 3.8143300385784915,
+      "cum_pct": 70.95510388691295,
       "abc": "A"
     },
     {
-      "sku": "SKU-008",
-      "gross_profit_eur": 4817.99,
-      "share_pct": 2.67553812830226,
-      "cum_pct": 79.83640755227458,
+      "sku": "SKU-011",
+      "gross_profit_eur": 6632.64,
+      "share_pct": 3.7687199719759756,
+      "cum_pct": 74.72382385888892,
       "abc": "A"
     },
     {
       "sku": "SKU-010",
-      "gross_profit_eur": 4795.2,
-      "share_pct": 2.662882329111309,
-      "cum_pct": 82.49928988138589,
-      "abc": "B"
+      "gross_profit_eur": 6531.21,
+      "share_pct": 3.711086621340705,
+      "cum_pct": 78.43491048022963,
+      "abc": "A"
     },
     {
-      "sku": "SKU-011",
-      "gross_profit_eur": 4715.4800000000005,
-      "share_pct": 2.618612021454329,
-      "cum_pct": 85.11790190284022,
-      "abc": "B"
-    },
-    {
-      "sku": "SKU-012",
-      "gross_profit_eur": 4525.59,
-      "share_pct": 2.5131618367957227,
-      "cum_pct": 87.63106373963593,
+      "sku": "SKU-007",
+      "gross_profit_eur": 5821.05,
+      "share_pct": 3.3075679356742946,
+      "cum_pct": 81.74247841590393,
       "abc": "B"
     },
     {
       "sku": "SKU-015",
-      "gross_profit_eur": 4444.65,
-      "share_pct": 2.4682140357200075,
-      "cum_pct": 90.09927777535594,
+      "gross_profit_eur": 5742.24,
+      "share_pct": 3.262787452941713,
+      "cum_pct": 85.00526586884564,
       "abc": "B"
     },
     {
-      "sku": "SKU-017",
-      "gross_profit_eur": 4007.85,
-      "share_pct": 2.2256491789140727,
-      "cum_pct": 92.32492695427001,
+      "sku": "SKU-008",
+      "gross_profit_eur": 4824.32,
+      "share_pct": 2.7412178461673085,
+      "cum_pct": 87.74648371501294,
       "abc": "B"
     },
     {
       "sku": "SKU-014",
-      "gross_profit_eur": 3743.4,
-      "share_pct": 2.0787941505662486,
-      "cum_pct": 94.40372110483626,
+      "gross_profit_eur": 4518.52,
+      "share_pct": 2.567459799985057,
+      "cum_pct": 90.313943514998,
+      "abc": "B"
+    },
+    {
+      "sku": "SKU-013",
+      "gross_profit_eur": 4392.06,
+      "share_pct": 2.495604199853573,
+      "cum_pct": 92.80954771485158,
       "abc": "B"
     },
     {
       "sku": "SKU-018",
-      "gross_profit_eur": 3556.27,
-      "share_pct": 1.974876655936911,
-      "cum_pct": 96.37859776077318,
+      "gross_profit_eur": 4378.19,
+      "share_pct": 2.4877231530891915,
+      "cum_pct": 95.29727086794077,
       "abc": "C"
     },
     {
       "sku": "SKU-016",
-      "gross_profit_eur": 3388.8,
-      "share_pct": 1.8818768011537381,
-      "cum_pct": 98.26047456192691,
+      "gross_profit_eur": 4320.86,
+      "share_pct": 2.455147780990995,
+      "cum_pct": 97.75241864893177,
       "abc": "C"
     },
     {
-      "sku": "SKU-013",
-      "gross_profit_eur": 3132.46,
-      "share_pct": 1.7395254380730756,
-      "cum_pct": 99.99999999999999,
+      "sku": "SKU-017",
+      "gross_profit_eur": 3955.56,
+      "share_pct": 2.247581351068246,
+      "cum_pct": 100.00000000000001,
       "abc": "C"
     }
   ]

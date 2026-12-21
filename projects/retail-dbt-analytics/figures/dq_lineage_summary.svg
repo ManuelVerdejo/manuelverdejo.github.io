@@ -1,29 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 265" role="img" aria-label="Linaje del pipeline dbt de raw a marts">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="32" y="34" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="14" font-weight="700">Arquitectura de Capas (dbt / SQL) y Auditoría de Calidad</text>
+<text x="32" y="34" fill="#0f172a" font-family="Inter,-apple-system,sans-serif" font-size="14" font-weight="700">Arquitectura de Capas (dbt Jinja source/ref) y Auditoría de Calidad</text>
 <rect x="32" y="68" width="166" height="108" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
-<text x="115.0" y="98" text-anchor="middle" fill="#475569" font-family="monospace" font-size="10.5" font-weight="700">RAW (CSV)</text>
-<text x="115.0" y="128" text-anchor="middle" fill="#0f172a" font-family="Inter,sans-serif" font-size="13.5" font-weight="700">18,891 filas</text>
-<text x="115.0" y="152" text-anchor="middle" fill="#475569" font-family="Inter,sans-serif" font-size="11">5 tablas sucias</text>
+<text x="115.0" y="98" text-anchor="middle" fill="#475569" font-family="monospace" font-size="10.2" font-weight="700">RAW (sources.yml)</text>
+<text x="115.0" y="128" text-anchor="middle" fill="#0f172a" font-family="Inter,sans-serif" font-size="12.5" font-weight="700">18,891 filas</text>
+<text x="115.0" y="152" text-anchor="middle" fill="#475569" font-family="Inter,sans-serif" font-size="10.8">5 tablas sucias</text>
 <line x1="202" y1="122.0" x2="222" y2="122.0" stroke="#64748b" stroke-width="2"/>
 <polygon points="222,117.0 230,122.0 222,127.0" fill="#64748b"/>
 <rect x="228" y="68" width="166" height="108" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
-<text x="311.0" y="98" text-anchor="middle" fill="#475569" font-family="monospace" font-size="10.5" font-weight="700">STAGING (SQL)</text>
-<text x="311.0" y="128" text-anchor="middle" fill="#0f172a" font-family="Inter,sans-serif" font-size="13.5" font-weight="700">18,424 filas</text>
-<text x="311.0" y="152" text-anchor="middle" fill="#475569" font-family="Inter,sans-serif" font-size="11">ROW_NUMBER + trim</text>
+<text x="311.0" y="98" text-anchor="middle" fill="#475569" font-family="monospace" font-size="10.2" font-weight="700">STAGING (view)</text>
+<text x="311.0" y="128" text-anchor="middle" fill="#0f172a" font-family="Inter,sans-serif" font-size="12.5" font-weight="700">18,424 filas</text>
+<text x="311.0" y="152" text-anchor="middle" fill="#475569" font-family="Inter,sans-serif" font-size="10.8">ROW_NUMBER + trim</text>
 <line x1="398" y1="122.0" x2="418" y2="122.0" stroke="#64748b" stroke-width="2"/>
 <polygon points="418,117.0 426,122.0 418,127.0" fill="#64748b"/>
 <rect x="424" y="68" width="166" height="108" rx="6" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="1"/>
-<text x="507.0" y="98" text-anchor="middle" fill="#334155" font-family="monospace" font-size="10.5" font-weight="700">INTERMEDIATE</text>
-<text x="507.0" y="128" text-anchor="middle" fill="#0f172a" font-family="Inter,sans-serif" font-size="13.5" font-weight="700">8,691 pedidos</text>
-<text x="507.0" y="152" text-anchor="middle" fill="#334155" font-family="Inter,sans-serif" font-size="11">FX EUR + COGS</text>
+<text x="507.0" y="98" text-anchor="middle" fill="#334155" font-family="monospace" font-size="10.2" font-weight="700">INTERMEDIATE</text>
+<text x="507.0" y="128" text-anchor="middle" fill="#0f172a" font-family="Inter,sans-serif" font-size="12.5" font-weight="700">8,691 pedidos</text>
+<text x="507.0" y="152" text-anchor="middle" fill="#334155" font-family="Inter,sans-serif" font-size="10.8">FX EUR + COGS</text>
 <line x1="594" y1="122.0" x2="614" y2="122.0" stroke="#64748b" stroke-width="2"/>
 <polygon points="614,117.0 622,122.0 614,127.0" fill="#64748b"/>
 <rect x="620" y="68" width="166" height="108" rx="6" fill="#0f172a" stroke="#cbd5e1" stroke-width="1"/>
-<text x="703.0" y="98" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="10.5" font-weight="700">MARTS (KPI)</text>
-<text x="703.0" y="128" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="13.5" font-weight="700">24m · 5 canales</text>
-<text x="703.0" y="152" text-anchor="middle" fill="#cbd5e1" font-family="Inter,sans-serif" font-size="11">DQ 7/7 PASS</text>
+<text x="703.0" y="98" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="10.2" font-weight="700">MARTS (3 tablas)</text>
+<text x="703.0" y="128" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="12.5" font-weight="700">24m · 5 ch · 3 tiers</text>
+<text x="703.0" y="152" text-anchor="middle" fill="#cbd5e1" font-family="Inter,sans-serif" font-size="10.8">DQ 8/8 PASS</text>
 <rect x="32" y="200" width="756" height="38" rx="4" fill="#f8fafc" stroke="#e2e8f0"/>
 <circle cx="54" cy="219" r="6" fill="#15803d"/>
-<text x="70" y="223" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">Data Quality Assertions: 7 de 7 PASS (0 duplicados, 0 nulos críticos, 0 huérfanos, 0 importes negativos)</text>
+<text x="70" y="223" fill="#0f172a" font-family="Inter,sans-serif" font-size="12" font-weight="600">Data Quality Assertions: 8 de 8 PASS (0 duplicados, 0 nulos, 0 huérfanos, 0 negativos, 0 pre-signup)</text>
 </svg>

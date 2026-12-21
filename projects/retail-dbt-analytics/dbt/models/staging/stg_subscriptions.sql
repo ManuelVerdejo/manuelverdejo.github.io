@@ -5,5 +5,5 @@ SELECT
     TRIM(billing_month) AS billing_month,
     TRIM(plan_tier) AS plan_tier,
     LOWER(TRIM(status)) AS status
-FROM raw_subscriptions
+FROM {{ source('raw', 'raw_subscriptions') }}
 WHERE subscription_id IS NOT NULL

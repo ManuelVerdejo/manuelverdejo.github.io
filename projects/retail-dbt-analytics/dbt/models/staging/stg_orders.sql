@@ -16,7 +16,7 @@ WITH ranked_orders AS (
             PARTITION BY order_id
             ORDER BY updated_at DESC, status ASC
         ) AS rn
-    FROM raw_orders
+    FROM {{ source('raw', 'raw_orders') }}
 )
 SELECT
     order_id,

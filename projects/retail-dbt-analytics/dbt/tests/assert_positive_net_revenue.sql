@@ -2,5 +2,5 @@
 SELECT
     order_id,
     net_amount_eur
-FROM int_orders_enriched
+FROM {{ ref('int_orders_enriched') }}
 WHERE net_amount_eur <= 0

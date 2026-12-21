@@ -1,8 +1,8 @@
 {
   "total_users": 28000,
-  "conversions_control": 774,
-  "conversions_treatment": 956,
-  "required_n_per_arm_mde12": 19570,
+  "conversions_control": 818,
+  "conversions_treatment": 978,
+  "required_n_per_arm_mde12": 18451,
   "srm": {
     "n_control": 13929,
     "n_treatment": 14071,
@@ -13,58 +13,203 @@
     "srm_detected": false
   },
   "primary_conversion": {
-    "control_rate": 0.05557,
-    "treatment_rate": 0.06794,
-    "abs_lift_pp": 1.23736,
-    "rel_lift_pct": 22.26775,
-    "z_stat": 4.29977,
-    "p_value": 2e-05,
-    "ci_low_pp": 0.67379,
-    "ci_high_pp": 1.80094
+    "control_rate": 0.058726,
+    "treatment_rate": 0.069505,
+    "abs_lift_pp": 1.077826,
+    "rel_lift_pct": 18.353342,
+    "z_stat": 3.680553,
+    "p_value": 0.000233,
+    "ci_low_pp": 0.50423,
+    "ci_high_pp": 1.651421
   },
   "bootstrap": {
     "n_resamples": 4000,
-    "ci_low_pp": 0.6571,
-    "ci_high_pp": 1.8032
+    "ci_low_pp": 0.4768,
+    "ci_high_pp": 1.6369
   },
   "bayesian": {
-    "prob_b_beats_a": 1.0,
+    "prob_b_beats_a": 0.9998,
     "expected_loss_pp": 0.0
   },
+  "cuped_rpv": {
+    "theta": 0.3478,
+    "variance_reduction_pct": 27.49,
+    "raw_diff_eur": 0.537,
+    "raw_se_eur": 0.2389,
+    "raw_ci_low_eur": 0.069,
+    "raw_ci_high_eur": 1.006,
+    "raw_p_value": 0.02445,
+    "cuped_diff_eur": 0.572,
+    "cuped_se_eur": 0.2034,
+    "cuped_ci_low_eur": 0.174,
+    "cuped_ci_high_eur": 0.971,
+    "cuped_p_value": 0.004893
+  },
+  "novelty_check": {
+    "week1_control_rate": 0.05547,
+    "week1_treatment_rate": 0.06489,
+    "week1_lift_pp": 0.942,
+    "week1_p": 0.019506,
+    "week2_control_rate": 0.06195,
+    "week2_treatment_rate": 0.07405,
+    "week2_lift_pp": 1.21,
+    "week2_p": 0.004334,
+    "status": "STABLE",
+    "note": "El lift se sostiene en Semana 2 sin caída por efecto novedad."
+  },
+  "daily_trajectory": [
+    {
+      "day": 1,
+      "n_total": 2078,
+      "cum_lift_pp": 1.0284,
+      "ci_low_pp": -0.9274,
+      "ci_high_pp": 2.9841,
+      "p_value": 0.303345
+    },
+    {
+      "day": 2,
+      "n_total": 4081,
+      "cum_lift_pp": 0.3719,
+      "ci_low_pp": -1.0367,
+      "ci_high_pp": 1.7806,
+      "p_value": 0.605038
+    },
+    {
+      "day": 3,
+      "n_total": 5973,
+      "cum_lift_pp": 0.5827,
+      "ci_low_pp": -0.5997,
+      "ci_high_pp": 1.7651,
+      "p_value": 0.334521
+    },
+    {
+      "day": 4,
+      "n_total": 7959,
+      "cum_lift_pp": 0.6363,
+      "ci_low_pp": -0.3861,
+      "ci_high_pp": 1.6586,
+      "p_value": 0.22304
+    },
+    {
+      "day": 5,
+      "n_total": 9973,
+      "cum_lift_pp": 0.7174,
+      "ci_low_pp": -0.1931,
+      "ci_high_pp": 1.628,
+      "p_value": 0.122811
+    },
+    {
+      "day": 6,
+      "n_total": 11925,
+      "cum_lift_pp": 0.8143,
+      "ci_low_pp": -0.0368,
+      "ci_high_pp": 1.6655,
+      "p_value": 0.060929
+    },
+    {
+      "day": 7,
+      "n_total": 13904,
+      "cum_lift_pp": 0.9423,
+      "ci_low_pp": 0.152,
+      "ci_high_pp": 1.7326,
+      "p_value": 0.019506
+    },
+    {
+      "day": 8,
+      "n_total": 15934,
+      "cum_lift_pp": 0.912,
+      "ci_low_pp": 0.1762,
+      "ci_high_pp": 1.6477,
+      "p_value": 0.015165
+    },
+    {
+      "day": 9,
+      "n_total": 17977,
+      "cum_lift_pp": 1.1013,
+      "ci_low_pp": 0.4038,
+      "ci_high_pp": 1.7989,
+      "p_value": 0.001986
+    },
+    {
+      "day": 10,
+      "n_total": 20024,
+      "cum_lift_pp": 1.015,
+      "ci_low_pp": 0.3501,
+      "ci_high_pp": 1.68,
+      "p_value": 0.002791
+    },
+    {
+      "day": 11,
+      "n_total": 21980,
+      "cum_lift_pp": 1.2393,
+      "ci_low_pp": 0.5976,
+      "ci_high_pp": 1.881,
+      "p_value": 0.000156
+    },
+    {
+      "day": 12,
+      "n_total": 23920,
+      "cum_lift_pp": 1.1966,
+      "ci_low_pp": 0.5756,
+      "ci_high_pp": 1.8175,
+      "p_value": 0.000161
+    },
+    {
+      "day": 13,
+      "n_total": 25931,
+      "cum_lift_pp": 1.0476,
+      "ci_low_pp": 0.4512,
+      "ci_high_pp": 1.6439,
+      "p_value": 0.00058
+    },
+    {
+      "day": 14,
+      "n_total": 28000,
+      "cum_lift_pp": 1.0778,
+      "ci_low_pp": 0.5042,
+      "ci_high_pp": 1.6514,
+      "p_value": 0.000233
+    }
+  ],
   "guardrails": [
     {
       "metric": "Revenue / Visitor (EUR)",
-      "control_fmt": "€4.73",
-      "treatment_fmt": "€5.84",
-      "p_value": 0.0,
+      "control_fmt": "€4.58",
+      "treatment_fmt": "€5.12",
+      "threshold": ">= Control",
+      "p_value": 0.02445,
       "status": "PASS"
     },
     {
       "metric": "RPV Mann-Whitney (no param.)",
-      "control_fmt": "€4.73",
-      "treatment_fmt": "€5.84",
-      "p_value": 0.0,
+      "control_fmt": "€4.58",
+      "treatment_fmt": "€5.12",
+      "threshold": ">= Control",
+      "p_value": 0.000356,
       "status": "PASS"
     },
     {
       "metric": "Tasa de error checkout",
       "control_fmt": "1.06%",
-      "treatment_fmt": "1.25%",
-      "p_value": 0.1408,
+      "treatment_fmt": "1.15%",
+      "threshold": "<= +0.25 pp",
+      "p_value": 0.47783,
       "status": "PASS"
     },
     {
       "metric": "Latencia media (ms)",
-      "control_fmt": "412.2 ms",
-      "treatment_fmt": "419.1 ms",
+      "control_fmt": "411.2 ms",
+      "treatment_fmt": "418.0 ms",
+      "threshold": "<= +25.0 ms",
       "p_value": 0.0,
       "status": "PASS"
     },
     {
       "metric": "Tasa de reembolso",
-      "control_fmt": "3.23%",
-      "treatment_fmt": "3.03%",
-      "p_value": 0.8152,
+      "control_fmt": "3.91%",
+      "treatment_fmt": "2.66%",
+      "threshold": "<= +0.50 pp",
+      "p_value": 0.13452,
       "status": "PASS"
     }
   ],
@@ -74,69 +219,69 @@
       "segment": "Desktop",
       "n_control": 5309,
       "n_treatment": 5340,
-      "control_rate": 0.07497,
-      "treatment_rate": 0.07903,
-      "abs_lift_pp": 0.40592,
-      "rel_lift_pct": 5.41462,
-      "z_stat": 0.78561,
-      "p_value": 0.43209,
-      "ci_low_pp": -0.60668,
-      "ci_high_pp": 1.41851,
-      "p_holm": 0.43209
+      "control_rate": 0.064231,
+      "treatment_rate": 0.072285,
+      "abs_lift_pp": 0.805409,
+      "rel_lift_pct": 12.539348,
+      "z_stat": 1.647712,
+      "p_value": 0.099412,
+      "ci_low_pp": -0.152356,
+      "ci_high_pp": 1.763174,
+      "p_holm": 0.099412
     },
     {
       "dimension": "device",
       "segment": "Mobile",
       "n_control": 8620,
       "n_treatment": 8731,
-      "control_rate": 0.04362,
-      "treatment_rate": 0.06116,
-      "abs_lift_pp": 1.75419,
-      "rel_lift_pct": 40.21571,
-      "z_stat": 5.1825,
-      "p_value": 0.0,
-      "ci_low_pp": 1.09196,
-      "ci_high_pp": 2.41642,
-      "p_holm": 0.0
+      "control_rate": 0.055336,
+      "treatment_rate": 0.067804,
+      "abs_lift_pp": 1.246795,
+      "rel_lift_pct": 22.531177,
+      "z_stat": 3.415074,
+      "p_value": 0.000638,
+      "ci_low_pp": 0.531914,
+      "ci_high_pp": 1.961676,
+      "p_holm": 0.002552
     },
     {
       "dimension": "user_type",
       "segment": "New",
       "n_control": 8076,
       "n_treatment": 8160,
-      "control_rate": 0.04482,
-      "treatment_rate": 0.06176,
-      "abs_lift_pp": 1.69405,
-      "rel_lift_pct": 37.79331,
-      "z_stat": 4.80302,
-      "p_value": 0.0,
-      "ci_low_pp": 1.00379,
-      "ci_high_pp": 2.38432,
-      "p_holm": 0.0
+      "control_rate": 0.048663,
+      "treatment_rate": 0.058456,
+      "abs_lift_pp": 0.979318,
+      "rel_lift_pct": 20.124607,
+      "z_stat": 2.770552,
+      "p_value": 0.005596,
+      "ci_low_pp": 0.286995,
+      "ci_high_pp": 1.671641,
+      "p_holm": 0.016788
     },
     {
       "dimension": "user_type",
       "segment": "Returning",
       "n_control": 5853,
       "n_treatment": 5911,
-      "control_rate": 0.07039,
-      "treatment_rate": 0.07647,
-      "abs_lift_pp": 0.60764,
-      "rel_lift_pct": 8.63225,
-      "z_stat": 1.26319,
-      "p_value": 0.20652,
-      "ci_low_pp": -0.33493,
-      "ci_high_pp": 1.5502,
-      "p_holm": 0.41304
+      "control_rate": 0.072612,
+      "treatment_rate": 0.084757,
+      "abs_lift_pp": 1.21449,
+      "rel_lift_pct": 16.725666,
+      "z_stat": 2.445744,
+      "p_value": 0.014455,
+      "ci_low_pp": 0.241811,
+      "ci_high_pp": 2.187168,
+      "p_holm": 0.02891
     }
   ],
   "verdict": "SHIP",
   "verdict_reason": "Lift positivo significativo y todos los guardrails en PASS.",
   "revenue_impact": {
     "monthly_visitors": 120000,
-    "avg_aov_eur": 85.59,
-    "annual_incremental_eur": 1524975.0,
-    "annual_ci_low_eur": 830406.0,
-    "annual_ci_high_eur": 2219544.0
+    "avg_aov_eur": 75.58,
+    "annual_incremental_eur": 1173081.0,
+    "annual_ci_low_eur": 548792.0,
+    "annual_ci_high_eur": 1797370.0
   }
 }

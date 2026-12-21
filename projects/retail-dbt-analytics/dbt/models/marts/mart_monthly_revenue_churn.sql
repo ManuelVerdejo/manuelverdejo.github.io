@@ -7,7 +7,7 @@ WITH monthly_rev AS (
         ROUND(SUM(net_amount_eur), 2) AS net_revenue_eur,
         ROUND(SUM(gross_profit_eur), 2) AS gross_profit_eur,
         ROUND(100.0 * SUM(gross_profit_eur) / NULLIF(SUM(net_amount_eur), 0), 2) AS gross_margin_pct
-    FROM int_orders_enriched
+    FROM {{ ref('int_orders_enriched') }}
     GROUP BY order_month
 ),
 monthly_subs AS (
@@ -16,7 +16,7 @@ monthly_subs AS (
         COUNT(DISTINCT customer_id) AS total_subscribers,
         SUM(CASE WHEN status = 'churned' THEN 1 ELSE 0 END) AS churned_subscribers,
         ROUND(100.0 * SUM(CASE WHEN status = 'churned' THEN 1 ELSE 0 END) / NULLIF(COUNT(DISTINCT customer_id), 0), 2) AS monthly_churn_pct
-    FROM stg_subscriptions
+    FROM {{ ref('stg_subscriptions') }}
     GROUP BY billing_month
 )
 SELECT

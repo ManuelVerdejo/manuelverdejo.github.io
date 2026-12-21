@@ -1,0 +1,4 @@
+plan_tier,customers_count,orders_count,net_revenue_eur,revenue_share_pct,gross_profit_eur,gross_margin_pct,arpu_eur,monthly_churn_pct
+Scale,206,1883,466042.67,48.27,321759.33,69.04,247.5,1.59
+Growth,364,3445,352186.89,36.47,257750.81,73.19,102.23,2.73
+Starter,390,3363,147338.56,15.26,113887.63,77.3,43.81,3.95

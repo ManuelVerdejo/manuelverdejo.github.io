@@ -67,3 +67,16 @@ models:
       - name: ltv_to_cac_ratio
         tests:
           - not_null
+
+  - name: mart_plan_tier_economics
+    description: 'Plan tier breakdown (Starter, Growth, Scale) with revenue share %, gross margin %, ARPU EUR, and churn %.'
+    columns:
+      - name: plan_tier
+        tests:
+          - unique
+          - not_null
+          - accepted_values:
+              values: ['Starter', 'Growth', 'Scale']
+      - name: net_revenue_eur
+        tests:
+          - not_null
