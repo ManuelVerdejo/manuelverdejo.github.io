@@ -7,7 +7,7 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261223b';
+    var ASSET_VERSION = '20261223c';
     var lastFocusedElement = null;
 
     function withAssetVersion(url) {
@@ -243,7 +243,7 @@
     }
 
     // 4. PDF Modal Controller (shared by Certificates, CV Preview & Project Manuals)
-    function openPdfModal(pdfUrl, title, text) {
+    function openPdfModal(pdfUrl, title, text, triggerEl) {
         var modal = document.getElementById('cert-modal');
         var titleElem = document.getElementById('cert-modal-title');
         var contentElem = document.getElementById('cert-modal-content');
@@ -261,7 +261,25 @@
 
         titleElem.textContent = title;
         contentElem.innerHTML =
-            '<iframe class="cert-pdf-iframe" src="' + safeUrl + '#toolbar=0&navpanes=0" title="' + safeTitle + '" loading="lazy"></iframe>' +
+            '<div class="cert-pdf-stage">' +
+                '<div class="pdf-skeleton" aria-hidden="true">' +
+                    '<div class="pdf-skel-sheet">' +
+                        '<div class="skel-bone pdf-skel-kicker"></div>' +
+                        '<div class="skel-bone pdf-skel-title"></div>' +
+                        '<div class="skel-bone pdf-skel-line"></div>' +
+                        '<div class="skel-bone pdf-skel-line pdf-skel-line-md"></div>' +
+                        '<div class="skel-bone pdf-skel-line pdf-skel-line-short"></div>' +
+                        '<div class="pdf-skel-divider"></div>' +
+                        '<div class="skel-bone pdf-skel-line"></div>' +
+                        '<div class="skel-bone pdf-skel-line pdf-skel-line-md"></div>' +
+                        '<div class="pdf-skel-footer">' +
+                            '<div class="skel-bone pdf-skel-sig"></div>' +
+                            '<div class="skel-bone pdf-skel-seal"></div>' +
+                        '</div>' +
+                    '</div>' +
+                '</div>' +
+                '<iframe class="cert-pdf-iframe is-loading" src="' + safeUrl + '#toolbar=0&navpanes=0" title="' + safeTitle + '" loading="lazy"></iframe>' +
+            '</div>' +
             '<div class="cert-modal-actions">' +
                 '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">' +
                     '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>' +
@@ -276,7 +294,7 @@
         lastFocusedElement = document.activeElement;
         modal.style.display = 'block';
         document.body.style.overflow = 'hidden';
-        if (window.PORTFOLIO_ANIMATE) window.PORTFOLIO_ANIMATE.openModal(modal);
+        if (window.PORTFOLIO_ANIMATE) window.PORTFOLIO_ANIMATE.openModal(modal, triggerEl);
         var closeBtn = document.getElementById('cert-modal-close');
         if (closeBtn) closeBtn.focus();
     }
@@ -608,7 +626,7 @@
         }
 
         // Project Details Modal
-        function openProjectModal(projectId, skipUrlSync) {
+        function openProjectModal(projectId, skipUrlSync, triggerEl) {
             var project = projects.find(function (p) { return p.id === projectId; });
             if (!project) return;
 
@@ -662,7 +680,7 @@
                 galleryHtml =
                     '<div class="modal-gallery-viewer">' +
                         '<div class="modal-gallery-stage">' +
-                            '<div class="modal-gallery-stage-media">' +
+                            '<div class="modal-gallery-stage-media is-loading">' +
                                 '<img class="modal-gallery-main-img" src="' + escapeHtml(withAssetVersion(firstItem.src)) + '" alt="' + escapeHtml(firstItem.caption) + '">' +
                             '</div>' +
                             '<div class="modal-gallery-stage-bar">' +
@@ -730,11 +748,30 @@
 
             if (galleryItems.length > 1) {
                 var activeGalleryIdx = 0;
+                var stageMedia = modalContent.querySelector('.modal-gallery-stage-media');
                 var mainImg = modalContent.querySelector('.modal-gallery-main-img');
                 var mainCap = modalContent.querySelector('.modal-gallery-main-caption');
                 var counterEl = modalContent.querySelector('.modal-gallery-counter');
                 var fullLink = modalContent.querySelector('.modal-gallery-full-link');
                 var thumbBtns = modalContent.querySelectorAll('.modal-gallery-thumb-btn');
+
+                if (stageMedia && mainImg) {
+                    var clearStageLoading = function () {
+                        stageMedia.classList.remove('is-loading');
+                    };
+                    if (mainImg.complete && mainImg.naturalWidth > 0) {
+                        clearStageLoading();
+                    } else {
+                        var imgFailsafe = setTimeout(clearStageLoading, 600);
+                        var onStageLoad = function () {
+                            clearTimeout(imgFailsafe);
+                            clearStageLoading();
+                        };
+                        mainImg.addEventListener('load', onStageLoad, { once: true });
+                        mainImg.addEventListener('error', onStageLoad, { once: true });
+                    }
+                }
+
                 thumbBtns.forEach(function (thumbBtn) {
                     thumbBtn.addEventListener('click', function () {
                         var nextIdx = parseInt(thumbBtn.getAttribute('data-gallery-idx'), 10);
@@ -763,7 +800,7 @@
             lastFocusedElement = document.activeElement;
             modal.style.display = 'block';
             document.body.style.overflow = 'hidden';
-            if (window.PORTFOLIO_ANIMATE) window.PORTFOLIO_ANIMATE.openModal(modal);
+            if (window.PORTFOLIO_ANIMATE) window.PORTFOLIO_ANIMATE.openModal(modal, triggerEl);
             activeModalProjectId = project.id;
             if (!skipUrlSync) syncUrlState();
             var projCloseBtn = document.getElementById('modal-close');
@@ -850,17 +887,21 @@
             var projTrigger = e.target.closest('[data-project-id]');
             if (projTrigger) {
                 var id = parseInt(projTrigger.getAttribute('data-project-id'), 10);
-                openProjectModal(id, false);
+                var originCard = projTrigger.closest('.project-card, .featured-card, tr') || projTrigger;
+                openProjectModal(id, false, originCard);
                 return;
             }
 
             var pdfTrigger = e.target.closest('[data-action="open-pdf"]');
             if (pdfTrigger) {
                 e.preventDefault();
+                if (window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.pulseCardTrigger === 'function') {
+                    window.PORTFOLIO_ANIMATE.pulseCardTrigger(pdfTrigger);
+                }
                 closeProjectModal(false);
                 var url = pdfTrigger.getAttribute('data-pdf-url');
                 var title = pdfTrigger.getAttribute('data-pdf-title') || url;
-                openPdfModal(url, title, text);
+                openPdfModal(url, title, text, pdfTrigger);
                 return;
             }
 
@@ -952,7 +993,10 @@
                 var card = e.target.closest('.featured-cert-card');
                 if (card) {
                     e.preventDefault();
-                    openPdfModal(card.getAttribute('href'), card.getAttribute('data-cert-title') || card.getAttribute('href'), text);
+                    if (window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.pulseCardTrigger === 'function') {
+                        window.PORTFOLIO_ANIMATE.pulseCardTrigger(card);
+                    }
+                    openPdfModal(card.getAttribute('href'), card.getAttribute('data-cert-title') || card.getAttribute('href'), text, card);
                 }
             });
         }
@@ -1008,9 +1052,12 @@
             var card = e.target.closest('.cert-download-card');
             if (card) {
                 e.preventDefault();
+                if (window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.pulseCardTrigger === 'function') {
+                    window.PORTFOLIO_ANIMATE.pulseCardTrigger(card);
+                }
                 var pdfUrl = card.getAttribute('href');
                 var certTitle = card.getAttribute('data-cert-title') || pdfUrl;
-                openPdfModal(pdfUrl, certTitle, text);
+                openPdfModal(pdfUrl, certTitle, text, card);
             }
         });
 

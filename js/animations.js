@@ -269,39 +269,233 @@
     }
 
     /* ------------------------------------------------------------------
-     * Modals
+     * Modals (Origin-Aware Spring, Internal Cascades, PDF Skeleton)
      * ------------------------------------------------------------------ */
-    function openModal(modalEl) {
-        setScrollLocked(true);
+    function animateProjectModalContent(modalEl) {
         if (reducedMotion || !modalEl) return;
+        var animeLib = getAnime();
+        if (!animeLib) return;
+
+        var blocks = modalEl.querySelectorAll(
+            '.project-card-category, .modal-tech-line, .project-breakdown-item, .modal-desc, .modal-gallery-viewer, .modal-gallery, .project-modal-actions'
+        );
+        if (blocks.length) {
+            animeLib.remove(blocks);
+            animeLib({
+                targets: blocks,
+                opacity: [0, 1],
+                translateY: [10, 0],
+                duration: 320,
+                delay: animeLib.stagger(35, { start: 70 }),
+                easing: 'easeOutCubic',
+                complete: function () {
+                    blocks.forEach(function (el) {
+                        el.style.opacity = '';
+                        el.style.transform = '';
+                    });
+                }
+            });
+        }
+
+        var thumbs = modalEl.querySelectorAll('.modal-gallery-thumb-btn');
+        if (thumbs.length) {
+            animeLib.remove(thumbs);
+            animeLib({
+                targets: thumbs,
+                opacity: [0, 1],
+                scale: [0.94, 1],
+                translateY: [6, 0],
+                duration: 280,
+                delay: animeLib.stagger(32, { start: 180 }),
+                easing: 'easeOutCubic',
+                complete: function () {
+                    thumbs.forEach(function (el) {
+                        el.style.opacity = '';
+                        el.style.transform = '';
+                    });
+                }
+            });
+        }
+    }
+
+    function animatePdfModalContent(modalEl) {
+        if (!modalEl) return;
+        var skel = modalEl.querySelector('.pdf-skeleton');
+        var iframe = modalEl.querySelector('.cert-pdf-iframe');
+
+        function revealIframe() {
+            if (iframe) iframe.classList.remove('is-loading');
+            if (!skel || skel.classList.contains('is-hidden')) return;
+            if (reducedMotion) {
+                skel.classList.add('is-hidden');
+                return;
+            }
+            skel.style.opacity = '0';
+            setTimeout(function () {
+                skel.classList.add('is-hidden');
+                skel.style.opacity = '';
+            }, 220);
+        }
+
+        if (iframe && skel) {
+            if (reducedMotion) {
+                revealIframe();
+            } else {
+                var failsafeTimer = setTimeout(revealIframe, 1400);
+                var onDoneLoad = function () {
+                    clearTimeout(failsafeTimer);
+                    revealIframe();
+                };
+                iframe.addEventListener('load', onDoneLoad, { once: true });
+                iframe.addEventListener('error', onDoneLoad, { once: true });
+            }
+        }
+
+        if (reducedMotion) return;
+        var animeLib = getAnime();
+        if (!animeLib) return;
+
+        var iconShapes = modalEl.querySelectorAll('.modal-header svg path, .modal-header svg polyline');
+        if (iconShapes.length) {
+            animeLib.remove(iconShapes);
+            animeLib({
+                targets: iconShapes,
+                strokeDashoffset: [animeLib.setDashoffset, 0],
+                duration: 560,
+                delay: animeLib.stagger(90),
+                easing: 'easeInOutCubic',
+                complete: function () {
+                    iconShapes.forEach(function (el) {
+                        el.style.strokeDasharray = '';
+                        el.style.strokeDashoffset = '';
+                    });
+                }
+            });
+        }
+
+        var actionBtns = modalEl.querySelectorAll('.cert-modal-actions .btn');
+        if (actionBtns.length) {
+            animeLib.remove(actionBtns);
+            animeLib({
+                targets: actionBtns,
+                opacity: [0, 1],
+                translateY: [8, 0],
+                duration: 300,
+                delay: animeLib.stagger(55, { start: 110 }),
+                easing: 'easeOutCubic',
+                complete: function () {
+                    actionBtns.forEach(function (el) {
+                        el.style.opacity = '';
+                        el.style.transform = '';
+                    });
+                }
+            });
+        }
+    }
+
+    function pulseCardTrigger(cardEl) {
+        if (reducedMotion || !cardEl) return;
+        var animeLib = getAnime();
+        if (!animeLib) return;
+
+        animeLib.remove(cardEl);
+        animeLib({
+            targets: cardEl,
+            scale: [1, 0.982, 1],
+            duration: 180,
+            easing: 'easeOutQuad',
+            complete: function () {
+                cardEl.style.transform = '';
+            }
+        });
+
+        var iconShapes = cardEl.querySelectorAll('.cert-pdf-icon path, .cert-pdf-icon polyline');
+        if (iconShapes.length) {
+            animeLib.remove(iconShapes);
+            animeLib({
+                targets: iconShapes,
+                strokeDashoffset: [animeLib.setDashoffset, 0],
+                duration: 360,
+                easing: 'easeOutCubic',
+                complete: function () {
+                    iconShapes.forEach(function (el) {
+                        el.style.strokeDasharray = '';
+                        el.style.strokeDashoffset = '';
+                    });
+                }
+            });
+        }
+    }
+
+    function openModal(modalEl, triggerEl) {
+        setScrollLocked(true);
+        if (!modalEl) return;
+
+        if (reducedMotion) {
+            modalEl.classList.add('is-open');
+            if (modalEl.id === 'cert-modal') animatePdfModalContent(modalEl);
+            return;
+        }
+
+        var dx = 0;
+        var dy = 18;
+        if (triggerEl && typeof triggerEl.getBoundingClientRect === 'function') {
+            var r = triggerEl.getBoundingClientRect();
+            if (r.width > 0 || r.height > 0) {
+                var cx = r.left + r.width / 2;
+                var cy = r.top + r.height / 2;
+                var rawDx = (cx - window.innerWidth / 2) * 0.22;
+                var rawDy = (cy - window.innerHeight / 2) * 0.22;
+                dx = Math.max(-90, Math.min(90, Math.round(rawDx)));
+                dy = Math.max(-70, Math.min(70, Math.round(rawDy)));
+            }
+        }
+        modalEl.dataset.originDx = String(dx);
+        modalEl.dataset.originDy = String(dy);
+
+        document.body.classList.add('modal-open-depth');
+        window.requestAnimationFrame(function () {
+            modalEl.classList.add('is-open');
+        });
+
         var dialog = modalEl.querySelector('.modal-dialog');
         var motion = getMotion();
 
         if (motion) {
-            motion.animate(modalEl, { opacity: [0, 1] }, { duration: 0.18, ease: 'easeOut' });
+            motion.animate(modalEl, { opacity: [0, 1] }, { duration: 0.2, ease: 'easeOut' });
             if (dialog) {
                 motion.animate(
                     dialog,
-                    { opacity: [0, 1], y: [14, 0], scale: [0.975, 1] },
-                    { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+                    { opacity: [0, 1], x: [dx, 0], y: [dy, 0], scale: [0.955, 1] },
+                    { type: 'spring', stiffness: 390, damping: 32 }
                 );
+                setTimeout(function () {
+                    dialog.style.opacity = '';
+                    dialog.style.transform = '';
+                }, 420);
             }
-            return;
-        }
-
-        if (dialog && typeof dialog.animate === 'function') {
+        } else if (dialog && typeof dialog.animate === 'function') {
             dialog.animate(
                 [
-                    { opacity: 0, transform: 'translateY(12px) scale(0.98)' },
-                    { opacity: 1, transform: 'translateY(0) scale(1)' }
+                    { opacity: 0, transform: 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(0.955)' },
+                    { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
                 ],
-                { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
             );
+        }
+
+        if (modalEl.id === 'project-modal') {
+            animateProjectModalContent(modalEl);
+        } else if (modalEl.id === 'cert-modal') {
+            animatePdfModalContent(modalEl);
         }
     }
 
     function closeModal(modalEl, onDone) {
         setScrollLocked(false);
+        document.body.classList.remove('modal-open-depth');
+        if (modalEl) modalEl.classList.remove('is-open');
+
         if (reducedMotion || !modalEl || modalEl.style.display !== 'block') {
             if (typeof onDone === 'function') onDone();
             return;
@@ -309,6 +503,8 @@
         if (modalEl.dataset.closing === '1') return;
         modalEl.dataset.closing = '1';
 
+        var dx = parseFloat(modalEl.dataset.originDx || '0') * 0.55;
+        var dy = parseFloat(modalEl.dataset.originDy || '18') * 0.55;
         var dialog = modalEl.querySelector('.modal-dialog');
         var finished = false;
         function done() {
@@ -326,11 +522,11 @@
         var motion = getMotion();
         if (motion) {
             try {
-                motion.animate(modalEl, { opacity: [1, 0] }, { duration: 0.15, ease: 'easeIn' });
+                motion.animate(modalEl, { opacity: [1, 0] }, { duration: 0.16, ease: 'easeIn' });
                 if (dialog) {
                     motion.animate(
                         dialog,
-                        { opacity: [1, 0], y: [0, 8], scale: [1, 0.985] },
+                        { opacity: [1, 0], x: [0, dx], y: [0, dy], scale: [1, 0.97] },
                         { duration: 0.16, ease: 'easeIn' }
                     );
                 }
@@ -1150,6 +1346,7 @@
         animateCertAccordion: animateCertAccordion,
         openModal: openModal,
         closeModal: closeModal,
+        pulseCardTrigger: pulseCardTrigger,
         syncFilterIndicators: syncFilterIndicators,
         runViewTransition: runViewTransition,
         transitionTheme: transitionTheme,
