@@ -7,7 +7,7 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261221h';
+    var ASSET_VERSION = '20261223a';
     var lastFocusedElement = null;
 
     function withAssetVersion(url) {
@@ -205,7 +205,11 @@
 
         if (backToTopBtn) {
             backToTopBtn.addEventListener('click', function () {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+                if (window.PORTFOLIO_ANIMATE) {
+                    window.PORTFOLIO_ANIMATE.scrollTo(0);
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
             });
         }
 
@@ -216,7 +220,11 @@
                 var target = document.querySelector(targetId);
                 if (target) {
                     e.preventDefault();
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    if (window.PORTFOLIO_ANIMATE) {
+                        window.PORTFOLIO_ANIMATE.scrollTo(target);
+                    } else {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
                 }
             });
         });
@@ -256,6 +264,7 @@
         lastFocusedElement = document.activeElement;
         modal.style.display = 'block';
         document.body.style.overflow = 'hidden';
+        if (window.PORTFOLIO_ANIMATE) window.PORTFOLIO_ANIMATE.openModal(modal);
         var closeBtn = document.getElementById('cert-modal-close');
         if (closeBtn) closeBtn.focus();
     }
@@ -264,16 +273,23 @@
         var modal = document.getElementById('cert-modal');
         var contentElem = document.getElementById('cert-modal-content');
         if (modal && modal.style.display === 'block') {
-            modal.style.display = 'none';
-            document.body.style.overflow = 'auto';
-            if (contentElem) {
-                var iframe = contentElem.querySelector('iframe');
-                if (iframe) iframe.src = '';
-                contentElem.innerHTML = '';
-            }
-            if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
-                lastFocusedElement.focus();
-                lastFocusedElement = null;
+            var finishPdfClose = function () {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                if (contentElem) {
+                    var iframe = contentElem.querySelector('iframe');
+                    if (iframe) iframe.src = '';
+                    contentElem.innerHTML = '';
+                }
+                if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                    lastFocusedElement.focus();
+                    lastFocusedElement = null;
+                }
+            };
+            if (window.PORTFOLIO_ANIMATE) {
+                window.PORTFOLIO_ANIMATE.closeModal(modal, finishPdfClose);
+            } else {
+                finishPdfClose();
             }
         }
     }
@@ -420,7 +436,7 @@
             return card;
         }
 
-        function renderProjects(filteredProjects, isUnfiltered) {
+        function renderProjects(filteredProjects, isUnfiltered, skipAnim) {
             projectGrid.innerHTML = '';
             if (academicGrid) academicGrid.innerHTML = '';
             if (tableBody) tableBody.innerHTML = '';
@@ -469,6 +485,9 @@
                 projectCount.textContent = text.showing(mainList.length, projects.length);
             }
             syncViewContainers(mainList.length > 0);
+            if (!skipAnim && window.PORTFOLIO_ANIMATE && currentView === 'grid' && mainList.length > 0) {
+                window.PORTFOLIO_ANIMATE.staggerCards(projectGrid);
+            }
         }
 
         function matchesTechFilter(project, filterValue) {
@@ -517,7 +536,7 @@
                 return matchesSearch && matchesDomain && matchesTech;
             });
 
-            renderProjects(filtered, isUnfiltered);
+            renderProjects(filtered, isUnfiltered, Boolean(skipUrlSync));
             if (!skipUrlSync) syncUrlState();
         }
 
@@ -650,6 +669,7 @@
             lastFocusedElement = document.activeElement;
             modal.style.display = 'block';
             document.body.style.overflow = 'hidden';
+            if (window.PORTFOLIO_ANIMATE) window.PORTFOLIO_ANIMATE.openModal(modal);
             activeModalProjectId = project.id;
             if (!skipUrlSync) syncUrlState();
             var projCloseBtn = document.getElementById('modal-close');
@@ -659,13 +679,20 @@
         function closeProjectModal(skipUrlSync) {
             var modal = document.getElementById('project-modal');
             if (modal && modal.style.display === 'block') {
-                modal.style.display = 'none';
-                document.body.style.overflow = 'auto';
-                activeModalProjectId = null;
-                if (!skipUrlSync) syncUrlState();
-                if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
-                    lastFocusedElement.focus();
-                    lastFocusedElement = null;
+                var finishProjectClose = function () {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                    activeModalProjectId = null;
+                    if (!skipUrlSync) syncUrlState();
+                    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+                        lastFocusedElement.focus();
+                        lastFocusedElement = null;
+                    }
+                };
+                if (window.PORTFOLIO_ANIMATE) {
+                    window.PORTFOLIO_ANIMATE.closeModal(modal, finishProjectClose);
+                } else {
+                    finishProjectClose();
                 }
             }
         }
@@ -865,6 +892,9 @@
                 var isActive = block.classList.contains('active');
                 block.classList.toggle('active', !isActive);
                 headerBtn.setAttribute('aria-expanded', String(!isActive));
+                if (!isActive && window.PORTFOLIO_ANIMATE) {
+                    window.PORTFOLIO_ANIMATE.animateCertAccordion(block.querySelector('.cert-content-wrapper'));
+                }
                 return;
             }
 

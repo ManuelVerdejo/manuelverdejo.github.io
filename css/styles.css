@@ -1880,9 +1880,49 @@ a {
     outline-offset: -2px;
 }
 
+/* Scroll Progress Hairline & Active Nav Link */
+.scroll-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--text-primary);
+    opacity: 0.72;
+    transform: scaleX(0);
+    transform-origin: left center;
+    pointer-events: none;
+    will-change: transform;
+}
+
+.nav-links a.is-active {
+    color: var(--text-primary);
+    box-shadow: inset 0 -1.5px 0 var(--text-primary);
+}
+
+/* Tactile Press Micro-Interactions */
+.btn:active,
+.filter-btn:active,
+.hero-social-item:active {
+    transform: scale(0.98);
+}
+
+/* Lenis Smooth Scroll Compatibility */
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
+    }
+    .scroll-progress {
+        display: none;
     }
     *, *::before, *::after {
         transition-duration: 0.01ms !important;

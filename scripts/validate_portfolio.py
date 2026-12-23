@@ -135,7 +135,7 @@ def load_window_var(js_path: Path, var_name: str):
 
 
 def check_js():
-    for js_rel in ("js/data/projects.js", "js/data/certificates.js", "js/app.js"):
+    for js_rel in ("js/data/projects.js", "js/data/certificates.js", "js/app.js", "js/animations.js"):
         js_path = ROOT / js_rel
         assert js_path.exists(), f"Missing {js_rel}"
         subprocess.run(["node", "--check", str(js_path)], capture_output=True, text=True, check=True)
