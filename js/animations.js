@@ -1337,6 +1337,170 @@
         }
     }
 
+    /* ------------------------------------------------------------------
+     * Card Perimeter Spotlight, Skill Chips & Cert Distribution Bar
+     * ------------------------------------------------------------------ */
+    function initCardSpotlight() {
+        if (reducedMotion) return;
+        var grids = [
+            document.getElementById('featured-grid'),
+            document.getElementById('project-grid'),
+            document.getElementById('academic-project-grid')
+        ];
+        grids.forEach(function (grid) {
+            if (!grid) return;
+            grid.addEventListener('pointermove', function (e) {
+                if (e.pointerType === 'touch') return;
+                var card = e.target.closest('.project-card, .featured-card');
+                if (!card) return;
+                var r = card.getBoundingClientRect();
+                card.style.setProperty('--mx', Math.round(e.clientX - r.left) + 'px');
+                card.style.setProperty('--my', Math.round(e.clientY - r.top) + 'px');
+            });
+        });
+    }
+
+    function initSkillChipReveals() {
+        var cards = document.querySelectorAll('.stack-card');
+        if (!cards.length || reducedMotion) return;
+        var animeLib = getAnime();
+        if (!animeLib) return;
+
+        function animateChips(card) {
+            if (card.dataset.chipsAnimated === '1') return;
+            card.dataset.chipsAnimated = '1';
+            var chips = card.querySelectorAll('.skill-chip');
+            if (!chips.length) return;
+            animeLib.remove(chips);
+            animeLib({
+                targets: chips,
+                opacity: [0, 1],
+                translateY: [6, 0],
+                duration: 260,
+                delay: animeLib.stagger(24, { start: 80 }),
+                easing: 'easeOutCubic',
+                complete: function () {
+                    chips.forEach(function (el) {
+                        el.style.opacity = '';
+                        el.style.transform = '';
+                    });
+                }
+            });
+        }
+
+        var motion = getMotion();
+        if (motion && typeof motion.inView === 'function') {
+            cards.forEach(function (card) {
+                try {
+                    motion.inView(card, function () { animateChips(card); }, { margin: '0px 0px -30px 0px' });
+                } catch (err) {
+                    animateChips(card);
+                }
+            });
+        } else if (typeof window.IntersectionObserver === 'function') {
+            var io = new window.IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        animateChips(entry.target);
+                        io.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+            cards.forEach(function (card) { io.observe(card); });
+        }
+    }
+
+    function initCertDistBarAnim() {
+        var block = document.getElementById('cert-dist-block');
+        if (!block || reducedMotion) return;
+        var bar = block.querySelector('.cert-dist-bar');
+        if (!bar) return;
+
+        var done = false;
+        function run() {
+            if (done) return;
+            done = true;
+            var motion = getMotion();
+            if (motion) {
+                try {
+                    motion.animate(bar, { scaleX: [0, 1] }, { duration: 0.62, ease: [0.22, 1, 0.36, 1] });
+                    setTimeout(function () { bar.style.transform = ''; }, 680);
+                    return;
+                } catch (err) { /* fallback below */ }
+            }
+            var animeLib = getAnime();
+            if (animeLib) {
+                animeLib({
+                    targets: bar,
+                    scaleX: [0, 1],
+                    duration: 620,
+                    easing: 'easeOutCubic',
+                    complete: function () { bar.style.transform = ''; }
+                });
+            }
+        }
+
+        var motion = getMotion();
+        if (motion && typeof motion.inView === 'function') {
+            try {
+                motion.inView(bar, run, { margin: '0px 0px -30px 0px' });
+                return;
+            } catch (err) { /* fallback below */ }
+        }
+        if (typeof window.IntersectionObserver === 'function') {
+            var io = new window.IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        run();
+                        io.unobserve(bar);
+                    }
+                });
+            }, { threshold: 0.15 });
+            io.observe(bar);
+        }
+    }
+
+    function transitionModalBody(bodyEl, direction, updateFn) {
+        if (!bodyEl || reducedMotion) {
+            if (typeof updateFn === 'function') updateFn();
+            return;
+        }
+        var dir = direction >= 0 ? 1 : -1;
+        var modalEl = bodyEl.closest('.modal');
+        var motion = getMotion();
+
+        if (motion) {
+            try {
+                motion.animate(
+                    bodyEl,
+                    { opacity: [1, 0], x: [0, -14 * dir] },
+                    { duration: 0.11, ease: 'easeIn' }
+                );
+                setTimeout(function () {
+                    if (typeof updateFn === 'function') updateFn();
+                    motion.animate(
+                        bodyEl,
+                        { opacity: [0, 1], x: [14 * dir, 0] },
+                        { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+                    );
+                    setTimeout(function () {
+                        bodyEl.style.opacity = '';
+                        bodyEl.style.transform = '';
+                    }, 260);
+                    if (modalEl && modalEl.id === 'project-modal') {
+                        animateProjectModalContent(modalEl);
+                    }
+                }, 115);
+                return;
+            } catch (err) { /* fallback below */ }
+        }
+
+        if (typeof updateFn === 'function') updateFn();
+        if (modalEl && modalEl.id === 'project-modal') {
+            animateProjectModalContent(modalEl);
+        }
+    }
+
     // Public controller API for js/app.js
     window.PORTFOLIO_ANIMATE = {
         scrollTo: scrollToTarget,
@@ -1347,6 +1511,7 @@
         openModal: openModal,
         closeModal: closeModal,
         pulseCardTrigger: pulseCardTrigger,
+        transitionModalBody: transitionModalBody,
         syncFilterIndicators: syncFilterIndicators,
         runViewTransition: runViewTransition,
         transitionTheme: transitionTheme,
@@ -1375,6 +1540,9 @@
             initScrollReveals();
             initDisclosures();
             initCertCountUp();
+            initCardSpotlight();
+            initSkillChipReveals();
+            initCertDistBarAnim();
             syncFilterIndicators(true);
         });
     });

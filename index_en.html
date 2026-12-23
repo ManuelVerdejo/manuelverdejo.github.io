@@ -58,14 +58,14 @@
     <noscript><style>#skeleton-loader{display:none!important}</style></noscript>
 
     <!-- Styles & Deferred Scripts -->
-    <link rel="stylesheet" href="css/styles.css?v=20261223c">
-    <script src="js/data/projects.js?v=20261223c" defer></script>
-    <script src="js/data/certificates.js?v=20261223c" defer></script>
-    <script src="js/app.js?v=20261223c" defer></script>
+    <link rel="stylesheet" href="css/styles.css?v=20261223d">
+    <script src="js/data/projects.js?v=20261223d" defer></script>
+    <script src="js/data/certificates.js?v=20261223d" defer></script>
+    <script src="js/app.js?v=20261223d" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
-    <script src="js/animations.js?v=20261223c" defer></script>
+    <script src="js/animations.js?v=20261223d" defer></script>
 </head>
 <body>
     <!-- Skeleton Loading Screen -->
@@ -234,11 +234,11 @@
                                 <div class="experience-item">
                                     <div class="experience-head">
                                         <span class="experience-role">Data Analyst</span>
-                                        <span class="experience-dates">Sep 2025 – Nov 2026</span>
+                                        <span class="experience-dates"><span class="exp-status-dot" aria-hidden="true"></span>Sep 2025 – Nov 2026</span>
                                     </div>
                                     <div class="experience-company">Transmoro S.L.</div>
                                     <p class="experience-desc">
-                                        Python predictive fuel consumption model with automated anomaly alerts; Power BI/DAX route cost-benefit models automating invoice allocation and insurance audits; interactive HTML/JS trip-cost calculator; and a centralized SQL relational database for HR candidate management and reporting.
+                                        Python predictive <strong>fuel consumption model with automated anomaly alerts</strong>; <strong>Power BI/DAX</strong> route cost-benefit models automating invoice allocation and insurance audits; interactive <strong>HTML/JS trip-cost calculator</strong>; and a centralized <strong>SQL relational database</strong> for HR candidate management and reporting.
                                     </p>
                                 </div>
                                 <div class="experience-item">
@@ -248,7 +248,7 @@
                                     </div>
                                     <div class="experience-company">E-ASY</div>
                                     <p class="experience-desc">
-                                        Non-linear regression, PCA, and clustering in Python/R for customer segmentation and product catalogs; interactive Power BI commercial dashboards; automated SQL ETL pipelines and analytics consulting for digital clients.
+                                        Non-linear regression, PCA, and clustering in Python/R for <strong>customer segmentation</strong> and product catalogs; interactive <strong>Power BI commercial dashboards</strong>; automated <strong>SQL ETL pipelines</strong> and analytics consulting for digital clients.
                                     </p>
                                 </div>
                             </div>
@@ -260,28 +260,61 @@
                             <span class="stack-num">01</span>
                             <div>
                                 <h3 class="stack-card-title">Programming &amp; databases</h3>
-                                <p class="skill-line">Python, SQL, R, MATLAB, JavaScript, HTML &amp; CSS</p>
+                                <div class="skill-chips">
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Python">Python</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="SQL">SQL</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="R">R</button>
+                                    <span class="skill-chip">MATLAB</span>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="JavaScript">JavaScript</button>
+                                    <span class="skill-chip">HTML / CSS</span>
+                                </div>
                             </div>
                         </div>
                         <div class="stack-card">
                             <span class="stack-num">02</span>
                             <div>
                                 <h3 class="stack-card-title">Business Intelligence &amp; visualization</h3>
-                                <p class="skill-line">Power BI, DAX, Power Query, Plotly, Excel &amp; React</p>
+                                <div class="skill-chips">
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Power BI">Power BI</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Power BI">DAX</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Power BI">Power Query</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Excel">Excel</button>
+                                    <span class="skill-chip">Plotly</span>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="JavaScript">React</button>
+                                </div>
                             </div>
                         </div>
                         <div class="stack-card">
                             <span class="stack-num">03</span>
                             <div>
                                 <h3 class="stack-card-title">Statistics &amp; Machine Learning</h3>
-                                <p class="skill-line">XGBoost, LightGBM, Prophet, JAX, Diffrax, SHAP, LIME, DoubleML, PCA &amp; clustering</p>
+                                <div class="skill-chips">
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Machine Learning">XGBoost</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Machine Learning">LightGBM</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="XAI">SHAP</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="XAI">LIME</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="XAI">DoubleML</button>
+                                    <span class="skill-chip">Prophet</span>
+                                    <span class="skill-chip">JAX / Diffrax</span>
+                                    <span class="skill-chip">PCA &amp; clustering</span>
+                                </div>
                             </div>
                         </div>
                         <div class="stack-card">
                             <span class="stack-num">04</span>
                             <div>
                                 <h3 class="stack-card-title">Optimization, MLOps &amp; workflow</h3>
-                                <p class="skill-line">dbt, DuckDB, OR-Tools, SciPy, MLflow, targets, Plumber, Shiny, SPSS &amp; Git/GitHub</p>
+                                <div class="skill-chips">
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="dbt">dbt</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="dbt">DuckDB</button>
+                                    <span class="skill-chip">OR-Tools</span>
+                                    <span class="skill-chip">SciPy</span>
+                                    <span class="skill-chip">MLflow</span>
+                                    <span class="skill-chip">targets</span>
+                                    <span class="skill-chip">Plumber / Shiny</span>
+                                    <span class="skill-chip">SPSS</span>
+                                    <span class="skill-chip">Git / GitHub</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -428,6 +461,7 @@
                 </div>
 
                 <h3 class="archive-subtitle">All certificates (<span id="cert-total-count">63</span>)</h3>
+                <div class="cert-dist-block" id="cert-dist-block"></div>
 
                 <div class="toolbar">
                     <div class="search-box">
@@ -442,6 +476,10 @@
                             placeholder="Filter certifications by name, skill, or issuer..."
                             aria-label="Search certifications"
                         >
+                    </div>
+                    <div class="cert-toolbar-row">
+                        <div class="results-counter" id="cert-match-count"></div>
+                        <button type="button" class="btn-inline-toggle" id="cert-toggle-all" aria-expanded="false">Expand all</button>
                     </div>
                 </div>
 
