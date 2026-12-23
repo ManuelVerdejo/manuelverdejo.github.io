@@ -7,7 +7,7 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261223a';
+    var ASSET_VERSION = '20261223b';
     var lastFocusedElement = null;
 
     function withAssetVersion(url) {
@@ -48,6 +48,7 @@
             certsCount: function (n) { return n === 1 ? '1 certificación' : n + ' certificaciones'; },
             openNewTab: 'Abrir en pestaña nueva',
             downloadPdf: 'Descargar PDF',
+            openFullImage: 'Abrir imagen completa',
             emailCopied: 'Correo copiado al portapapeles: ' + EMAIL_ADDRESS
         },
         en: {
@@ -80,6 +81,7 @@
             certsCount: function (n) { return n === 1 ? '1 certification' : n + ' certifications'; },
             openNewTab: 'Open in new tab',
             downloadPdf: 'Download PDF',
+            openFullImage: 'Open full image',
             emailCopied: 'Email copied to clipboard: ' + EMAIL_ADDRESS
         }
     };
@@ -100,6 +102,7 @@
         toastMessage.textContent = message;
         toast.classList.add('show');
         toast.setAttribute('aria-hidden', 'false');
+        if (window.PORTFOLIO_ANIMATE) window.PORTFOLIO_ANIMATE.animateToastCheck();
 
         clearTimeout(showToast._timer);
         showToast._timer = setTimeout(function () {
@@ -108,10 +111,11 @@
         }, 3200);
     }
 
-    function copyTextToClipboard(value, successMsg, fallbackHref) {
+    function copyTextToClipboard(value, successMsg, fallbackHref, triggerBtn) {
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(value).then(function () {
                 showToast(successMsg);
+                if (triggerBtn && window.PORTFOLIO_ANIMATE) window.PORTFOLIO_ANIMATE.animateCopySuccess(triggerBtn);
             }).catch(function () {
                 if (fallbackHref) window.location.href = fallbackHref;
             });
@@ -128,6 +132,7 @@
             document.execCommand('copy');
             document.body.removeChild(ta);
             showToast(successMsg);
+            if (triggerBtn && window.PORTFOLIO_ANIMATE) window.PORTFOLIO_ANIMATE.animateCopySuccess(triggerBtn);
         } catch (err) {
             if (fallbackHref) window.location.href = fallbackHref;
         }
@@ -151,10 +156,17 @@
             themeToggle.addEventListener('click', function () {
                 var currentTheme = html.getAttribute('data-theme');
                 var newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-                html.setAttribute('data-theme', newTheme);
-                localStorage.setItem('theme', newTheme);
-                themeToggle.setAttribute('aria-pressed', String(newTheme === 'dark'));
-                if (themeIcon) themeIcon.innerHTML = newTheme === 'dark' ? SUN_ICON_SVG : MOON_ICON_SVG;
+                var applyTheme = function () {
+                    html.setAttribute('data-theme', newTheme);
+                    localStorage.setItem('theme', newTheme);
+                    themeToggle.setAttribute('aria-pressed', String(newTheme === 'dark'));
+                    if (themeIcon) themeIcon.innerHTML = newTheme === 'dark' ? SUN_ICON_SVG : MOON_ICON_SVG;
+                };
+                if (window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.transitionTheme === 'function') {
+                    window.PORTFOLIO_ANIMATE.transitionTheme(themeToggle, applyTheme);
+                } else {
+                    applyTheme();
+                }
             });
         }
 
@@ -316,6 +328,7 @@
         var currentTechFilter = 'all';
         var currentView = 'grid';
         var activeModalProjectId = null;
+        var lastVisibleCount = null;
         var debounceTimer;
 
         function buildPrimaryAction(project, extraClass, compactStyle) {
@@ -479,14 +492,31 @@
                     academicGrid.appendChild(buildProjectCardElement(project));
                 });
                 academicArchive.style.display = 'block';
-                projectCount.textContent = text.showingCurated(mainList.length, academicList.length);
+                if (!skipAnim && window.PORTFOLIO_ANIMATE && lastVisibleCount !== null && lastVisibleCount !== mainList.length) {
+                    window.PORTFOLIO_ANIMATE.animateCounter(projectCount, lastVisibleCount, mainList.length, function (n) {
+                        return text.showingCurated(n, academicList.length);
+                    });
+                } else {
+                    projectCount.textContent = text.showingCurated(mainList.length, academicList.length);
+                }
             } else {
                 if (academicArchive) academicArchive.style.display = 'none';
-                projectCount.textContent = text.showing(mainList.length, projects.length);
+                if (!skipAnim && window.PORTFOLIO_ANIMATE && lastVisibleCount !== null && lastVisibleCount !== mainList.length) {
+                    window.PORTFOLIO_ANIMATE.animateCounter(projectCount, lastVisibleCount, mainList.length, function (n) {
+                        return text.showing(n, projects.length);
+                    });
+                } else {
+                    projectCount.textContent = text.showing(mainList.length, projects.length);
+                }
             }
+            lastVisibleCount = mainList.length;
             syncViewContainers(mainList.length > 0);
-            if (!skipAnim && window.PORTFOLIO_ANIMATE && currentView === 'grid' && mainList.length > 0) {
-                window.PORTFOLIO_ANIMATE.staggerCards(projectGrid);
+            if (!skipAnim && window.PORTFOLIO_ANIMATE && mainList.length > 0) {
+                if (currentView === 'grid') {
+                    window.PORTFOLIO_ANIMATE.staggerCards(projectGrid);
+                } else if (tableBody) {
+                    window.PORTFOLIO_ANIMATE.staggerTableRows(tableBody);
+                }
             }
         }
 
@@ -536,11 +566,18 @@
                 return matchesSearch && matchesDomain && matchesTech;
             });
 
-            renderProjects(filtered, isUnfiltered, Boolean(skipUrlSync));
-            if (!skipUrlSync) syncUrlState();
+            var doFilter = function () {
+                renderProjects(filtered, isUnfiltered, Boolean(skipUrlSync));
+                if (!skipUrlSync) syncUrlState();
+            };
+            if (!skipUrlSync && window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.runViewTransition === 'function') {
+                window.PORTFOLIO_ANIMATE.runViewTransition(doFilter);
+            } else {
+                doFilter();
+            }
         }
 
-        function applyFilterButtonsUI() {
+        function applyFilterButtonsUI(instant) {
             domainFilterBtns.forEach(function (b) {
                 var active = b.dataset.filterDomain === currentDomainFilter;
                 b.classList.toggle('active', active);
@@ -556,6 +593,9 @@
                 viewGridBtn.setAttribute('aria-pressed', String(currentView === 'grid'));
                 viewTableBtn.classList.toggle('active', currentView === 'table');
                 viewTableBtn.setAttribute('aria-pressed', String(currentView === 'table'));
+            }
+            if (window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.syncFilterIndicators === 'function') {
+                window.PORTFOLIO_ANIMATE.syncFilterIndicators(Boolean(instant));
             }
         }
 
@@ -617,15 +657,37 @@
                 ? project.gallery
                 : (project.thumbnail ? [{ src: project.thumbnail, caption: project.title }] : []);
             var galleryHtml = '';
-            if (galleryItems.length) {
+            if (galleryItems.length > 1) {
+                var firstItem = galleryItems[0];
+                galleryHtml =
+                    '<div class="modal-gallery-viewer">' +
+                        '<div class="modal-gallery-stage">' +
+                            '<div class="modal-gallery-stage-media">' +
+                                '<img class="modal-gallery-main-img" src="' + escapeHtml(withAssetVersion(firstItem.src)) + '" alt="' + escapeHtml(firstItem.caption) + '">' +
+                            '</div>' +
+                            '<div class="modal-gallery-stage-bar">' +
+                                '<span class="modal-gallery-main-caption">' + escapeHtml(firstItem.caption) + '</span>' +
+                                '<span class="modal-gallery-stage-meta">' +
+                                    '<span class="modal-gallery-counter">1 / ' + galleryItems.length + '</span>' +
+                                    '<a class="inline-link modal-gallery-full-link" href="' + escapeHtml(firstItem.src) + '" target="_blank" rel="noopener noreferrer">' + text.openFullImage + ' &#8599;</a>' +
+                                '</span>' +
+                            '</div>' +
+                        '</div>' +
+                        '<div class="modal-gallery-thumbs">' +
+                            galleryItems.map(function (item, idx) {
+                                return '<button type="button" class="modal-gallery-thumb-btn' + (idx === 0 ? ' active' : '') + '" data-gallery-idx="' + idx + '" aria-label="' + escapeHtml(item.caption) + '" aria-pressed="' + (idx === 0 ? 'true' : 'false') + '">' +
+                                    '<img src="' + escapeHtml(withAssetVersion(item.src)) + '" alt="' + escapeHtml(item.caption) + '" loading="lazy">' +
+                                '</button>';
+                            }).join('') +
+                        '</div>' +
+                    '</div>';
+            } else if (galleryItems.length === 1) {
                 galleryHtml =
                     '<div class="modal-gallery">' +
-                        galleryItems.map(function (item) {
-                            return '<a class="modal-gallery-item" href="' + escapeHtml(item.src) + '" target="_blank" rel="noopener noreferrer">' +
-                                '<img src="' + escapeHtml(withAssetVersion(item.src)) + '" alt="' + escapeHtml(item.caption) + '" loading="lazy">' +
-                                '<div class="modal-gallery-caption">' + escapeHtml(item.caption) + '</div>' +
-                            '</a>';
-                        }).join('') +
+                        '<a class="modal-gallery-item" href="' + escapeHtml(galleryItems[0].src) + '" target="_blank" rel="noopener noreferrer">' +
+                            '<img src="' + escapeHtml(withAssetVersion(galleryItems[0].src)) + '" alt="' + escapeHtml(galleryItems[0].caption) + '" loading="lazy">' +
+                            '<div class="modal-gallery-caption">' + escapeHtml(galleryItems[0].caption) + '</div>' +
+                        '</a>' +
                     '</div>';
             }
 
@@ -666,6 +728,38 @@
                 galleryHtml +
                 '<div class="project-modal-actions">' + actions.join('') + '</div>';
 
+            if (galleryItems.length > 1) {
+                var activeGalleryIdx = 0;
+                var mainImg = modalContent.querySelector('.modal-gallery-main-img');
+                var mainCap = modalContent.querySelector('.modal-gallery-main-caption');
+                var counterEl = modalContent.querySelector('.modal-gallery-counter');
+                var fullLink = modalContent.querySelector('.modal-gallery-full-link');
+                var thumbBtns = modalContent.querySelectorAll('.modal-gallery-thumb-btn');
+                thumbBtns.forEach(function (thumbBtn) {
+                    thumbBtn.addEventListener('click', function () {
+                        var nextIdx = parseInt(thumbBtn.getAttribute('data-gallery-idx'), 10);
+                        if (isNaN(nextIdx) || nextIdx === activeGalleryIdx || !galleryItems[nextIdx]) return;
+                        var dir = nextIdx > activeGalleryIdx ? 1 : -1;
+                        activeGalleryIdx = nextIdx;
+                        var nextItem = galleryItems[nextIdx];
+                        thumbBtns.forEach(function (b, bi) {
+                            var isSel = bi === nextIdx;
+                            b.classList.toggle('active', isSel);
+                            b.setAttribute('aria-pressed', String(isSel));
+                        });
+                        if (counterEl) counterEl.textContent = (nextIdx + 1) + ' / ' + galleryItems.length;
+                        if (fullLink) fullLink.setAttribute('href', nextItem.src);
+                        if (window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.swapGalleryImage === 'function') {
+                            window.PORTFOLIO_ANIMATE.swapGalleryImage(mainImg, mainCap, withAssetVersion(nextItem.src), nextItem.caption, dir);
+                        } else if (mainImg) {
+                            mainImg.src = withAssetVersion(nextItem.src);
+                            mainImg.alt = nextItem.caption;
+                            if (mainCap) mainCap.textContent = nextItem.caption;
+                        }
+                    });
+                });
+            }
+
             lastFocusedElement = document.activeElement;
             modal.style.display = 'block';
             document.body.style.overflow = 'hidden';
@@ -698,19 +792,32 @@
         }
 
         if (viewGridBtn && viewTableBtn && tableContainer) {
-            viewGridBtn.addEventListener('click', function () {
-                currentView = 'grid';
-                applyFilterButtonsUI();
-                syncViewContainers(projectGrid.children.length > 0);
-                syncUrlState();
-            });
+            var switchViewTo = function (nextView) {
+                if (currentView === nextView) return;
+                currentView = nextView;
+                applyFilterButtonsUI(false);
+                var doSwitch = function () {
+                    syncViewContainers(projectGrid.children.length > 0);
+                    syncUrlState();
+                };
+                var afterSwitch = function () {
+                    if (!window.PORTFOLIO_ANIMATE) return;
+                    if (nextView === 'table' && tableBody) {
+                        window.PORTFOLIO_ANIMATE.staggerTableRows(tableBody);
+                    } else if (nextView === 'grid') {
+                        window.PORTFOLIO_ANIMATE.staggerCards(projectGrid);
+                    }
+                };
+                if (window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.runViewTransition === 'function') {
+                    window.PORTFOLIO_ANIMATE.runViewTransition(doSwitch, afterSwitch);
+                } else {
+                    doSwitch();
+                    afterSwitch();
+                }
+            };
 
-            viewTableBtn.addEventListener('click', function () {
-                currentView = 'table';
-                applyFilterButtonsUI();
-                syncViewContainers(projectGrid.children.length > 0);
-                syncUrlState();
-            });
+            viewGridBtn.addEventListener('click', function () { switchViewTo('grid'); });
+            viewTableBtn.addEventListener('click', function () { switchViewTo('table'); });
         }
 
         if (searchInput) {
@@ -761,7 +868,7 @@
             if (copyProjTrigger) {
                 e.preventDefault();
                 var linkUrl = copyProjTrigger.getAttribute('data-project-link');
-                if (linkUrl) copyTextToClipboard(linkUrl, text.linkCopied);
+                if (linkUrl) copyTextToClipboard(linkUrl, text.linkCopied, null, copyProjTrigger);
             }
         });
 
@@ -806,7 +913,7 @@
         } catch (err) { /* ignore invalid query strings */ }
 
         renderFeatured();
-        applyFilterButtonsUI();
+        applyFilterButtonsUI(true);
         filterProjects(true);
 
         if (initialProjectId !== null) {
@@ -963,7 +1070,7 @@
         emailButtons.forEach(function (btn) {
             btn.addEventListener('click', function (e) {
                 e.preventDefault();
-                copyTextToClipboard(EMAIL_ADDRESS, text.emailCopied, 'mailto:' + EMAIL_ADDRESS);
+                copyTextToClipboard(EMAIL_ADDRESS, text.emailCopied, 'mailto:' + EMAIL_ADDRESS, btn);
             });
         });
     }
@@ -982,6 +1089,8 @@
         var nodes = [];
         var mouse = { x: -9999, y: -9999, active: false };
         var rafId = null;
+        var isVisible = true;
+        var isPageVisible = !document.hidden;
 
         function seedNodes() {
             nodes = [];
@@ -1064,6 +1173,27 @@
                         ctx.moveTo(a.x, a.y);
                         ctx.lineTo(mouse.x, mouse.y);
                         ctx.stroke();
+
+                        // Subtle translucent triangle when two nearby nodes surround the cursor
+                        for (var k = i + 1; k < nodes.length; k++) {
+                            var c = nodes[k];
+                            var cdx = c.x - mouse.x;
+                            var cdy = c.y - mouse.y;
+                            if (cdx * cdx + cdy * cdy < 155 * 155) {
+                                var acdx = a.x - c.x;
+                                var acdy = a.y - c.y;
+                                if (acdx * acdx + acdy * acdy < maxDist * maxDist) {
+                                    ctx.fillStyle = 'rgba(' + lineBase + ', 0.032)';
+                                    ctx.beginPath();
+                                    ctx.moveTo(mouse.x, mouse.y);
+                                    ctx.lineTo(a.x, a.y);
+                                    ctx.lineTo(c.x, c.y);
+                                    ctx.closePath();
+                                    ctx.fill();
+                                    break;
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -1075,15 +1205,31 @@
         }
 
         function tick() {
+            if (!isVisible || !isPageVisible || reducedMotion) {
+                rafId = null;
+                return;
+            }
             drawFrame();
             rafId = window.requestAnimationFrame(tick);
+        }
+
+        function startLoop() {
+            if (reducedMotion || rafId !== null || !isVisible || !isPageVisible) return;
+            tick();
+        }
+
+        function stopLoop() {
+            if (rafId !== null) {
+                window.cancelAnimationFrame(rafId);
+                rafId = null;
+            }
         }
 
         resize();
         if (reducedMotion) {
             drawFrame();
         } else {
-            tick();
+            startLoop();
             hero.addEventListener('mousemove', function (e) {
                 var r = hero.getBoundingClientRect();
                 mouse.x = e.clientX - r.left;
@@ -1093,6 +1239,23 @@
             hero.addEventListener('mouseleave', function () {
                 mouse.active = false;
             });
+
+            if (typeof window.IntersectionObserver === 'function') {
+                var heroIo = new window.IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        isVisible = entry.isIntersecting;
+                        if (isVisible) startLoop();
+                        else stopLoop();
+                    });
+                }, { threshold: 0.01 });
+                heroIo.observe(hero);
+            }
+
+            document.addEventListener('visibilitychange', function () {
+                isPageVisible = !document.hidden;
+                if (isPageVisible) startLoop();
+                else stopLoop();
+            });
         }
 
         var resizeTimer;
@@ -1100,8 +1263,12 @@
             clearTimeout(resizeTimer);
             resizeTimer = setTimeout(function () {
                 resize();
-                if (reducedMotion) drawFrame();
+                if (reducedMotion || !isVisible || !isPageVisible) drawFrame();
             }, 150);
+        });
+
+        window.addEventListener('portfolio:themechange', function () {
+            drawFrame();
         });
 
         var themeBtn = document.getElementById('theme-toggle');
@@ -1111,9 +1278,7 @@
             });
         }
 
-        window.addEventListener('beforeunload', function () {
-            if (rafId !== null) window.cancelAnimationFrame(rafId);
-        });
+        window.addEventListener('beforeunload', stopLoop);
     }
 
     // 9. Master Initialization

@@ -34,6 +34,9 @@
     --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.07);
     --shadow-lg: 0 14px 36px rgba(15, 23, 42, 0.14);
 
+    --skeleton-base: #e9eef5;
+    --skeleton-shine: #f8fafc;
+
     --radius-sm: 4px;
     --radius-md: 4px;
     --radius-lg: 4px;
@@ -71,6 +74,8 @@
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
     --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.36);
     --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+    --skeleton-base: #182338;
+    --skeleton-shine: #24334d;
 }
 
 * {
@@ -187,6 +192,7 @@ a {
     list-style: none;
     gap: 1.55rem;
     align-items: center;
+    position: relative;
 }
 
 .nav-links a {
@@ -593,12 +599,59 @@ a {
 .experience-list {
     display: flex;
     flex-direction: column;
+    position: relative;
+    padding-left: 1.45rem;
+}
+
+.experience-timeline-track {
+    position: absolute;
+    left: 4px;
+    top: 7px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--border-default);
+    border-radius: 2px;
+}
+
+.experience-timeline-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--text-primary);
+    border-radius: 2px;
+    transform-origin: top center;
+    transform: scaleY(0);
+    will-change: transform;
 }
 
 .experience-item {
     border-top: 1px solid var(--border-subtle);
     padding-top: 1.05rem;
     margin-top: 1.05rem;
+    position: relative;
+}
+
+.experience-item::before {
+    content: '';
+    position: absolute;
+    left: calc(-1.45rem + 0px);
+    top: 0.34rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--bg-surface);
+    border: 2px solid var(--border-default);
+    transition: border-color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+    z-index: 1;
+}
+
+.experience-item:not(:first-child)::before {
+    top: 1.39rem;
+}
+
+.experience-item.is-reached::before {
+    border-color: var(--text-primary);
+    background: var(--text-primary);
+    transform: scale(1.08);
 }
 
 .experience-item:first-child {
@@ -770,7 +823,7 @@ a {
     width: 100%;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    background: #ffffff;
+    background: var(--skeleton-base);
     cursor: pointer;
     display: block;
 }
@@ -1057,6 +1110,7 @@ a {
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem 0.45rem;
+    position: relative;
 }
 
 .filter-btn {
@@ -1108,6 +1162,7 @@ a {
     border-radius: var(--radius-md);
     padding: 0.2rem;
     gap: 0.2rem;
+    position: relative;
 }
 
 .view-switch-btn {
@@ -1742,19 +1797,19 @@ a {
     border-top: 1px solid var(--border-subtle);
 }
 
-/* Back to top button */
+/* Back to top button with circular SVG progress ring */
 .back-to-top {
     appearance: none;
     -webkit-appearance: none;
     position: fixed;
     bottom: 1.75rem;
     right: 1.75rem;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     background: var(--bg-surface);
-    border: 1px solid var(--border-default);
+    border: none;
     color: var(--text-primary);
-    border-radius: var(--radius-md);
+    border-radius: 50%;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -1762,18 +1817,48 @@ a {
     box-shadow: var(--shadow-md);
     opacity: 0;
     visibility: hidden;
-    transition: opacity var(--transition-fast), border-color var(--transition-fast);
+    transform: translateY(10px) scale(0.92);
+    transition: opacity 0.24s ease, visibility 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color var(--transition-fast);
     z-index: 900;
 }
 
 .back-to-top.visible {
     opacity: 1;
     visibility: visible;
+    transform: translateY(0) scale(1);
 }
 
 .back-to-top:hover {
-    border-color: var(--border-active);
     color: var(--accent-primary);
+}
+
+.back-to-top-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+}
+
+.back-to-top-track {
+    fill: none;
+    stroke: var(--border-default);
+    stroke-width: 2;
+}
+
+.back-to-top-progress {
+    fill: none;
+    stroke: var(--text-primary);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-dasharray: 119.38;
+    stroke-dashoffset: 119.38;
+}
+
+.back-to-top-arrow {
+    position: relative;
+    z-index: 1;
 }
 
 /* Responsive Breakpoints */
@@ -1900,6 +1985,397 @@ a {
     box-shadow: inset 0 -1.5px 0 var(--text-primary);
 }
 
+.nav-links.has-indicator a.is-active {
+    box-shadow: none;
+}
+
+.nav-active-indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--text-primary);
+    border-radius: 2px;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, width, opacity;
+}
+
+/* Sliding Spring Pills for Filters & View Switch */
+.sliding-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 4px;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, width, height;
+}
+
+.filter-group .sliding-pill {
+    background: var(--btn-primary-bg);
+}
+
+.view-switch-group .sliding-pill {
+    background: var(--bg-surface);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-sm);
+}
+
+.filter-group.has-pill-indicator .filter-btn,
+.view-switch-group.has-pill-indicator .view-switch-btn {
+    position: relative;
+    z-index: 1;
+}
+
+.filter-group.has-pill-indicator .filter-btn.active {
+    background: transparent;
+    border-color: transparent;
+    color: var(--btn-primary-text);
+}
+
+.view-switch-group.has-pill-indicator .view-switch-btn.active {
+    background: transparent;
+    box-shadow: none;
+}
+
+/* Copy Confirmation State */
+.is-copied {
+    color: var(--text-primary) !important;
+    border-color: var(--border-active) !important;
+}
+
+/* View Transitions: Theme Circular Reveal & Project Results */
+html.theme-transitioning::view-transition-old(root),
+html.theme-transitioning::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+html.theme-transitioning::view-transition-old(root) {
+    z-index: 1;
+}
+
+html.theme-transitioning::view-transition-new(root) {
+    z-index: 9999;
+}
+
+::view-transition-old(project-results) {
+    animation: 180ms ease-out both vtFadeOut;
+}
+
+::view-transition-new(project-results) {
+    animation: 240ms cubic-bezier(0.22, 1, 0.36, 1) both vtFadeIn;
+}
+
+@keyframes vtFadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes vtFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Interactive Modal Gallery Stage & Thumbnails */
+.modal-gallery-viewer {
+    margin: 1.35rem 0 0.5rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+}
+
+.modal-gallery-stage {
+    background: var(--bg-band);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.modal-gallery-stage-media {
+    position: relative;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+[data-theme="dark"] .modal-gallery-stage-media {
+    background: #e9eef5;
+    border-bottom: 1px solid var(--border-default);
+}
+
+.modal-gallery-main-img {
+    width: 100%;
+    max-height: 360px;
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    padding: 8px;
+    display: block;
+}
+
+[data-theme="dark"] .modal-gallery-main-img {
+    filter: brightness(0.95) contrast(1.03);
+}
+
+.modal-gallery-stage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.55rem 0.8rem;
+    flex-wrap: wrap;
+}
+
+.modal-gallery-main-caption {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+}
+
+.modal-gallery-stage-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-shrink: 0;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+}
+
+.modal-gallery-thumbs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 0.5rem;
+}
+
+.modal-gallery-thumb-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    padding: 0;
+    background: var(--bg-band);
+    border: 1.5px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.72;
+    transition: opacity var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.modal-gallery-thumb-btn:hover {
+    opacity: 0.95;
+    border-color: var(--text-muted);
+}
+
+.modal-gallery-thumb-btn.active {
+    opacity: 1;
+    border-color: var(--text-primary);
+}
+
+.modal-gallery-thumb-btn img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    display: block;
+    background: #ffffff;
+}
+
+/* Skeleton Loading Screen */
+.skeleton-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 20000;
+    background: var(--bg-page);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.skeleton-loader.is-hidden,
+html.reduced-motion .skeleton-loader {
+    display: none !important;
+}
+
+.skel-bone {
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+    background-size: 200% 100%;
+    animation: skeletonShimmer 1.35s ease-in-out infinite;
+}
+
+@keyframes skeletonShimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skeleton-nav {
+    height: 76px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+}
+
+.skeleton-nav-inner {
+    max-width: 1160px;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+}
+
+.skel-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+}
+
+.skeleton-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+}
+
+.skel-pill {
+    width: 68px;
+    height: 12px;
+}
+
+.skel-pill-cta {
+    width: 84px;
+    height: 32px;
+}
+
+.skeleton-nav-controls {
+    justify-self: end;
+    display: flex;
+    gap: 0.45rem;
+}
+
+.skel-square {
+    width: 36px;
+    height: 34px;
+}
+
+.skeleton-hero {
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 5.5rem 1.5rem 3.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.15rem;
+}
+
+.skeleton-identity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.skel-name {
+    width: 74px;
+    height: 14px;
+}
+
+.skel-emblem {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+}
+
+.skel-divider {
+    width: 112px;
+    height: 2px;
+    margin-bottom: 0.85rem;
+}
+
+.skel-title {
+    width: min(560px, 90%);
+    height: 44px;
+    margin-bottom: 0.5rem;
+}
+
+.skel-line {
+    height: 14px;
+}
+
+.skel-line-lg {
+    width: min(600px, 94%);
+}
+
+.skel-line-md {
+    width: min(460px, 78%);
+}
+
+.skeleton-actions {
+    display: flex;
+    gap: 0.85rem;
+    margin-top: 0.85rem;
+}
+
+.skel-btn {
+    width: 138px;
+    height: 42px;
+}
+
+.skel-btn-primary {
+    width: 146px;
+}
+
+.skeleton-socials {
+    display: flex;
+    gap: 1.5rem;
+    margin-top: 0.85rem;
+}
+
+.skel-social {
+    width: 68px;
+    height: 16px;
+}
+
+.skeleton-cards-preview {
+    max-width: 1120px;
+    width: 100%;
+    margin: auto auto 0;
+    padding: 2rem 1.5rem 2.5rem;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.35rem;
+}
+
+.skel-card {
+    height: 190px;
+}
+
+@media (max-width: 768px) {
+    .nav-active-indicator {
+        display: none;
+    }
+    .skeleton-nav-inner {
+        display: flex;
+        justify-content: space-between;
+    }
+    .skeleton-nav-links {
+        display: none;
+    }
+    .skeleton-hero {
+        padding: 3.5rem 1.5rem 2.5rem;
+    }
+    .skeleton-cards-preview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+    .skeleton-cards-preview {
+        grid-template-columns: 1fr;
+    }
+}
+
 /* Tactile Press Micro-Interactions */
 .btn:active,
 .filter-btn:active,
@@ -1922,6 +2398,19 @@ html.lenis body {
         scroll-behavior: auto;
     }
     .scroll-progress {
+        display: none;
+    }
+    .skeleton-loader {
+        display: none !important;
+    }
+    .experience-timeline-fill {
+        transform: scaleY(1) !important;
+    }
+    .experience-item::before {
+        border-color: var(--text-primary);
+        background: var(--text-primary);
+    }
+    .back-to-top-ring {
         display: none;
     }
     *, *::before, *::after {

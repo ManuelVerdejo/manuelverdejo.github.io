@@ -54,19 +54,66 @@
     <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Prevent dark-mode FOUC before first paint -->
-    <script>(function(){try{var t=localStorage.getItem('theme')||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+    <script>(function(){try{var t=localStorage.getItem('theme')||(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('reduced-motion');}}catch(e){}})();</script>
+    <noscript><style>#skeleton-loader{display:none!important}</style></noscript>
 
     <!-- Styles & Deferred Scripts -->
-    <link rel="stylesheet" href="css/styles.css?v=20261223a">
-    <script src="js/data/projects.js?v=20261223a" defer></script>
-    <script src="js/data/certificates.js?v=20261223a" defer></script>
-    <script src="js/app.js?v=20261223a" defer></script>
+    <link rel="stylesheet" href="css/styles.css?v=20261223b">
+    <script src="js/data/projects.js?v=20261223b" defer></script>
+    <script src="js/data/certificates.js?v=20261223b" defer></script>
+    <script src="js/app.js?v=20261223b" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
-    <script src="js/animations.js?v=20261223a" defer></script>
+    <script src="js/animations.js?v=20261223b" defer></script>
 </head>
 <body>
+    <!-- Skeleton Loading Screen -->
+    <div class="skeleton-loader" id="skeleton-loader" aria-hidden="true">
+        <div class="skeleton-nav">
+            <div class="skeleton-nav-inner">
+                <div class="skel-bone skel-circle"></div>
+                <div class="skeleton-nav-links">
+                    <div class="skel-bone skel-pill"></div>
+                    <div class="skel-bone skel-pill"></div>
+                    <div class="skel-bone skel-pill"></div>
+                    <div class="skel-bone skel-pill skel-pill-cta"></div>
+                </div>
+                <div class="skeleton-nav-controls">
+                    <div class="skel-bone skel-square"></div>
+                    <div class="skel-bone skel-square"></div>
+                </div>
+            </div>
+        </div>
+        <div class="skeleton-hero">
+            <div class="skeleton-identity">
+                <div class="skel-bone skel-name"></div>
+                <div class="skel-bone skel-emblem"></div>
+                <div class="skel-bone skel-name"></div>
+            </div>
+            <div class="skel-bone skel-divider"></div>
+            <div class="skel-bone skel-title"></div>
+            <div class="skel-bone skel-line skel-line-lg"></div>
+            <div class="skel-bone skel-line skel-line-md"></div>
+            <div class="skeleton-actions">
+                <div class="skel-bone skel-btn skel-btn-primary"></div>
+                <div class="skel-bone skel-btn"></div>
+            </div>
+            <div class="skeleton-socials">
+                <div class="skel-bone skel-social"></div>
+                <div class="skel-bone skel-social"></div>
+                <div class="skel-bone skel-social"></div>
+                <div class="skel-bone skel-social"></div>
+            </div>
+        </div>
+        <div class="skeleton-cards-preview">
+            <div class="skel-bone skel-card"></div>
+            <div class="skel-bone skel-card"></div>
+            <div class="skel-bone skel-card"></div>
+            <div class="skel-bone skel-card"></div>
+        </div>
+    </div>
+
     <!-- Skip Link for Accessibility -->
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
@@ -180,7 +227,10 @@
 
                         <div class="about-card">
                             <span class="about-card-kicker">Experience</span>
-                            <div class="experience-list">
+                            <div class="experience-list" id="experience-list">
+                                <div class="experience-timeline-track" aria-hidden="true">
+                                    <div class="experience-timeline-fill" id="experience-timeline-fill"></div>
+                                </div>
                                 <div class="experience-item">
                                     <div class="experience-head">
                                         <span class="experience-role">Data Analyst</span>
@@ -377,7 +427,7 @@
                     <div class="featured-certs-grid" id="featured-certs-grid"></div>
                 </div>
 
-                <h3 class="archive-subtitle">All certificates (63)</h3>
+                <h3 class="archive-subtitle">All certificates (<span id="cert-total-count">63</span>)</h3>
 
                 <div class="toolbar">
                     <div class="search-box">
@@ -457,7 +507,11 @@
 
     <!-- Back to Top Button -->
     <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+        <svg class="back-to-top-ring" viewBox="0 0 44 44" aria-hidden="true">
+            <circle class="back-to-top-track" cx="22" cy="22" r="19"/>
+            <circle class="back-to-top-progress" id="back-to-top-progress" cx="22" cy="22" r="19"/>
+        </svg>
+        <svg class="back-to-top-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
     </button>
 
     <!-- Project Details Modal -->
