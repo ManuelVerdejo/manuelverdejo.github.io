@@ -7,28 +7,9 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261223e';
+    var ASSET_VERSION = '20261223f';
     var lastFocusedElement = null;
     var activeCertNav = null;
-
-    var FEATURED_KPI_MAP = {
-        es: {
-            25: '€1,356,003 · 7/7 DQ SQL PASS',
-            27: '€965,568 netos · 8/8 tests dbt',
-            28: 'Lift +1.08 pp · -27.5% var. CUPED',
-            29: '€678,096 · 18 medidas DAX',
-            26: 'F1 0.980 · 100% recall anomalías',
-            0: '100% en navegador · AutoML + PDF'
-        },
-        en: {
-            25: '€1,356,003 · 7/7 SQL DQ PASS',
-            27: '€965,568 net · 8/8 dbt tests',
-            28: 'Lift +1.08 pp · -27.5% CUPED var.',
-            29: '€678,096 · 18 DAX measures',
-            26: 'F1 0.980 · 100% anomaly recall',
-            0: '100% client-side · AutoML + PDF'
-        }
-    };
 
     function withAssetVersion(url) {
         if (!url) return url;
@@ -425,8 +406,6 @@
         var currentOrderedIds = [];
         var lastVisibleCount = null;
         var debounceTimer;
-        var currentLang = document.documentElement.getAttribute('data-current-lang') || 'es';
-        var kpiMap = FEATURED_KPI_MAP[currentLang] || FEATURED_KPI_MAP.es;
 
         function buildPrimaryAction(project, extraClass, compactStyle) {
             var styleAttr = compactStyle ? ' style="' + compactStyle + '"' : '';
@@ -461,9 +440,6 @@
                     ? '<button type="button" class="project-card-thumb" data-project-id="' + project.id + '" aria-label="' + escapeHtml(project.title) + '"><span class="thumb-hover-badge" aria-hidden="true">' + escapeHtml(hoverLabel) + '</span><img src="' + escapeHtml(withAssetVersion(project.thumbnail)) + '" alt="' + escapeHtml(project.title) + '" loading="lazy"></button>'
                     : '';
                 var techInline = (project.technologies || []).slice(0, 3).join(' · ');
-                var kpiHtml = kpiMap[project.id]
-                    ? '<div class="featured-kpi-line">' + escapeHtml(kpiMap[project.id]) + '</div>'
-                    : '';
 
                 var card = document.createElement('article');
                 card.className = 'featured-card';
@@ -472,7 +448,6 @@
                     '<div class="project-card-body">' +
                         '<h3 class="project-card-title">' + escapeHtml(project.title) + '</h3>' +
                         '<p class="project-tech-inline">' + escapeHtml(techInline) + '</p>' +
-                        kpiHtml +
                         '<div class="project-card-actions">' +
                             '<button type="button" class="inline-link inline-link-strong" data-project-id="' + project.id + '">' + text.viewDetails + '</button>' +
                             buildPrimaryAction(project, 'inline-link', '') +
