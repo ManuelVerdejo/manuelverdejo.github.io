@@ -334,14 +334,14 @@
             setTimeout(function () {
                 skel.classList.add('is-hidden');
                 skel.style.opacity = '';
-            }, 220);
+            }, 200);
         }
 
         if (iframe && skel) {
             if (reducedMotion) {
                 revealIframe();
             } else {
-                var failsafeTimer = setTimeout(revealIframe, 1400);
+                var failsafeTimer = setTimeout(revealIframe, 700);
                 var onDoneLoad = function () {
                     clearTimeout(failsafeTimer);
                     revealIframe();
@@ -361,32 +361,13 @@
             animeLib({
                 targets: iconShapes,
                 strokeDashoffset: [animeLib.setDashoffset, 0],
-                duration: 560,
-                delay: animeLib.stagger(90),
+                duration: 460,
+                delay: animeLib.stagger(70),
                 easing: 'easeInOutCubic',
                 complete: function () {
                     iconShapes.forEach(function (el) {
                         el.style.strokeDasharray = '';
                         el.style.strokeDashoffset = '';
-                    });
-                }
-            });
-        }
-
-        var actionBtns = modalEl.querySelectorAll('.cert-modal-actions .btn');
-        if (actionBtns.length) {
-            animeLib.remove(actionBtns);
-            animeLib({
-                targets: actionBtns,
-                opacity: [0, 1],
-                translateY: [8, 0],
-                duration: 300,
-                delay: animeLib.stagger(55, { start: 110 }),
-                easing: 'easeOutCubic',
-                complete: function () {
-                    actionBtns.forEach(function (el) {
-                        el.style.opacity = '';
-                        el.style.transform = '';
                     });
                 }
             });
@@ -427,74 +408,49 @@
         }
     }
 
-    function openModal(modalEl, triggerEl) {
+    function openModal(modalEl) {
         setScrollLocked(true);
         if (!modalEl) return;
 
         if (reducedMotion) {
-            modalEl.classList.add('is-open');
             if (modalEl.id === 'cert-modal') animatePdfModalContent(modalEl);
             return;
         }
-
-        var dx = 0;
-        var dy = 18;
-        if (triggerEl && typeof triggerEl.getBoundingClientRect === 'function') {
-            var r = triggerEl.getBoundingClientRect();
-            if (r.width > 0 || r.height > 0) {
-                var cx = r.left + r.width / 2;
-                var cy = r.top + r.height / 2;
-                var rawDx = (cx - window.innerWidth / 2) * 0.22;
-                var rawDy = (cy - window.innerHeight / 2) * 0.22;
-                dx = Math.max(-90, Math.min(90, Math.round(rawDx)));
-                dy = Math.max(-70, Math.min(70, Math.round(rawDy)));
-            }
-        }
-        modalEl.dataset.originDx = String(dx);
-        modalEl.dataset.originDy = String(dy);
-
-        document.body.classList.add('modal-open-depth');
-        window.requestAnimationFrame(function () {
-            modalEl.classList.add('is-open');
-        });
 
         var dialog = modalEl.querySelector('.modal-dialog');
         var motion = getMotion();
 
         if (motion) {
-            motion.animate(modalEl, { opacity: [0, 1] }, { duration: 0.2, ease: 'easeOut' });
+            motion.animate(modalEl, { opacity: [0, 1] }, { duration: 0.18, ease: 'easeOut' });
             if (dialog) {
                 motion.animate(
                     dialog,
-                    { opacity: [0, 1], x: [dx, 0], y: [dy, 0], scale: [0.955, 1] },
-                    { type: 'spring', stiffness: 390, damping: 32 }
+                    { opacity: [0, 1], y: [14, 0], scale: [0.985, 1] },
+                    { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
                 );
                 setTimeout(function () {
+                    modalEl.style.opacity = '';
                     dialog.style.opacity = '';
                     dialog.style.transform = '';
-                }, 420);
+                }, 260);
             }
         } else if (dialog && typeof dialog.animate === 'function') {
             dialog.animate(
                 [
-                    { opacity: 0, transform: 'translate3d(' + dx + 'px, ' + dy + 'px, 0) scale(0.955)' },
+                    { opacity: 0, transform: 'translate3d(0, 14px, 0) scale(0.985)' },
                     { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
                 ],
-                { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+                { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
             );
         }
 
-        if (modalEl.id === 'project-modal') {
-            animateProjectModalContent(modalEl);
-        } else if (modalEl.id === 'cert-modal') {
+        if (modalEl.id === 'cert-modal') {
             animatePdfModalContent(modalEl);
         }
     }
 
     function closeModal(modalEl, onDone) {
         setScrollLocked(false);
-        document.body.classList.remove('modal-open-depth');
-        if (modalEl) modalEl.classList.remove('is-open');
 
         if (reducedMotion || !modalEl || modalEl.style.display !== 'block') {
             if (typeof onDone === 'function') onDone();
@@ -503,8 +459,6 @@
         if (modalEl.dataset.closing === '1') return;
         modalEl.dataset.closing = '1';
 
-        var dx = parseFloat(modalEl.dataset.originDx || '0') * 0.55;
-        var dy = parseFloat(modalEl.dataset.originDy || '18') * 0.55;
         var dialog = modalEl.querySelector('.modal-dialog');
         var finished = false;
         function done() {
@@ -522,15 +476,15 @@
         var motion = getMotion();
         if (motion) {
             try {
-                motion.animate(modalEl, { opacity: [1, 0] }, { duration: 0.16, ease: 'easeIn' });
+                motion.animate(modalEl, { opacity: [1, 0] }, { duration: 0.15, ease: 'easeIn' });
                 if (dialog) {
                     motion.animate(
                         dialog,
-                        { opacity: [1, 0], x: [0, dx], y: [0, dy], scale: [1, 0.97] },
-                        { duration: 0.16, ease: 'easeIn' }
+                        { opacity: [1, 0], y: [0, 10], scale: [1, 0.985] },
+                        { duration: 0.15, ease: 'easeIn' }
                     );
                 }
-                setTimeout(done, 175);
+                setTimeout(done, 165);
                 return;
             } catch (err) {
                 done();
@@ -1466,39 +1420,32 @@
             return;
         }
         var dir = direction >= 0 ? 1 : -1;
-        var modalEl = bodyEl.closest('.modal');
         var motion = getMotion();
 
         if (motion) {
             try {
                 motion.animate(
                     bodyEl,
-                    { opacity: [1, 0], x: [0, -14 * dir] },
-                    { duration: 0.11, ease: 'easeIn' }
+                    { opacity: [1, 0], x: [0, -10 * dir] },
+                    { duration: 0.095, ease: 'easeIn' }
                 );
                 setTimeout(function () {
                     if (typeof updateFn === 'function') updateFn();
                     motion.animate(
                         bodyEl,
-                        { opacity: [0, 1], x: [14 * dir, 0] },
-                        { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+                        { opacity: [0, 1], x: [10 * dir, 0] },
+                        { duration: 0.18, ease: [0.22, 1, 0.36, 1] }
                     );
                     setTimeout(function () {
                         bodyEl.style.opacity = '';
                         bodyEl.style.transform = '';
-                    }, 260);
-                    if (modalEl && modalEl.id === 'project-modal') {
-                        animateProjectModalContent(modalEl);
-                    }
-                }, 115);
+                    }, 220);
+                }, 100);
                 return;
             } catch (err) { /* fallback below */ }
         }
 
         if (typeof updateFn === 'function') updateFn();
-        if (modalEl && modalEl.id === 'project-modal') {
-            animateProjectModalContent(modalEl);
-        }
     }
 
     // Public controller API for js/app.js

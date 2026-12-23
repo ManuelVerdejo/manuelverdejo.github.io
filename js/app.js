@@ -7,8 +7,9 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261223d';
+    var ASSET_VERSION = '20261223e';
     var lastFocusedElement = null;
+    var activeCertNav = null;
 
     var FEATURED_KPI_MAP = {
         es: {
@@ -284,11 +285,30 @@
     }
 
     // 4. PDF Modal Controller (shared by Certificates, CV Preview & Project Manuals)
-    function openPdfModal(pdfUrl, title, text, triggerEl) {
+    function updateCertModalNavUI() {
+        var navEl = document.getElementById('cert-modal-nav');
+        var posEl = document.getElementById('cert-modal-pos');
+        if (!navEl) return;
+        if (activeCertNav && activeCertNav.list && activeCertNav.list.length > 1) {
+            navEl.style.display = 'inline-flex';
+            if (posEl) posEl.textContent = (activeCertNav.idx + 1) + ' / ' + activeCertNav.list.length;
+        } else {
+            navEl.style.display = 'none';
+        }
+    }
+
+    function openPdfModal(pdfUrl, title, text, triggerEl, certList, certIdx, skipOpenAnim) {
         var modal = document.getElementById('cert-modal');
         var titleElem = document.getElementById('cert-modal-title');
         var contentElem = document.getElementById('cert-modal-content');
         if (!modal || !titleElem || !contentElem) return;
+
+        if (certList && certList.length > 1 && typeof certIdx === 'number' && certIdx >= 0) {
+            activeCertNav = { list: certList, idx: certIdx, text: text };
+        } else {
+            activeCertNav = null;
+        }
+        updateCertModalNavUI();
 
         var safeTitle = escapeHtml(title);
         var safeUrl = escapeHtml(encodeURI(pdfUrl));
@@ -319,7 +339,7 @@
                         '</div>' +
                     '</div>' +
                 '</div>' +
-                '<iframe class="cert-pdf-iframe is-loading" src="' + safeUrl + '#toolbar=0&navpanes=0" title="' + safeTitle + '" loading="lazy"></iframe>' +
+                '<iframe class="cert-pdf-iframe is-loading" src="' + safeUrl + '#toolbar=0&navpanes=0" title="' + safeTitle + '"></iframe>' +
             '</div>' +
             '<div class="cert-modal-actions">' +
                 '<a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">' +
@@ -332,12 +352,27 @@
                 '</a>' +
             '</div>';
 
-        lastFocusedElement = document.activeElement;
-        modal.style.display = 'block';
-        document.body.style.overflow = 'hidden';
-        if (window.PORTFOLIO_ANIMATE) window.PORTFOLIO_ANIMATE.openModal(modal, triggerEl);
-        var closeBtn = document.getElementById('cert-modal-close');
-        if (closeBtn) closeBtn.focus();
+        if (!skipOpenAnim) {
+            lastFocusedElement = document.activeElement;
+            modal.style.display = 'block';
+            document.body.style.overflow = 'hidden';
+            if (window.PORTFOLIO_ANIMATE) window.PORTFOLIO_ANIMATE.openModal(modal, triggerEl);
+            var closeBtn = document.getElementById('cert-modal-close');
+            if (closeBtn) closeBtn.focus();
+        } else {
+            var skel = contentElem.querySelector('.pdf-skeleton');
+            var iframe = contentElem.querySelector('.cert-pdf-iframe');
+            var reveal = function () {
+                if (iframe) iframe.classList.remove('is-loading');
+                if (skel) skel.classList.add('is-hidden');
+            };
+            if (iframe) {
+                var t = setTimeout(reveal, 700);
+                var done = function () { clearTimeout(t); reveal(); };
+                iframe.addEventListener('load', done, { once: true });
+                iframe.addEventListener('error', done, { once: true });
+            }
+        }
     }
 
     function closePdfModal() {
@@ -693,6 +728,17 @@
             var prevId = navList.length > 1 ? navList[(curPos - 1 + navList.length) % navList.length] : null;
             var nextId = navList.length > 1 ? navList[(curPos + 1) % navList.length] : null;
 
+            var headerNav = document.getElementById('project-modal-nav');
+            var headerPos = document.getElementById('project-modal-pos');
+            var headerPrev = document.getElementById('project-modal-prev');
+            var headerNext = document.getElementById('project-modal-next');
+            if (headerNav) {
+                headerNav.style.display = navList.length > 1 ? 'inline-flex' : 'none';
+                if (headerPos) headerPos.textContent = (curPos + 1) + ' / ' + navList.length;
+                if (headerPrev) headerPrev.setAttribute('data-nav-project-id', String(prevId));
+                if (headerNext) headerNext.setAttribute('data-nav-project-id', String(nextId));
+            }
+
             var actions = [];
             if (project.demoUrl) {
                 actions.push(
@@ -796,14 +842,6 @@
                     '</div>';
             }
 
-            var modalNavHtml = (navList.length > 1)
-                ? '<div class="modal-project-nav">' +
-                    '<button type="button" class="modal-nav-btn" data-nav-project-id="' + prevId + '" data-nav-dir="-1">' + text.prevProject + '</button>' +
-                    '<span class="modal-nav-pos">' + (curPos + 1) + ' / ' + navList.length + '</span>' +
-                    '<button type="button" class="modal-nav-btn" data-nav-project-id="' + nextId + '" data-nav-dir="1">' + text.nextProject + '</button>' +
-                  '</div>'
-                : '';
-
             function populateModalDOM() {
                 modalTitle.textContent = project.title;
                 modalContent.innerHTML =
@@ -812,8 +850,7 @@
                     (overviewHtml || ('<p class="modal-desc">' + escapeHtml(project.details || project.description) + '</p>')) +
                     caseStudyHtml +
                     galleryHtml +
-                    '<div class="project-modal-actions">' + actions.join('') + '</div>' +
-                    modalNavHtml;
+                    '<div class="project-modal-actions">' + actions.join('') + '</div>';
 
                 if (galleryItems.length > 1) {
                     var activeGalleryIdx = 0;
@@ -986,7 +1023,11 @@
             var navProjTrigger = e.target.closest('[data-nav-project-id]');
             if (navProjTrigger) {
                 var navId = parseInt(navProjTrigger.getAttribute('data-nav-project-id'), 10);
-                var navDir = parseInt(navProjTrigger.getAttribute('data-nav-dir') || '1', 10);
+                var navDir = navProjTrigger.id === 'project-modal-prev'
+                    ? -1
+                    : parseInt(navProjTrigger.getAttribute('data-nav-dir') || '1', 10);
+                var pDlg = document.querySelector('#project-modal .modal-dialog');
+                if (pDlg) pDlg.scrollTop = 0;
                 openProjectModal(navId, false, null, navDir);
                 return;
             }
@@ -1002,12 +1043,17 @@
                     if (advPanel) advPanel.open = true;
                     applyFilterButtonsUI(false);
                     filterProjects(false);
-                    var projSection = document.getElementById('proyectos');
-                    if (projSection) {
+                    window.requestAnimationFrame(function () {
+                        if (window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.syncFilterIndicators === 'function') {
+                            window.PORTFOLIO_ANIMATE.syncFilterIndicators(true);
+                        }
+                    });
+                    var catalogSection = document.getElementById('projects-catalog') || document.getElementById('proyectos');
+                    if (catalogSection) {
                         if (window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.scrollTo === 'function') {
-                            window.PORTFOLIO_ANIMATE.scrollTo(projSection);
+                            window.PORTFOLIO_ANIMATE.scrollTo(catalogSection);
                         } else {
-                            projSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            catalogSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }
                     }
                 }
@@ -1170,7 +1216,12 @@
                     if (window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.pulseCardTrigger === 'function') {
                         window.PORTFOLIO_ANIMATE.pulseCardTrigger(card);
                     }
-                    openPdfModal(card.getAttribute('href'), card.getAttribute('data-cert-title') || card.getAttribute('href'), text, card);
+                    var featCards = Array.prototype.slice.call(featuredHost.querySelectorAll('.featured-cert-card'));
+                    var list = featCards.map(function (c) {
+                        return { url: c.getAttribute('href'), title: c.getAttribute('data-cert-title') || c.getAttribute('href') };
+                    });
+                    var idx = featCards.indexOf(card);
+                    openPdfModal(card.getAttribute('href'), card.getAttribute('data-cert-title') || card.getAttribute('href'), text, card, list, idx);
                 }
             });
         }
@@ -1259,9 +1310,17 @@
                 if (window.PORTFOLIO_ANIMATE && typeof window.PORTFOLIO_ANIMATE.pulseCardTrigger === 'function') {
                     window.PORTFOLIO_ANIMATE.pulseCardTrigger(card);
                 }
+                var allVisible = Array.prototype.filter.call(
+                    container.querySelectorAll('.cert-download-card'),
+                    function (c) { return c.style.display !== 'none'; }
+                );
+                var certList = allVisible.map(function (c) {
+                    return { url: c.getAttribute('href'), title: c.getAttribute('data-cert-title') || c.getAttribute('href') };
+                });
+                var certIdx = allVisible.indexOf(card);
                 var pdfUrl = card.getAttribute('href');
                 var certTitle = card.getAttribute('data-cert-title') || pdfUrl;
-                openPdfModal(pdfUrl, certTitle, text, card);
+                openPdfModal(pdfUrl, certTitle, text, card, certList, certIdx);
             }
         });
 
@@ -1313,6 +1372,18 @@
             });
         }
 
+        function stepCertModal(delta) {
+            if (!activeCertNav || !activeCertNav.list || activeCertNav.list.length < 2) return;
+            var nextIdx = (activeCertNav.idx + delta + activeCertNav.list.length) % activeCertNav.list.length;
+            var item = activeCertNav.list[nextIdx];
+            openPdfModal(item.url, item.title, activeCertNav.text || text, null, activeCertNav.list, nextIdx, true);
+        }
+
+        var certPrevBtn = document.getElementById('cert-modal-prev');
+        var certNextBtn = document.getElementById('cert-modal-next');
+        if (certPrevBtn) certPrevBtn.addEventListener('click', function () { stepCertModal(-1); });
+        if (certNextBtn) certNextBtn.addEventListener('click', function () { stepCertModal(1); });
+
         if (certModalClose) certModalClose.addEventListener('click', closePdfModal);
         if (certModal) {
             certModal.addEventListener('click', function (e) {
@@ -1320,7 +1391,14 @@
             });
         }
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape') closePdfModal();
+            if (e.key === 'Escape') {
+                closePdfModal();
+                return;
+            }
+            if (certModal && certModal.style.display === 'block' && activeCertNav) {
+                if (e.key === 'ArrowLeft') { e.preventDefault(); stepCertModal(-1); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); stepCertModal(1); }
+            }
         });
     }
 

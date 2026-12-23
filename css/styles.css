@@ -2033,16 +2033,6 @@ mark.search-mark {
 }
 
 /* Modals */
-#main-content {
-    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), filter 0.34s ease;
-    transform-origin: center top;
-}
-
-body.modal-open-depth #main-content {
-    transform: scale(0.993);
-    filter: brightness(0.96);
-}
-
 .modal {
     display: none;
     position: fixed;
@@ -2052,14 +2042,8 @@ body.modal-open-depth #main-content {
     width: 100%;
     height: 100%;
     background: rgba(15, 23, 42, 0.58);
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
-    transition: backdrop-filter 0.26s ease, -webkit-backdrop-filter 0.26s ease;
-}
-
-.modal.is-open {
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
 }
 
 .modal-dialog {
@@ -2075,12 +2059,63 @@ body.modal-open-depth #main-content {
 }
 
 .modal-header {
-    padding: 1.35rem 1.6rem;
+    padding: 1.15rem 1.5rem;
     border-bottom: 1px solid var(--border-subtle);
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bg-surface);
+}
+
+.modal-header-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+}
+
+.modal-header-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--bg-band);
+    border: 1px solid var(--border-default);
+    border-radius: 4px;
+    padding: 0.18rem 0.25rem;
+}
+
+.modal-header-nav-btn {
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    border: none;
+    border-radius: 3px;
+    width: 28px;
+    height: 26px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.modal-header-nav-btn:hover {
+    background: var(--bg-surface-raised);
+    color: var(--text-primary);
+}
+
+.modal-header-nav .modal-nav-pos {
+    padding: 0 0.25rem;
+    min-width: 3.1rem;
+    text-align: center;
 }
 
 .modal-title {
@@ -2887,10 +2922,6 @@ html.lenis body {
     }
     .back-to-top-ring {
         display: none;
-    }
-    body.modal-open-depth #main-content {
-        transform: none;
-        filter: none;
     }
     .pdf-skeleton {
         display: none !important;

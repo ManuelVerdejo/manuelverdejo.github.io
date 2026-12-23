@@ -58,14 +58,14 @@
     <noscript><style>#skeleton-loader{display:none!important}</style></noscript>
 
     <!-- Styles & Deferred Scripts -->
-    <link rel="stylesheet" href="css/styles.css?v=20261223d">
-    <script src="js/data/projects.js?v=20261223d" defer></script>
-    <script src="js/data/certificates.js?v=20261223d" defer></script>
-    <script src="js/app.js?v=20261223d" defer></script>
+    <link rel="stylesheet" href="css/styles.css?v=20261223e">
+    <script src="js/data/projects.js?v=20261223e" defer></script>
+    <script src="js/data/certificates.js?v=20261223e" defer></script>
+    <script src="js/app.js?v=20261223e" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
-    <script src="js/animations.js?v=20261223d" defer></script>
+    <script src="js/animations.js?v=20261223e" defer></script>
 </head>
 <body>
     <!-- Skeleton Loading Screen -->
@@ -341,7 +341,7 @@
                     <div class="featured-grid" id="featured-grid"></div>
                 </div>
 
-                <div class="toolbar">
+                <div class="toolbar" id="projects-catalog">
                     <div class="filter-dimension-row">
                         <div class="filter-group" id="domain-filters">
                             <button type="button" class="filter-btn active" data-filter-domain="all">Todos</button>
@@ -557,7 +557,14 @@
         <div class="modal-dialog">
             <div class="modal-header">
                 <h3 class="modal-title" id="modal-title">Detalles del Proyecto</h3>
-                <button type="button" class="modal-close-btn" id="modal-close" aria-label="Cerrar modal">&times;</button>
+                <div class="modal-header-controls">
+                    <div class="modal-header-nav" id="project-modal-nav" style="display:none;">
+                        <button type="button" class="modal-header-nav-btn" id="project-modal-prev" aria-label="Proyecto anterior">&#8592;</button>
+                        <span class="modal-nav-pos" id="project-modal-pos"></span>
+                        <button type="button" class="modal-header-nav-btn" id="project-modal-next" aria-label="Siguiente proyecto">&#8594;</button>
+                    </div>
+                    <button type="button" class="modal-close-btn" id="modal-close" aria-label="Cerrar modal">&times;</button>
+                </div>
             </div>
             <div class="modal-body" id="modal-content"></div>
         </div>
@@ -567,11 +574,18 @@
     <div id="cert-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
         <div class="modal-dialog modal-dialog-large">
             <div class="modal-header">
-                <div style="display:flex;align-items:center;gap:0.65rem;">
+                <div style="display:flex;align-items:center;gap:0.65rem;min-width:0;">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent-primary);flex-shrink:0;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
                     <h3 class="modal-title" id="cert-modal-title" style="font-size:1.15rem;">Visor de Documento PDF</h3>
                 </div>
-                <button type="button" class="modal-close-btn" id="cert-modal-close" aria-label="Cerrar visor">&times;</button>
+                <div class="modal-header-controls">
+                    <div class="modal-header-nav" id="cert-modal-nav" style="display:none;">
+                        <button type="button" class="modal-header-nav-btn" id="cert-modal-prev" aria-label="Certificado anterior">&#8592;</button>
+                        <span class="modal-nav-pos" id="cert-modal-pos"></span>
+                        <button type="button" class="modal-header-nav-btn" id="cert-modal-next" aria-label="Siguiente certificado">&#8594;</button>
+                    </div>
+                    <button type="button" class="modal-close-btn" id="cert-modal-close" aria-label="Cerrar visor">&times;</button>
+                </div>
             </div>
             <div class="modal-body cert-modal-body" id="cert-modal-content"></div>
         </div>
