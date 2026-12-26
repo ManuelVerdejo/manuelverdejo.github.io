@@ -21,9 +21,9 @@
                 overview: {
                     what: 'Herramienta de análisis exploratorio en cliente pensada para revisar tablas rápido sin abrir Python ni subir datos a la nube.',
                     how: 'Al cargar el archivo (o el conjunto de ejemplo incluido), varios Web Workers calculan estadísticas descriptivas, imputan nulos, detectan atípicos, ejecutan ANOVA o Chi-cuadrado, prueban regresiones o clustering y exportan el código Python equivalente o un PDF.',
-                    stack: 'JavaScript (ES6+), PapaParse, Web Workers, Arquero, Vega-Lite, Plotly y jsPDF.'
+                    stack: 'JavaScript (ES6+), PapaParse, Web Workers, Arquero, Vega-Lite, Plotly, jsPDF y HTML/CSS.'
                 },
-                technologies: ['JavaScript (ES6+)', 'Vega-Lite', 'Arquero', 'Plotly', 'Web Workers'],
+                technologies: ['JavaScript (ES6+)', 'Vega-Lite', 'Plotly', 'Arquero', 'PapaParse', 'Web Workers', 'jsPDF'],
                 domain: 'predictive',
                 category: 'Analítica de Datos y AutoML',
                 details: 'Aplicación web client-side para analizar CSV y Excel en el navegador con Web Workers, Arquero, Vega-Lite, Plotly y exportación a Python o PDF.',
@@ -43,9 +43,9 @@
                 overview: {
                     what: 'Estudio práctico de regresión sobre distritos censales de California para ver hasta dónde llegan modelos lineales frente a métodos de gradiente y máquinas de soporte vectorial.',
                     how: 'La partición entre entrenamiento y test se hace antes de estandarizar variables (con modo --synthetic si no hay acceso externo). Se validan ocho modelos con K-Fold y se examina la distribución de residuos y la censura superior del conjunto.',
-                    stack: 'Python, Scikit-learn (Pipeline, Ridge, Lasso, Random Forest, GBR, SVR), XGBoost, LightGBM y Matplotlib.'
+                    stack: 'Python, Pandas, NumPy, Scikit-learn, XGBoost, LightGBM, Matplotlib, Seaborn y pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'Scikit-learn', 'XGBoost', 'LightGBM', 'Random Forest'],
+                technologies: ['Python', 'Scikit-learn', 'XGBoost', 'LightGBM', 'Pandas', 'Matplotlib', 'Seaborn', 'pytest'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
                 details: 'Comparativa de ocho modelos de regresión sobre California Housing (y modo --synthetic offline) con Scikit-learn, XGBoost y LightGBM.',
@@ -65,9 +65,9 @@
                 overview: {
                     what: 'Proyecto de series temporales sobre ventas diarias entre 2022 y 2024 diseñado para capturar estacionalidad semanal, festivos, tendencia e inversión comercial.',
                     how: 'Fija los umbrales de atípicos con los datos de entrenamiento, construye rezagos, medias móviles y variables cíclicas de calendario, analiza autocorrelación en Statsmodels y alimenta de manera recursiva las predicciones de XGBoost para explicar luego la importancia de variables con SHAP.',
-                    stack: 'Python, Prophet, XGBoost, Statsmodels y SHAP.'
+                    stack: 'Python, Prophet, XGBoost, Statsmodels, SHAP, Scikit-learn, Pandas, Matplotlib, Seaborn y pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'XGBoost', 'Prophet', 'SHAP', 'Statsmodels'],
+                technologies: ['Python', 'Prophet', 'XGBoost', 'Statsmodels', 'SHAP', 'Scikit-learn', 'Pandas', 'pytest'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
                 details: 'Modelo de demanda sobre serie diaria (2022-2024) con Prophet, XGBoost recursivo, ACF/PACF en Statsmodels y gráficos SHAP.',
@@ -90,9 +90,9 @@
                 overview: {
                     what: 'Modelo de riesgo bancario orientado a decidir aprobaciones de préstamos midiendo probabilidad de impago, pérdida esperada y estabilidad entre grupos.',
                     how: 'Divide los datos en 60/20/20, agrupa tramos con Weight of Evidence (WOE), compara scorecard logístico contra árboles potenciados y ensambles, calibra con ajuste Platt en validación y genera tanto explicaciones SHAP/LIME como un panel interactivo en HTML.',
-                    stack: 'Python, Scikit-learn, XGBoost, LightGBM, SHAP, LIME y HTML/JavaScript.'
+                    stack: 'Python, Pandas, Scikit-learn, XGBoost, LightGBM, SHAP, LIME, Plotly, HTML/JavaScript y pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'XAI', 'XGBoost', 'Logistic Regression', 'LightGBM', 'SHAP', 'LIME'],
+                technologies: ['Python', 'Scikit-learn', 'XGBoost', 'LightGBM', 'SHAP', 'LIME', 'JavaScript', 'Plotly', 'pytest'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
                 details: 'Scorecard WOE/IV comparado con XGBoost y LightGBM sobre 10.000 solicitudes en partición 60/20/20, calibración Platt, Monte Carlo y dashboard HTML.',
@@ -112,9 +112,9 @@
                 overview: {
                     what: 'Programa de recomendación que ordena títulos aún no vistos buscando equilibrio entre acierto histórico y variedad de géneros.',
                     how: 'Combina descomposición en valores singulares (TruncatedSVD) sobre valoraciones con vectores TF-IDF de géneros y sinopsis. Ajusta el peso de mezcla en validación cruzada, reordena el listado para evitar repetición y evalúa con RMSE, Precision@10, Recall@10 y nDCG@10.',
-                    stack: 'Python, Scikit-learn (TruncatedSVD, TfidfVectorizer, similitud coseno), NumPy y Pandas.'
+                    stack: 'Python, Scikit-learn (TruncatedSVD, TfidfVectorizer), SciPy, Pandas, NumPy y pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'NLP', 'Scikit-learn', 'TruncatedSVD', 'TF-IDF', 'nDCG@10'],
+                technologies: ['Python', 'Scikit-learn', 'SciPy', 'Pandas', 'NumPy', 'NLP', 'pytest'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
                 details: 'Recomendador híbrido en Scikit-learn (TruncatedSVD, item-KNN coseno y TF-IDF) con ajuste en CV, diversidad y métrica nDCG@10.',
@@ -134,9 +134,9 @@
                 overview: {
                     what: 'Herramienta en Python para clasificar opiniones positivas y negativas sobre texto libre, con un modo sintético de pruebas para ejecutarse sin descargas externas.',
                     how: 'Normaliza texto UTF-8, añade etiquetas _NEG entre partículas negativas y signos de puntuación, calcula orientación semántica por palabras exactas y entrena un pipeline de TF-IDF junto a SVC y Naive Bayes multinomial.',
-                    stack: 'Python, Scikit-learn (TfidfVectorizer, LinearSVC, MultinomialNB, VotingClassifier) y NLTK.'
+                    stack: 'Python, Scikit-learn (TfidfVectorizer, LinearSVC, MultinomialNB, VotingClassifier), NLTK y pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'NLP', 'Scikit-learn', 'NLTK', 'SVC', 'MultinomialNB'],
+                technologies: ['Python', 'Scikit-learn', 'NLTK', 'NLP', 'Machine Learning', 'pytest'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
                 details: 'Clasificador de sentimiento en reseñas con alcance de negación por puntuación, TF-IDF y votación suave SVC + MultinomialNB.',
@@ -159,9 +159,9 @@
                 overview: {
                     what: 'Trabajo de sistemas dinámicos donde una red neuronal aprende a reconstruir atractores caóticos sin que las trayectorias diverjan a corto plazo.',
                     how: 'Integra numéricamente los sistemas de Lorenz y Rössler, escala el conjunto usando solo estadísticas de entrenamiento, reduce la dimensión con un autoencoder y entrena en JAX/Diffrax una ecuación diferencial ordinaria en el espacio latente, midiendo error temporal, espectros de potencia y cortes de Poincaré.',
-                    stack: 'Python, JAX, Diffrax, Equinox, TensorFlow/Keras, Matplotlib y Plotly.'
+                    stack: 'Python, JAX, Diffrax, Equinox, Optax, TensorFlow/Keras, SciPy, Matplotlib, Seaborn, Plotly y pytest.'
                 },
-                technologies: ['Python', 'Deep Learning', 'JAX', 'Neural ODEs', 'Diffrax', 'Equinox'],
+                technologies: ['Python', 'JAX', 'Diffrax', 'Equinox', 'Optax', 'TensorFlow', 'Deep Learning', 'Plotly', 'pytest'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
                 details: 'Autoencoder (Keras) combinado con Neural ODE (JAX, Diffrax, Equinox) para atractores de Lorenz y Rössler con exponentes de Lyapunov y gráficos 3D.',
@@ -184,9 +184,9 @@
                 overview: {
                     what: 'Experimento de aprendizaje no supervisado para extraer representaciones compactas, separar grupos y señalar observaciones anómalas sin depender de etiquetas previas.',
                     how: 'Entrena en PyTorch un autoencoder contrastivo de doble vista sobre CUDA o CPU, reduce dimensionalidad con UMAP, t-SNE o PCA, estima número de grupos mediante eigengap espectral o HDBSCAN y detecta valores raros con Isolation Forest y LOF.',
-                    stack: 'Python, PyTorch, Scikit-learn, UMAP-learn y HDBSCAN.'
+                    stack: 'Python, PyTorch, Scikit-learn, SciPy, UMAP-learn, HDBSCAN, Plotly y pytest.'
                 },
-                technologies: ['Python', 'Deep Learning', 'GPU', 'Autoencoders', 'UMAP', 'HDBSCAN'],
+                technologies: ['Python', 'PyTorch', 'Deep Learning', 'UMAP', 'HDBSCAN', 'Scikit-learn', 'Plotly', 'pytest'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
                 details: 'Autoencoder contrastivo en PyTorch (con opción --no-dl en CPU), proyección UMAP, agrupación HDBSCAN y detección de anomalías.',
@@ -206,9 +206,9 @@
                 overview: {
                     what: 'Código orientado a medir el efecto real de una intervención o política separándolo de correlaciones inducidas por confusores observados.',
                     how: 'Aplica cross-fitting fuera de muestra con modelos de ML auxiliares para predecir tratamiento y resultado desde las covariables, ortogonaliza los residuos bajo esquemas PLR, PLIV e IRM y valida el sesgo con simulaciones Monte Carlo.',
-                    stack: 'Python, DoubleML, EconML (CausalForestDML, LinearDML) y Scikit-learn.'
+                    stack: 'Python, DoubleML, EconML (CausalForestDML, LinearDML), Scikit-learn, XGBoost, LightGBM, Matplotlib, Seaborn y pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'Causal Inference', 'DoubleML', 'EconML', 'Scikit-learn'],
+                technologies: ['Python', 'DoubleML', 'EconML', 'Causal Inference', 'Scikit-learn', 'XGBoost', 'LightGBM', 'pytest'],
                 domain: 'causal-xai',
                 category: 'Inferencia Causal y XAI',
                 details: 'Estimación causal con DoubleML (PLR, PLIV, IRM), efectos heterogéneos CATE en EconML y validación Monte Carlo.',
@@ -231,9 +231,9 @@
                 overview: {
                     what: 'Proyecto de auditoría sobre modelos médicos de riesgo que revisa precisión predictiva, estabilidad de las explicaciones locales y diferencias entre grupos demográficos.',
                     how: 'Imputa y escala variables clínicas (incluido el hiato aniónico) tras dividir train, validación y test. Ajusta TabNet o Random Forest, mide fidelidad empírica de SHAP y LIME, calcula contrafactuales factibles con DiCE y exporta un informe en PDF y un panel web.',
-                    stack: 'Python, TabNet, Scikit-learn, SHAP, LIME, DiCE, ReportLab y HTML/JS.'
+                    stack: 'Python, PyTorch, TabNet, Scikit-learn, SHAP, LIME, DiCE, ReportLab, React, Plotly y pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'XAI', 'SHAP', 'LIME', 'DiCE', 'TabNet', 'React', 'ReportLab'],
+                technologies: ['Python', 'PyTorch', 'TabNet', 'SHAP', 'LIME', 'DiCE', 'XAI', 'ReportLab', 'React', 'Plotly', 'pytest'],
                 domain: 'causal-xai',
                 category: 'Inferencia Causal y XAI',
                 details: 'Auditoría de riesgo clínico sobre esquema MIMIC-IV con TabNet/RF, SHAP, LIME, DiCE, métricas de equidad, dashboard HTML y PDF.',
@@ -256,9 +256,9 @@
                 overview: {
                     what: 'Proyecto de ingeniería de modelos en R que automatiza todo el ciclo desde la validación tabular hasta el registro en MLflow y servicio en web.',
                     how: 'El grafo DAG en targets genera rezagos e interacciones, aplica reglas de calidad con pointblank, entrena varios regresores en tidymodels, extrae importancia DALEX, detecta cambios de distribución con pruebas Kolmogorov-Smirnov y sirve predicciones vía Plumber y Shiny.',
-                    stack: 'R, renv, targets, tidymodels, pointblank, DALEX, MLflow, Plumber, Shiny y testthat.'
+                    stack: 'R, renv, targets, tidymodels, pointblank, DALEX, MLflow, Plumber, Shiny, Plotly, Quarto y testthat.'
                 },
-                technologies: ['R', 'MLOps', 'targets', 'tidymodels', 'Shiny', 'Plumber', 'MLflow', 'DALEX'],
+                technologies: ['R', 'targets', 'tidymodels', 'Shiny', 'Plumber', 'MLflow', 'pointblank', 'Quarto', 'testthat'],
                 domain: 'causal-xai',
                 category: 'Inferencia Causal y XAI',
                 details: 'Pipeline en R con targets, pointblank, tidymodels, DALEX, monitoreo de drift KS, MLflow, Shiny y API REST en Plumber.',
@@ -279,9 +279,9 @@
                 overview: {
                     what: 'Comparativa de aprendizaje no supervisado para analizar formas no convexas (como lunas, anillos o espirales) donde K-Means falla.',
                     how: 'Proyecta los datos en 2D/3D, ejecuta varios algoritmos de agrupación, alinea etiquetas mediante el algoritmo húngaro para calcular matrices de confusión cuando existe referencia, mide estabilidad por remuestreo y genera vistas interactivas en Plotly.',
-                    stack: 'Python, Scikit-learn, SciPy, UMAP-learn, HDBSCAN, Plotly y Matplotlib.'
+                    stack: 'Python, Pandas, Scikit-learn, SciPy, UMAP-learn, HDBSCAN, Plotly, Matplotlib, Seaborn y pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'UMAP', 'PCA', 'HDBSCAN', 'Spectral Clustering', 'Plotly'],
+                technologies: ['Python', 'Scikit-learn', 'UMAP', 'HDBSCAN', 'SciPy', 'Plotly', 'Matplotlib', 'pytest'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
                 details: 'Reducción dimensional UMAP/t-SNE/PCA y clustering HDBSCAN, DBSCAN y Spectral con alineación húngara y gráficos 3D en Plotly.',
@@ -302,9 +302,9 @@
                 overview: {
                     what: 'Entorno discreto de vida artificial donde distintas especies buscan alimento, esquivan agua o montañas, transmiten mutaciones genéticas y responden a ciclos climáticos.',
                     how: 'En cada paso actualiza biomasa, estaciones y contagios sobre un mapa cacheado; los agentes navegan usando A* con heurística octil ponderada por coste del terreno y caché espacial, pudiendo ejecutarse en ventana gráfica o por consola para series largas.',
-                    stack: 'Python, Pygame y algoritmos propios de agentes, genética y pathfinding A*.'
+                    stack: 'Python, Pygame, algoritmos propios de agentes, genética, pathfinding A* y pytest.'
                 },
-                technologies: ['Python', 'Pygame', 'Simulation', 'A* Pathfinding', 'Genetic Algorithms'],
+                technologies: ['Python', 'Pygame', 'Simulation', 'A* Pathfinding', 'Genetic Algorithms', 'pytest'],
                 domain: 'simulation',
                 category: 'Simulación y Modelado Artificial',
                 details: 'Simulación 2D en rejilla 200x200 con Pygame y CLI --headless, búsqueda A* por terreno y evolución genética.',
@@ -325,9 +325,9 @@
                 overview: {
                     what: 'Modelo espacial de macrohistoria en NumPy donde varias civilizaciones compiten por territorio mientras cambian el clima, la población y las relaciones diplomáticas.',
                     how: 'Genera mapas de biomas y relieve vectorizados en NumPy, simula eras geológicas y climáticas, propaga población y conflictos entre celdas adyacentes, actualiza redes de alianzas con NetworkX y guarda 11 gráficos resumen en disco.',
-                    stack: 'Python, NumPy, SciPy, Matplotlib y NetworkX.'
+                    stack: 'Python, NumPy, SciPy, Pandas, NetworkX, Matplotlib y pytest.'
                 },
-                technologies: ['Python', 'Simulation', 'NumPy', 'SciPy', 'Matplotlib', 'Procedural Generation'],
+                technologies: ['Python', 'NumPy', 'SciPy', 'Pandas', 'NetworkX', 'Matplotlib', 'Simulation', 'pytest'],
                 domain: 'simulation',
                 category: 'Simulación y Modelado Artificial',
                 details: 'Simulación en cuadrícula con clima, eventos geológicos, migraciones, redes diplomáticas y 11 gráficos de evolución.',
@@ -350,9 +350,9 @@
                 overview: {
                     what: 'Análisis exploratorio y de regresión sobre 50.000 operaciones simuladas de venta BMW, donde los predictores se generaron de forma casi independiente y un R² cercano a 0 confirma que el pipeline no memoriza ruido.',
                     how: 'Detecta atípicos por IQR, desglosa volumen por año, región y motorización, calcula curvas de depreciación y elasticidad, agrupa segmentos mediante PCA + K-Means, ajusta regresores con OneHotEncoder y genera 14 gráficos junto a un informe HTML.',
-                    stack: 'Python, Pandas, NumPy, Scikit-learn, Matplotlib y HTML/CSS.'
+                    stack: 'Python, Pandas, NumPy, SciPy, Scikit-learn, Matplotlib, Seaborn, Plotly, HTML/CSS y pytest.'
                 },
-                technologies: ['Python', 'Scikit-learn', 'PCA', 'Clustering', 'Regression'],
+                technologies: ['Python', 'Pandas', 'Scikit-learn', 'SciPy', 'Matplotlib', 'Seaborn', 'Plotly', 'pytest'],
                 domain: 'statistics',
                 category: 'Análisis Estadístico y Multivariante',
                 details: 'Estudio estadístico sobre 50.000 ventas BMW (2010-2024) con PCA, K-Means, depreciación, 14 gráficos e informe HTML.',
@@ -467,9 +467,9 @@
                 overview: {
                     what: 'Informe en Power BI Desktop pensado para filtrar históricamente el rendimiento de selecciones nacionales en torneos oficiales y amistosos.',
                     how: 'Relaciona el histórico de partidos internacionales con medidas personalizadas en DAX para victorias con y sin amistosos, promedio de goles a favor o en contra y balance como local o visitante a lo largo de 19 pestañas.',
-                    stack: 'Power BI Desktop y DAX.'
+                    stack: 'Power BI Desktop, DAX y Power Query.'
                 },
-                technologies: ['Power BI', 'BI', 'DAX'],
+                technologies: ['Power BI', 'DAX', 'Power Query', 'BI'],
                 domain: 'bi',
                 category: 'Business Intelligence',
                 details: 'Archivo Power BI (.pbix) de 19 páginas y 45 visuales con medidas DAX sobre partidos de selecciones nacionales.',
@@ -489,9 +489,9 @@
                 overview: {
                     what: 'Cuadro de mando en Power BI centrado en explorar catálogos de libros por tamaño, temática y puntuaciones.',
                     how: 'Organiza el modelo tabular con filtros cruzados por extensión y categoría y construye seis hojas con dispersión, promedios por año y resúmenes mediante agregaciones nativas de Power BI.',
-                    stack: 'Power BI Desktop.'
+                    stack: 'Power BI Desktop, DAX y Power Query.'
                 },
-                technologies: ['Power BI', 'BI', 'Data Visualization'],
+                technologies: ['Power BI', 'DAX', 'Power Query', 'Data Visualization'],
                 domain: 'bi',
                 category: 'Business Intelligence',
                 details: 'Archivo Power BI (.pbix) de 6 páginas y 15 visuales con filtros cruzados sobre catálogos editoriales.',
@@ -514,7 +514,7 @@
                     how: 'Ajusta regresión OLS (ANOVA, VIF, Shapiro-Wilk, Breusch-Pagan, Cook), traza suavizado local tricúbico LOESS, valida KMO y Bartlett antes de lanzar Bootstrap sobre cargas PCA y elige el mejor k entre cinco enlaces jerárquicos, PAM y K-Means.',
                     stack: 'R (car, lmtest, psych, FactoMineR, boot, cluster, factoextra, ggplot2 y Plotly).'
                 },
-                technologies: ['R', 'Statistics', 'LOESS', 'Bootstrap', 'PCA', 'Clustering', 'Plotly'],
+                technologies: ['R', 'FactoMineR', 'factoextra', 'ggplot2', 'Plotly', 'Statistics', 'LOESS', 'PCA', 'Clustering'],
                 domain: 'statistics',
                 category: 'Análisis Estadístico y Multivariante',
                 details: 'Script en R con diagnósticos OLS, curvas LOESS, Bootstrap PCA, 5 dendrogramas, PAM/K-Means y gráficos 3D.',
@@ -537,7 +537,7 @@
                     how: 'Depura observaciones (o carga una muestra sintética), ejecuta selección bidireccional con stepAIC y control VIF, obtiene intervalos al 95% mediante 1.000 réplicas Bootstrap, dibuja LOESS en ggplot2 y rota factores con Varimax, Quartimax y Equamax.',
                     stack: 'R (MASS, boot, GPArotation, psych, FactoMineR, factoextra, ggplot2 y Plotly).'
                 },
-                technologies: ['R', 'Statistics', 'LOESS', 'Bootstrap', 'PCA'],
+                technologies: ['R', 'FactoMineR', 'ggplot2', 'Plotly', 'Statistics', 'LOESS', 'Bootstrap', 'PCA'],
                 domain: 'statistics',
                 category: 'Análisis Estadístico y Multivariante',
                 details: 'Script en R con stepAIC, VIF, intervalos Bootstrap al 95%, curvas LOESS y rotaciones Varimax/Quartimax/Equamax.',
@@ -557,9 +557,9 @@
                 overview: {
                     what: 'Solucionador de localización de instalaciones que equilibra el coste fijo de apertura de cada almacén frente al coste de transporte hacia los puntos de demanda.',
                     how: 'Plantea variables binarias de apertura y flujos continuos de asignación bajo tres variantes clásicas (sin límite de capacidad, con tope de capacidad y p-Mediana), resuelve hasta optimalidad exacta con el solver MILP CBC y dibuja la red resultante.',
-                    stack: 'Python, Google OR-Tools (pywraplp / CBC), NumPy, NetworkX y Matplotlib.'
+                    stack: 'Python, Google OR-Tools (pywraplp / CBC), NumPy, NetworkX, Matplotlib y pytest.'
                 },
-                technologies: ['Python', 'OR-Tools', 'MILP', 'NetworkX', 'Optimization'],
+                technologies: ['Python', 'OR-Tools', 'MILP', 'NetworkX', 'NumPy', 'Matplotlib', 'pytest'],
                 domain: 'optimization',
                 category: 'Optimización',
                 details: 'Formulación MILP en Python con OR-Tools CBC (Uncapacitated, Capacitated y p-Median) y grafo bipartito en NetworkX.',
@@ -579,9 +579,9 @@
                 overview: {
                     what: 'Programa en Python que organiza rutas de vehículos bajo demanda asegurando que cada recogida se realice antes que su entrega en el mismo vehículo y dentro de horario.',
                     how: 'Genera matrices factibles de tiempos y distancias desde depósito, impone restricciones fuertes en pywrapcp para precedencia, carga acumulada y ventanas temporales, y grafica los circuitos de la flota.',
-                    stack: 'Python, Google OR-Tools (pywrapcp RoutingModel), NumPy y Matplotlib.'
+                    stack: 'Python, Google OR-Tools (pywrapcp RoutingModel), NumPy, Matplotlib y pytest.'
                 },
-                technologies: ['Python', 'OR-Tools', 'Constraint Programming', 'Routing', 'Optimization'],
+                technologies: ['Python', 'OR-Tools', 'Constraint Programming', 'NumPy', 'Matplotlib', 'Optimization', 'pytest'],
                 domain: 'optimization',
                 category: 'Optimización',
                 details: 'Solver de routing CDARP-TW en OR-Tools pywrapcp con precedencia, ventanas horarias, límite de capacidad y mapa de rutas.',
@@ -606,9 +606,9 @@
                 overview: {
                     what: 'Caso práctico de análisis SQL sobre tablas simuladas de clientes, productos, pedidos y líneas de pedido para obtener métricas fiables de facturación y retención.',
                     how: 'Carga los CSV en SQLite y ejecuta cinco bloques SQL: deduplicación por ROW_NUMBER() y normalización de regiones nulas; facturación mensual con LAG() y media móvil 3M; matriz de cohortes M0–M6; deciles/cuartiles RFM con NTILE(4); y 7 tests automáticos previos al informe HTML/SVG.',
-                    stack: 'SQL (SQLite, CTEs y funciones ventana), Python, pytest y SVG/HTML.'
+                    stack: 'SQL (SQLite, CTEs y funciones ventana), Python, Pandas, NumPy, pytest y HTML/SVG.'
                 },
-                technologies: ['SQL', 'SQLite', 'Analytics Engineering', 'Window Functions', 'Cohort Analysis', 'RFM', 'Python'],
+                technologies: ['SQL', 'SQLite', 'Python', 'Pandas', 'Window Functions', 'Cohort Analysis', 'RFM', 'pytest'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
                 details: 'Pipeline SQLite con ROW_NUMBER(), LAG/SUM OVER, cohortes M0-M6, RFM con NTILE(4), 7 tests de calidad y reporte HTML/SVG.',
@@ -635,9 +635,9 @@
                 overview: {
                     what: 'Proyecto de analítica de flotas que combina un detector de sobreconsumo de combustible en Python con una calculadora web para comparar rentabilidad entre dos alternativas de ruta.',
                     how: 'Sobre un split estratificado 70/30 sin filtraciones, un modelo Huber GBR predice el consumo esperado según distancia, peso, pendiente y clima (R² 0,990, MAE 7,1 L). Isolation Forest evalúa los residuos en test para marcar alertas (F1 0,980), mientras la calculadora web desglosa margen neto, coste/km y CO₂ entre Ruta A y Ruta B.',
-                    stack: 'Python, Scikit-learn (GradientBoostingRegressor, IsolationForest), pytest, HTML y JavaScript.'
+                    stack: 'Python, Pandas, NumPy, Scikit-learn (GradientBoostingRegressor, IsolationForest), HTML/JavaScript y pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'Gradient Boosting', 'Isolation Forest', 'JavaScript', 'pytest'],
+                technologies: ['Python', 'Scikit-learn', 'Pandas', 'Machine Learning', 'JavaScript', 'HTML/CSS', 'pytest'],
                 domain: 'predictive',
                 category: 'Modelos Predictivos y ML',
                 details: 'Modelo Huber GBR + Isolation Forest sobre 1.500 trayectos (F1 0,980 en test) unido a una calculadora web de costes por ruta.',
@@ -663,9 +663,9 @@
                 overview: {
                     what: 'Arquitectura moderna de Analytics Engineering que transforma exportaciones crudas de retail y suscripciones en tablas analíticas listas para dirección.',
                     how: 'Declara fuentes en sources.yml y enlaza modelos con ref() (más opción --live-fx a Frankfurter API). Construye vistas staging con deduplicación, enriquecimiento multimoneda en intermediate y 3 marts (mensual, canal y planes Starter/Growth/Scale; mejor canal: Referral 20.4x vs. Paid Search 2.2x) con descarga CSV y modo claro/oscuro.',
-                    stack: 'dbt (Jinja source/ref), DuckDB / SQLite, SQL (CTEs y Window Functions), Python, YAML y pytest.'
+                    stack: 'dbt (Jinja source/ref), DuckDB / SQLite, SQL (CTEs y Window Functions), Python, Pandas, NumPy, YAML y pytest.'
                 },
-                technologies: ['dbt', 'DuckDB', 'SQL', 'Analytics Engineering', 'Python', 'Data Quality'],
+                technologies: ['dbt', 'DuckDB', 'SQL', 'SQLite', 'Python', 'Pandas', 'YAML', 'pytest'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
                 details: 'Capas staging/intermediate/3 marts en dbt Jinja, conversión EUR/USD/GBP, unit economics LTV:CAC, 8 tests DQ y explorador SQL interactivo.',
@@ -692,9 +692,9 @@
                 overview: {
                     what: 'Marco completo de experimentación de producto para decidir con rigor si desplegar, iterar o detener un nuevo flujo de compra en 1 página.',
                     how: 'Comprueba SRM por chi-cuadrado, estima lift de conversión (z-test, bootstrap y Bayes P(B > A)), aplica CUPED con gasto previo 90d sobre RPV (-27.5% varianza), evalúa estabilidad Semana 1 vs 2, vigila guardrails con umbrales prácticos y corrige segmentos con Holm-Bonferroni. Incluye calculadora con 3 escenarios.',
-                    stack: 'Python, SciPy, NumPy, Pandas, pytest, HTML/JavaScript y SVG.'
+                    stack: 'Python, SciPy, Pandas, NumPy, HTML/JavaScript, SVG y pytest.'
                 },
-                technologies: ['Python', 'A/B Testing', 'Statistics', 'SciPy', 'Hypothesis Testing', 'CUPED', 'JavaScript'],
+                technologies: ['Python', 'A/B Testing', 'SciPy', 'Pandas', 'NumPy', 'CUPED', 'JavaScript', 'pytest'],
                 domain: 'statistics',
                 category: 'Estadística y Experimentación',
                 details: 'Análisis A/B end-to-end con SRM, potencia, bootstrap, Bayes, CUPED, trayectoria 14 días (novelty check), Holm-Bonferroni y calculadora interactiva.',
@@ -722,9 +722,9 @@
                 overview: {
                     what: 'Cuadro de mando financiero y comercial para diagnosticar desviaciones vs. presupuesto, erosión de margen por mix/descuento (brecha regional de 11.7 pp) y Pareto ABC.',
                     how: 'Genera esquema en estrella en UTF-8 (Cataluña, Andalucía, Electrónica), libro .xlsx descargable con 6 pestañas automatizadas, reglas de formato condicional y barras de datos, PDF ejecutivo de 1 página, DAX/Power Query M listos para Power BI y visor web con filtros cruzados por año y categoría.',
-                    stack: 'Excel (.xlsx), openpyxl, Power BI, DAX, Power Query (M), Python y PDF.'
+                    stack: 'Excel (.xlsx), openpyxl, Power BI, DAX, Power Query (M), Python, Pandas, PDF y pytest.'
                 },
-                technologies: ['Excel', 'Power BI', 'DAX', 'Power Query', 'openpyxl', 'BI'],
+                technologies: ['Excel', 'Power BI', 'DAX', 'Power Query', 'Python', 'openpyxl', 'Pandas', 'pytest'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
                 details: 'Pack Retail Iberia con .xlsx descargable (SUMIFS/IFERROR, formato condicional y 2 gráficos), 18 medidas DAX, Power Query M y PDF.',
@@ -753,9 +753,9 @@
                 overview: {
                     what: 'Client-side exploratory analysis app designed for fast tabular inspection without opening Python or sending sensitive files over the network.',
                     how: 'After loading a CSV/Excel file (or the one-click sample dataset), background Web Workers compute summaries, impute nulls, flag outliers, run ANOVA or Chi-squared tests, fit basic models, and export matching Python code or PDF summaries.',
-                    stack: 'JavaScript (ES6+), PapaParse, Web Workers, Arquero, Vega-Lite, Plotly, and jsPDF.'
+                    stack: 'JavaScript (ES6+), PapaParse, Web Workers, Arquero, Vega-Lite, Plotly, jsPDF, and HTML/CSS.'
                 },
-                technologies: ['JavaScript (ES6+)', 'Vega-Lite', 'Arquero', 'Plotly', 'Web Workers'],
+                technologies: ['JavaScript (ES6+)', 'Vega-Lite', 'Plotly', 'Arquero', 'PapaParse', 'Web Workers', 'jsPDF'],
                 domain: 'predictive',
                 category: 'Data Analysis & AutoML',
                 details: 'Client-side browser app for CSV/Excel cleaning, statistical testing, and quick baseline modeling with Python and PDF export.',
@@ -775,9 +775,9 @@
                 overview: {
                     what: 'Applied regression study testing how linear baselines compare against tree ensembles and support vector machines on California district housing values.',
                     how: 'Splits train and test sets prior to scaling features (with an offline --synthetic option). Compares eight algorithms via shuffled K-Fold CV, inspects residual patterns, and checks upper-tail censoring at $500,001.',
-                    stack: 'Python, Scikit-learn (Pipeline, Ridge, Lasso, Random Forest, GBR, SVR), XGBoost, LightGBM, and Matplotlib.'
+                    stack: 'Python, Pandas, NumPy, Scikit-learn, XGBoost, LightGBM, Matplotlib, Seaborn, and pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'Scikit-learn', 'XGBoost', 'LightGBM', 'Random Forest'],
+                technologies: ['Python', 'Scikit-learn', 'XGBoost', 'LightGBM', 'Pandas', 'Matplotlib', 'Seaborn', 'pytest'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
                 details: 'Benchmark of eight regressors on California Housing (plus offline --synthetic mode) with Scikit-learn, XGBoost, and LightGBM.',
@@ -797,9 +797,9 @@
                 overview: {
                     what: 'Time-series forecasting project over a 2022–2024 daily sales series built to capture weekly cycles, holidays, trend shifts, and marketing spend.',
                     how: 'Computes IQR outlier thresholds strictly on the training period, builds lagged targets, moving averages, and cyclical calendar features, runs ACF/PACF diagnostics in Statsmodels, and feeds recursive XGBoost predictions before explaining feature drivers with SHAP.',
-                    stack: 'Python, Prophet, XGBoost, Statsmodels, and SHAP.'
+                    stack: 'Python, Prophet, XGBoost, Statsmodels, SHAP, Scikit-learn, Pandas, Matplotlib, Seaborn, and pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'XGBoost', 'Prophet', 'SHAP', 'Statsmodels'],
+                technologies: ['Python', 'Prophet', 'XGBoost', 'Statsmodels', 'SHAP', 'Scikit-learn', 'Pandas', 'pytest'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
                 details: 'Daily retail series forecasting (2022-2024) combining Prophet, recursive XGBoost, Statsmodels ACF/PACF, and SHAP.',
@@ -822,9 +822,9 @@
                 overview: {
                     what: 'Credit underwriting project scoring loan default probability, expected loss, and population stability over a simulated portfolio.',
                     how: 'Uses a 60/20/20 split, applies Weight of Evidence (WOE) binning, benchmarks logistic scorecards against boosted trees and ensembles, fits Platt calibration on validation, and pairs SHAP/LIME views with a browser dashboard.',
-                    stack: 'Python, Scikit-learn, XGBoost, LightGBM, SHAP, LIME, and HTML/JavaScript.'
+                    stack: 'Python, Pandas, Scikit-learn, XGBoost, LightGBM, SHAP, LIME, Plotly, HTML/JavaScript, and pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'XAI', 'XGBoost', 'Logistic Regression', 'LightGBM', 'SHAP', 'LIME'],
+                technologies: ['Python', 'Scikit-learn', 'XGBoost', 'LightGBM', 'SHAP', 'LIME', 'JavaScript', 'Plotly', 'pytest'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
                 details: 'WOE/IV Logistic Scorecard benchmarked against XGBoost and LightGBM on 60/20/20 splits with Platt calibration and HTML dashboard.',
@@ -844,9 +844,9 @@
                 overview: {
                     what: 'Movie ranking engine suggesting unseen titles while balancing user affinity with genre diversity.',
                     how: 'Combines TruncatedSVD matrix factorization on ratings with TF-IDF metadata vectors, tunes blend weights in cross-validation, applies diversity re-ranking, and scores RMSE, Precision@10, Recall@10, and nDCG@10.',
-                    stack: 'Python, Scikit-learn (TruncatedSVD, TfidfVectorizer, cosine similarity), NumPy, and Pandas.'
+                    stack: 'Python, Scikit-learn (TruncatedSVD, TfidfVectorizer), SciPy, Pandas, NumPy, and pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'NLP', 'Scikit-learn', 'TruncatedSVD', 'TF-IDF', 'nDCG@10'],
+                technologies: ['Python', 'Scikit-learn', 'SciPy', 'Pandas', 'NumPy', 'NLP', 'pytest'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
                 details: 'Hybrid Scikit-learn recommender (TruncatedSVD, cosine item-KNN, TF-IDF) with CV tuning, diversity rules, and nDCG@10.',
@@ -866,9 +866,9 @@
                 overview: {
                     what: 'NLP classification tool for sorting positive and negative reviews, including a built-in synthetic mode for offline runs.',
                     how: 'Normalizes UTF-8 input, appends _NEG tags between negation cues and punctuation boundaries, scores word-boundary lexicon orientation, and fits a unified TF-IDF pipeline feeding SVC and Naive Bayes.',
-                    stack: 'Python, Scikit-learn (TfidfVectorizer, LinearSVC, MultinomialNB, VotingClassifier), and NLTK.'
+                    stack: 'Python, Scikit-learn (TfidfVectorizer, LinearSVC, MultinomialNB, VotingClassifier), NLTK, and pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'NLP', 'Scikit-learn', 'NLTK', 'SVC', 'MultinomialNB'],
+                technologies: ['Python', 'Scikit-learn', 'NLTK', 'NLP', 'Machine Learning', 'pytest'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
                 details: 'Review sentiment pipeline with punctuation-scoped negation handling, TF-IDF, and soft-voting SVC + MultinomialNB.',
@@ -891,9 +891,9 @@
                 overview: {
                     what: 'Dynamical systems experiment training neural ODEs to follow chaotic attractors without rapid trajectory collapse.',
                     how: 'Integrates physical Lorenz and Rössler systems, fits feature scaling strictly on training splits, compresses states with a Keras autoencoder, trains continuous latent ODEs via JAX/Diffrax, and checks invariant properties such as Lyapunov exponents and Poincaré sections.',
-                    stack: 'Python, JAX, Diffrax, Equinox, TensorFlow/Keras, Matplotlib, and Plotly.'
+                    stack: 'Python, JAX, Diffrax, Equinox, Optax, TensorFlow/Keras, SciPy, Matplotlib, Seaborn, Plotly, and pytest.'
                 },
-                technologies: ['Python', 'Deep Learning', 'JAX', 'Neural ODEs', 'Diffrax', 'Equinox'],
+                technologies: ['Python', 'JAX', 'Diffrax', 'Equinox', 'Optax', 'TensorFlow', 'Deep Learning', 'Plotly', 'pytest'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
                 details: 'Keras autoencoder paired with JAX/Diffrax Neural ODEs for Lorenz and Rössler attractors, Lyapunov metrics, and 3D plots.',
@@ -916,9 +916,9 @@
                 overview: {
                     what: 'Unsupervised representation learning experiment for dimensionality reduction, density clustering, and anomaly detection without labels.',
                     how: 'Trains a PyTorch contrastive autoencoder across CUDA or CPU, projects bottleneck vectors via UMAP, t-SNE, or PCA, estimates cluster counts using spectral eigengap or HDBSCAN, and flags rare samples with Isolation Forest and LOF.',
-                    stack: 'Python, PyTorch, Scikit-learn, UMAP-learn, and HDBSCAN.'
+                    stack: 'Python, PyTorch, Scikit-learn, SciPy, UMAP-learn, HDBSCAN, Plotly, and pytest.'
                 },
-                technologies: ['Python', 'Deep Learning', 'GPU', 'Autoencoders', 'UMAP', 'HDBSCAN'],
+                technologies: ['Python', 'PyTorch', 'Deep Learning', 'UMAP', 'HDBSCAN', 'Scikit-learn', 'Plotly', 'pytest'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
                 details: 'PyTorch contrastive autoencoder (with CPU --no-dl mode), UMAP projection, HDBSCAN clustering, and outlier detection.',
@@ -938,9 +938,9 @@
                 overview: {
                     what: 'Econometric and causal ML codebase estimating how much a treatment genuinely affects an outcome beyond observed confounding.',
                     how: 'Applies out-of-sample cross-fitting with auxiliary ML regressors predicting both outcome and treatment from control covariates, orthogonalizes residuals under PLR, PLIV, and IRM designs, and checks asymptotic bias in Monte Carlo simulations.',
-                    stack: 'Python, DoubleML, EconML (CausalForestDML, LinearDML), and Scikit-learn.'
+                    stack: 'Python, DoubleML, EconML (CausalForestDML, LinearDML), Scikit-learn, XGBoost, LightGBM, Matplotlib, Seaborn, and pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'Causal Inference', 'DoubleML', 'EconML', 'Scikit-learn'],
+                technologies: ['Python', 'DoubleML', 'EconML', 'Causal Inference', 'Scikit-learn', 'XGBoost', 'LightGBM', 'pytest'],
                 domain: 'causal-xai',
                 category: 'Causal Inference & XAI',
                 details: 'Causal estimation with DoubleML (PLR, PLIV, IRM), heterogeneous CATE effects in EconML, and Monte Carlo checks.',
@@ -963,9 +963,9 @@
                 overview: {
                     what: 'Clinical risk auditing project checking predictive accuracy, explanation consistency, and demographic parity across patient groups.',
                     how: 'Imputes and scales clinical features (including anion gap) after splitting train, validation, and test data. Fits TabNet or Random Forest, checks empirical SHAP/LIME stability, searches feasible DiCE counterfactuals, and outputs a PDF report and web dashboard.',
-                    stack: 'Python, TabNet, Scikit-learn, SHAP, LIME, DiCE, ReportLab, and HTML/JS.'
+                    stack: 'Python, PyTorch, TabNet, Scikit-learn, SHAP, LIME, DiCE, ReportLab, React, Plotly, and pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'XAI', 'SHAP', 'LIME', 'DiCE', 'TabNet', 'React', 'ReportLab'],
+                technologies: ['Python', 'PyTorch', 'TabNet', 'SHAP', 'LIME', 'DiCE', 'XAI', 'ReportLab', 'React', 'Plotly', 'pytest'],
                 domain: 'causal-xai',
                 category: 'Causal Inference & XAI',
                 details: 'MIMIC-IV style clinical risk audit combining TabNet/RF, SHAP, LIME, DiCE counterfactuals, fairness metrics, and web dashboard.',
@@ -988,9 +988,9 @@
                 overview: {
                     what: 'R modeling pipeline automating tabular data checks, model comparison, MLflow run tracking, and web serving.',
                     how: 'A targets DAG engineers lagged predictors, enforces data rules in pointblank, benchmarks models in tidymodels, extracts DALEX feature importance, tests covariate shift via Kolmogorov-Smirnov, and serves predictions through Plumber and Shiny.',
-                    stack: 'R, renv, targets, tidymodels, pointblank, DALEX, MLflow, Plumber, Shiny, and testthat.'
+                    stack: 'R, renv, targets, tidymodels, pointblank, DALEX, MLflow, Plumber, Shiny, Plotly, Quarto, and testthat.'
                 },
-                technologies: ['R', 'MLOps', 'targets', 'tidymodels', 'Shiny', 'Plumber', 'MLflow', 'DALEX'],
+                technologies: ['R', 'targets', 'tidymodels', 'Shiny', 'Plumber', 'MLflow', 'pointblank', 'Quarto', 'testthat'],
                 domain: 'causal-xai',
                 category: 'Causal Inference & XAI',
                 details: 'R workflow with targets, pointblank, tidymodels, DALEX, KS drift monitoring, MLflow, Shiny, and Plumber REST API.',
@@ -1011,9 +1011,9 @@
                 overview: {
                     what: 'Unsupervised clustering comparison testing non-convex structures (moons, rings, spirals) where centroid methods like K-Means break down.',
                     how: 'Projects data to 2D/3D, compares density, spectral, and mixture algorithms, aligns predicted clusters using the Hungarian algorithm when ground-truth labels exist, tests resampling stability, and renders 3D Plotly figures.',
-                    stack: 'Python, Scikit-learn, SciPy, UMAP-learn, HDBSCAN, Plotly, and Matplotlib.'
+                    stack: 'Python, Pandas, Scikit-learn, SciPy, UMAP-learn, HDBSCAN, Plotly, Matplotlib, Seaborn, and pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'UMAP', 'PCA', 'HDBSCAN', 'Spectral Clustering', 'Plotly'],
+                technologies: ['Python', 'Scikit-learn', 'UMAP', 'HDBSCAN', 'SciPy', 'Plotly', 'Matplotlib', 'pytest'],
                 domain: 'deep-learning',
                 category: 'Deep Learning',
                 details: 'UMAP/t-SNE/PCA embeddings paired with HDBSCAN, DBSCAN, Spectral clustering, Hungarian alignment, and 3D Plotly views.',
@@ -1034,9 +1034,9 @@
                 overview: {
                     what: 'Discrete artificial life environment where species forage, evade water and mountains, pass down mutable traits, and adapt across seasonal cycles.',
                     how: 'Updates plant growth, weather, and disease each tick on a cached map; agents navigate obstacles with an admissible octile A* search weighted by terrain cost and spatial cache, running either visually or headlessly.',
-                    stack: 'Python, Pygame, agent simulation, genetics, and A* pathfinding.'
+                    stack: 'Python, Pygame, custom agent-based simulation, genetic algorithms, A* pathfinding, and pytest.'
                 },
-                technologies: ['Python', 'Pygame', 'Simulation', 'A* Pathfinding', 'Genetic Algorithms'],
+                technologies: ['Python', 'Pygame', 'Simulation', 'A* Pathfinding', 'Genetic Algorithms', 'pytest'],
                 domain: 'simulation',
                 category: 'Simulation & Artificial Modeling',
                 details: '2D grid ecosystem in Pygame and --headless CLI with terrain-weighted A* navigation and evolutionary traits.',
@@ -1057,9 +1057,9 @@
                 overview: {
                     what: 'Spatial macro-history simulation in NumPy where rival societies expand across cells while climate, population, and alliances shift.',
                     how: 'Builds vectorized biome and elevation maps in NumPy, steps through climate and resource cycles, expands borders across neighboring cells, updates diplomatic networks with NetworkX, and saves 11 summary plots.',
-                    stack: 'Python, NumPy, SciPy, Matplotlib, and NetworkX.'
+                    stack: 'Python, NumPy, SciPy, Pandas, NetworkX, Matplotlib, and pytest.'
                 },
-                technologies: ['Python', 'Simulation', 'NumPy', 'SciPy', 'Matplotlib', 'Procedural Generation'],
+                technologies: ['Python', 'NumPy', 'SciPy', 'Pandas', 'NetworkX', 'Matplotlib', 'Simulation', 'pytest'],
                 domain: 'simulation',
                 category: 'Simulation & Artificial Modeling',
                 details: 'Grid simulation tracking climate shifts, migrations, diplomatic graphs, and 11 analytical charts.',
@@ -1082,9 +1082,9 @@
                 overview: {
                     what: 'Exploratory and regression analysis of 50,000 simulated BMW sales records, where near-independent predictors produce R² close to 0 and confirm no target leakage.',
                     how: 'Flags IQR outliers, summarizes volume by year, region, and fuel type, tracks depreciation curves, segments the fleet with PCA + K-Means, fits OneHotEncoder pipelines in Scikit-learn, and renders 14 charts plus an HTML report.',
-                    stack: 'Python, Pandas, NumPy, Scikit-learn, Matplotlib, and HTML/CSS.'
+                    stack: 'Python, Pandas, NumPy, SciPy, Scikit-learn, Matplotlib, Seaborn, Plotly, HTML/CSS, and pytest.'
                 },
-                technologies: ['Python', 'Scikit-learn', 'PCA', 'Clustering', 'Regression'],
+                technologies: ['Python', 'Pandas', 'Scikit-learn', 'SciPy', 'Matplotlib', 'Seaborn', 'Plotly', 'pytest'],
                 domain: 'statistics',
                 category: 'Statistical & Multivariate Analysis',
                 details: 'Statistical study over 50,000 BMW sales (2010-2024) featuring PCA, K-Means, depreciation curves, 14 figures, and HTML report.',
@@ -1199,9 +1199,9 @@
                 overview: {
                     what: 'Power BI Desktop workbook built for exploring historical international football match records across competitive tournaments and friendlies.',
                     how: 'Models international match tables and defines custom DAX measures tracking win rates with and without friendlies, goals scored/conceded per match, and home-vs-away splits over 19 interactive tabs.',
-                    stack: 'Power BI Desktop and DAX.'
+                    stack: 'Power BI Desktop, DAX, and Power Query.'
                 },
-                technologies: ['Power BI', 'BI', 'DAX'],
+                technologies: ['Power BI', 'DAX', 'Power Query', 'BI'],
                 domain: 'bi',
                 category: 'Business Intelligence',
                 details: 'Power BI (.pbix) workbook with 19 pages, 45 visuals, and custom DAX measures covering international match history.',
@@ -1221,9 +1221,9 @@
                 overview: {
                     what: 'Power BI dashboard designed to inspect book catalogs across length, release year, and literary category.',
                     how: 'Connects tabular book records with cross-filtered slicers across six report pages using scatter charts, yearly rating averages, and Power BI built-in aggregations.',
-                    stack: 'Power BI Desktop.'
+                    stack: 'Power BI Desktop, DAX, and Power Query.'
                 },
-                technologies: ['Power BI', 'BI', 'Data Visualization'],
+                technologies: ['Power BI', 'DAX', 'Power Query', 'Data Visualization'],
                 domain: 'bi',
                 category: 'Business Intelligence',
                 details: 'Power BI (.pbix) workbook with 6 pages, 15 visuals, and cross-filtered slicers across book catalogs.',
@@ -1246,7 +1246,7 @@
                     how: 'Fits OLS diagnostics (ANOVA, VIF, Shapiro-Wilk, Breusch-Pagan, Cook), fits tricubic LOESS smoothers, runs KMO/Bartlett plus Bootstrap PCA checks, and compares five hierarchical linkages, PAM, and K-Means.',
                     stack: 'R (car, lmtest, psych, FactoMineR, boot, cluster, factoextra, ggplot2, and Plotly).'
                 },
-                technologies: ['R', 'Statistics', 'LOESS', 'Bootstrap', 'PCA', 'Clustering', 'Plotly'],
+                technologies: ['R', 'FactoMineR', 'factoextra', 'ggplot2', 'Plotly', 'Statistics', 'LOESS', 'PCA', 'Clustering'],
                 domain: 'statistics',
                 category: 'Statistical & Multivariate Analysis',
                 details: 'R script covering OLS diagnostics, LOESS curves, Bootstrap PCA stability, 5 linkages, PAM/K-Means, and 3D Plotly plots.',
@@ -1269,7 +1269,7 @@
                     how: 'Loads CSV data or a seeded synthetic sample, runs bidirectional stepAIC with VIF checks, builds 95% confidence intervals from 1,000 Bootstrap replicates, compares linear vs. LOESS fits in ggplot2, and rotates factors (Varimax, Quartimax, Equamax).',
                     stack: 'R (MASS, boot, GPArotation, psych, FactoMineR, factoextra, ggplot2, and Plotly).'
                 },
-                technologies: ['R', 'Statistics', 'LOESS', 'Bootstrap', 'PCA'],
+                technologies: ['R', 'FactoMineR', 'ggplot2', 'Plotly', 'Statistics', 'LOESS', 'Bootstrap', 'PCA'],
                 domain: 'statistics',
                 category: 'Statistical & Multivariate Analysis',
                 details: 'R script featuring stepAIC, VIF checks, 95% Bootstrap intervals, LOESS curves, and Varimax/Quartimax/Equamax rotations.',
@@ -1289,9 +1289,9 @@
                 overview: {
                     what: 'Facility location optimizer balancing fixed warehouse opening costs against customer transport costs.',
                     how: 'Formulates binary opening variables and continuous flow allocations across three MILP formulations, solves to verified optimality via the CBC solver, and plots the resulting bipartite network.',
-                    stack: 'Python, Google OR-Tools (pywraplp / CBC), NumPy, NetworkX, and Matplotlib.'
+                    stack: 'Python, Google OR-Tools (pywraplp / CBC), NumPy, NetworkX, Matplotlib, and pytest.'
                 },
-                technologies: ['Python', 'OR-Tools', 'MILP', 'NetworkX', 'Optimization'],
+                technologies: ['Python', 'OR-Tools', 'MILP', 'NetworkX', 'NumPy', 'Matplotlib', 'pytest'],
                 domain: 'optimization',
                 category: 'Optimization',
                 details: 'Python MILP solver with OR-Tools CBC (Uncapacitated, Capacitated, p-Median) and NetworkX bipartite plotting.',
@@ -1311,9 +1311,9 @@
                 overview: {
                     what: 'Python routing model coordinating paired pickup and delivery requests under fleet capacity and time-window constraints.',
                     how: 'Builds feasible distance and time matrices from a depot, constrains pywrapcp routes so every pickup precedes its delivery on the same vehicle, bounds onboard load, and plots the optimal paths.',
-                    stack: 'Python, Google OR-Tools (pywrapcp RoutingModel), NumPy, and Matplotlib.'
+                    stack: 'Python, Google OR-Tools (pywrapcp RoutingModel), NumPy, Matplotlib, and pytest.'
                 },
-                technologies: ['Python', 'OR-Tools', 'Constraint Programming', 'Routing', 'Optimization'],
+                technologies: ['Python', 'OR-Tools', 'Constraint Programming', 'NumPy', 'Matplotlib', 'Optimization', 'pytest'],
                 domain: 'optimization',
                 category: 'Optimization',
                 details: 'CDARP-TW solver in OR-Tools pywrapcp enforcing pickup-delivery precedence, vehicle capacity, time windows, and route plotting.',
@@ -1338,9 +1338,9 @@
                 overview: {
                     what: 'SQL analytics project over simulated customer, product, and order tables turning messy exports into clean revenue and retention reporting.',
                     how: 'Loads CSV exports into SQLite and executes five SQL modules: ROW_NUMBER() deduplication and region cleanup; monthly revenue with LAG() growth and 3M moving averages; M0–M6 cohort retention; NTILE(4) RFM scoring; and 7 automated checks before writing an HTML/SVG report.',
-                    stack: 'SQL (SQLite, CTEs, Window Functions), Python, pytest, and SVG/HTML.'
+                    stack: 'SQL (SQLite, CTEs & window functions), Python, Pandas, NumPy, pytest, and HTML/SVG.'
                 },
-                technologies: ['SQL', 'SQLite', 'Analytics Engineering', 'Window Functions', 'Cohort Analysis', 'RFM', 'Python'],
+                technologies: ['SQL', 'SQLite', 'Python', 'Pandas', 'Window Functions', 'Cohort Analysis', 'RFM', 'pytest'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
                 details: 'SQLite pipeline with ROW_NUMBER(), LAG/SUM OVER, M0-M6 cohorts, NTILE(4) RFM, 7 data checks, and HTML/SVG report.',
@@ -1367,9 +1367,9 @@
                 overview: {
                     what: 'Fleet analytics project pairing a Python diesel anomaly detector with an interactive web calculator for side-by-side route margin analysis.',
                     how: 'Splits 1,500 trips 70/30 stratified without leakage, trains Huber Gradient Boosting to estimate baseline fuel burn from distance, load, grade, and speed (R² 0.990, MAE 7.1 L), scores test residuals with Isolation Forest (F1 0.980), and exposes net margin, cost/km, and CO₂ comparisons in the browser.',
-                    stack: 'Python, Scikit-learn (GradientBoostingRegressor, IsolationForest), pytest, HTML, and JavaScript.'
+                    stack: 'Python, Pandas, NumPy, Scikit-learn (GradientBoostingRegressor, IsolationForest), HTML/JavaScript, and pytest.'
                 },
-                technologies: ['Python', 'Machine Learning', 'Gradient Boosting', 'Isolation Forest', 'JavaScript', 'pytest'],
+                technologies: ['Python', 'Scikit-learn', 'Pandas', 'Machine Learning', 'JavaScript', 'HTML/CSS', 'pytest'],
                 domain: 'predictive',
                 category: 'Predictive Modeling & ML',
                 details: 'Huber GBR + Isolation Forest over 1,500 trips (0.980 test F1) paired with a live Route A vs. B web calculator.',
@@ -1395,9 +1395,9 @@
                 overview: {
                     what: 'Modern Analytics Engineering architecture turning raw retail and subscription exports into tested, executive-ready business marts.',
                     how: 'Declares sources in sources.yml and links models via ref() (plus optional --live-fx from Frankfurter API). Builds staging deduplication views, FX-converted intermediate orders, and 3 marts (monthly, channel & Starter/Growth/Scale tiers; best channel: Referral 20.4x vs. Paid Search 2.2x) with CSV downloads and light/dark mode.',
-                    stack: 'dbt (Jinja source/ref), DuckDB / SQLite, SQL (CTEs & Window Functions), Python, YAML, and pytest.'
+                    stack: 'dbt (Jinja source/ref), DuckDB / SQLite, SQL (CTEs & Window Functions), Python, Pandas, NumPy, YAML, and pytest.'
                 },
-                technologies: ['dbt', 'DuckDB', 'SQL', 'Analytics Engineering', 'Python', 'Data Quality'],
+                technologies: ['dbt', 'DuckDB', 'SQL', 'SQLite', 'Python', 'Pandas', 'YAML', 'pytest'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
                 details: 'Staging/intermediate/3 marts dbt Jinja layers, EUR/USD/GBP FX conversion, LTV:CAC unit economics, 8 DQ tests, and interactive SQL explorer.',
@@ -1424,9 +1424,9 @@
                 overview: {
                     what: 'Product experimentation framework built to decide rigorously whether to ship, iterate, or hold a simplified 1-page checkout flow.',
                     how: 'Checks randomization via chi-square SRM, estimates conversion lift (z-test, bootstrap & Bayes P(B > A)), runs unbiased CUPED on RPV using 90d pre-experiment spend (-27.5% variance), compares Week 1 vs Week 2 stability, checks guardrails against practical thresholds, and adjusts segments with Holm-Bonferroni. Includes 3-preset live calculator.',
-                    stack: 'Python, SciPy, NumPy, Pandas, pytest, HTML/JavaScript, and SVG.'
+                    stack: 'Python, SciPy, Pandas, NumPy, HTML/JavaScript, SVG, and pytest.'
                 },
-                technologies: ['Python', 'A/B Testing', 'Statistics', 'SciPy', 'Hypothesis Testing', 'CUPED', 'JavaScript'],
+                technologies: ['Python', 'A/B Testing', 'SciPy', 'Pandas', 'NumPy', 'CUPED', 'JavaScript', 'pytest'],
                 domain: 'statistics',
                 category: 'Statistics & Experimentation',
                 details: 'Full A/B workflow with SRM, power analysis, bootstrap, Bayes, CUPED, 14-day trajectory (novelty check), Holm-Bonferroni, and live calculator.',
@@ -1454,9 +1454,9 @@
                 overview: {
                     what: 'Commercial and financial reporting pack diagnosing budget variance, regional mix/discount margin erosion (11.7 pp spread), and ABC Pareto SKU profit concentration.',
                     how: 'Builds a UTF-8 star schema (Cataluña, Andalucía, Electrónica), a 6-sheet .xlsx workbook with live formulas, CellIs/DataBar conditional formatting and DQ checks, a 1-page executive PDF, DAX & Power Query M scripts, and a cross-filtered Year/Category interactive web preview.',
-                    stack: 'Excel (.xlsx), openpyxl, Power BI, DAX, Power Query (M), Python, and PDF.'
+                    stack: 'Excel (.xlsx), openpyxl, Power BI, DAX, Power Query (M), Python, Pandas, PDF, and pytest.'
                 },
-                technologies: ['Excel', 'Power BI', 'DAX', 'Power Query', 'openpyxl', 'BI'],
+                technologies: ['Excel', 'Power BI', 'DAX', 'Power Query', 'Python', 'openpyxl', 'Pandas', 'pytest'],
                 domain: 'bi',
                 category: 'Business Intelligence & SQL',
                 details: 'Retail Iberia pack with downloadable .xlsx (SUMIFS/IFERROR, conditional formatting & 2 charts), 18 DAX measures, Power Query M, and PDF.',

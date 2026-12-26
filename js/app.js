@@ -7,7 +7,7 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261226a';
+    var ASSET_VERSION = '20261226b';
     var lastFocusedElement = null;
     var activeCertNav = null;
 
