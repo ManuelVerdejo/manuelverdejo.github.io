@@ -269,55 +269,8 @@
     }
 
     /* ------------------------------------------------------------------
-     * Modals (Origin-Aware Spring, Internal Cascades, PDF Skeleton)
+     * Modals (GPU-Composited CSS Keyframe Window Open/Close)
      * ------------------------------------------------------------------ */
-    function animateProjectModalContent(modalEl) {
-        if (reducedMotion || !modalEl) return;
-        var animeLib = getAnime();
-        if (!animeLib) return;
-
-        var blocks = modalEl.querySelectorAll(
-            '.project-card-category, .modal-tech-line, .project-breakdown-item, .modal-desc, .modal-gallery-viewer, .modal-gallery, .project-modal-actions'
-        );
-        if (blocks.length) {
-            animeLib.remove(blocks);
-            animeLib({
-                targets: blocks,
-                opacity: [0, 1],
-                translateY: [10, 0],
-                duration: 320,
-                delay: animeLib.stagger(35, { start: 70 }),
-                easing: 'easeOutCubic',
-                complete: function () {
-                    blocks.forEach(function (el) {
-                        el.style.opacity = '';
-                        el.style.transform = '';
-                    });
-                }
-            });
-        }
-
-        var thumbs = modalEl.querySelectorAll('.modal-gallery-thumb-btn');
-        if (thumbs.length) {
-            animeLib.remove(thumbs);
-            animeLib({
-                targets: thumbs,
-                opacity: [0, 1],
-                scale: [0.94, 1],
-                translateY: [6, 0],
-                duration: 280,
-                delay: animeLib.stagger(32, { start: 180 }),
-                easing: 'easeOutCubic',
-                complete: function () {
-                    thumbs.forEach(function (el) {
-                        el.style.opacity = '';
-                        el.style.transform = '';
-                    });
-                }
-            });
-        }
-    }
-
     function animatePdfModalContent(modalEl) {
         if (!modalEl) return;
         var skel = modalEl.querySelector('.pdf-skeleton');
@@ -412,37 +365,28 @@
         setScrollLocked(true);
         if (!modalEl) return;
 
+        if (modalEl.dataset.enterTimer) {
+            clearTimeout(parseInt(modalEl.dataset.enterTimer, 10));
+            delete modalEl.dataset.enterTimer;
+        }
+        delete modalEl.dataset.closing;
+
         if (reducedMotion) {
+            modalEl.classList.remove('is-closing', 'is-entering');
             if (modalEl.id === 'cert-modal') animatePdfModalContent(modalEl);
             return;
         }
 
-        var dialog = modalEl.querySelector('.modal-dialog');
-        var motion = getMotion();
+        modalEl.classList.remove('is-closing', 'is-entering');
+        // Force reflow so rapid re-opens cleanly restart the CSS keyframes
+        void modalEl.offsetWidth;
+        modalEl.classList.add('is-entering');
 
-        if (motion) {
-            motion.animate(modalEl, { opacity: [0, 1] }, { duration: 0.18, ease: 'easeOut' });
-            if (dialog) {
-                motion.animate(
-                    dialog,
-                    { opacity: [0, 1], y: [14, 0], scale: [0.985, 1] },
-                    { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
-                );
-                setTimeout(function () {
-                    modalEl.style.opacity = '';
-                    dialog.style.opacity = '';
-                    dialog.style.transform = '';
-                }, 260);
-            }
-        } else if (dialog && typeof dialog.animate === 'function') {
-            dialog.animate(
-                [
-                    { opacity: 0, transform: 'translate3d(0, 14px, 0) scale(0.985)' },
-                    { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1)' }
-                ],
-                { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-            );
-        }
+        var enterTimer = setTimeout(function () {
+            modalEl.classList.remove('is-entering');
+            delete modalEl.dataset.enterTimer;
+        }, 380);
+        modalEl.dataset.enterTimer = String(enterTimer);
 
         if (modalEl.id === 'cert-modal') {
             animatePdfModalContent(modalEl);
@@ -452,46 +396,34 @@
     function closeModal(modalEl, onDone) {
         setScrollLocked(false);
 
-        if (reducedMotion || !modalEl || modalEl.style.display !== 'block') {
+        if (!modalEl) {
             if (typeof onDone === 'function') onDone();
             return;
         }
+
+        if (modalEl.dataset.enterTimer) {
+            clearTimeout(parseInt(modalEl.dataset.enterTimer, 10));
+            delete modalEl.dataset.enterTimer;
+        }
+
+        if (reducedMotion || modalEl.style.display !== 'block') {
+            modalEl.classList.remove('is-entering', 'is-closing');
+            delete modalEl.dataset.closing;
+            if (typeof onDone === 'function') onDone();
+            return;
+        }
+
         if (modalEl.dataset.closing === '1') return;
         modalEl.dataset.closing = '1';
 
-        var dialog = modalEl.querySelector('.modal-dialog');
-        var finished = false;
-        function done() {
-            if (finished) return;
-            finished = true;
-            delete modalEl.dataset.closing;
-            modalEl.style.opacity = '';
-            if (dialog) {
-                dialog.style.opacity = '';
-                dialog.style.transform = '';
-            }
-            if (typeof onDone === 'function') onDone();
-        }
+        modalEl.classList.remove('is-entering');
+        modalEl.classList.add('is-closing');
 
-        var motion = getMotion();
-        if (motion) {
-            try {
-                motion.animate(modalEl, { opacity: [1, 0] }, { duration: 0.15, ease: 'easeIn' });
-                if (dialog) {
-                    motion.animate(
-                        dialog,
-                        { opacity: [1, 0], y: [0, 10], scale: [1, 0.985] },
-                        { duration: 0.15, ease: 'easeIn' }
-                    );
-                }
-                setTimeout(done, 165);
-                return;
-            } catch (err) {
-                done();
-                return;
-            }
-        }
-        done();
+        setTimeout(function () {
+            modalEl.classList.remove('is-closing');
+            delete modalEl.dataset.closing;
+            if (typeof onDone === 'function') onDone();
+        }, 210);
     }
 
     /* ------------------------------------------------------------------

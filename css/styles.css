@@ -2045,6 +2045,57 @@ mark.search-mark {
     border: 1px solid var(--border-default);
 }
 
+@keyframes modalBackdropIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes modalBackdropOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes modalDialogIn {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 28px, 0) scale(0.93);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes modalDialogOut {
+    from {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+    to {
+        opacity: 0;
+        transform: translate3d(0, 18px, 0) scale(0.96);
+    }
+}
+
+.modal.is-entering {
+    animation: modalBackdropIn 0.28s ease-out both;
+}
+
+.modal.is-entering .modal-dialog {
+    animation: modalDialogIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+    will-change: transform, opacity;
+}
+
+.modal.is-closing {
+    animation: modalBackdropOut 0.2s ease-in both;
+    pointer-events: none;
+}
+
+.modal.is-closing .modal-dialog {
+    animation: modalDialogOut 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+    will-change: transform, opacity;
+}
+
 .modal-header {
     padding: 1.15rem 1.5rem;
     border-bottom: 1px solid var(--border-subtle);
