@@ -7,7 +7,7 @@
     'use strict';
 
     var EMAIL_ADDRESS = 'manuelverdejo2000@gmail.com';
-    var ASSET_VERSION = '20261226b';
+    var ASSET_VERSION = '20261226c';
     var lastFocusedElement = null;
     var activeCertNav = null;
 
@@ -602,6 +602,7 @@
         function matchesTechFilter(project, filterValue) {
             if (filterValue === 'all') return true;
             var f = filterValue.toLowerCase();
+            if (f === 'github') return Boolean(project.githubUrl);
             return project.technologies.some(function (t) {
                 var tl = t.toLowerCase();
                 if (f === 'python') return tl.indexOf('python') !== -1;
@@ -619,6 +620,23 @@
                 }
                 if (f === 'xai') return tl === 'xai' || tl === 'shap' || tl === 'lime' || tl === 'dice' || tl.indexOf('causal') !== -1;
                 if (f === 'javascript') return tl.indexOf('javascript') !== -1 || tl.indexOf('react') !== -1 || tl.indexOf('vega') !== -1;
+                if (f === 'html/css') return tl.indexOf('html') !== -1 || tl.indexOf('css') !== -1;
+                if (f === 'plotly') return tl.indexOf('plotly') !== -1;
+                if (f === 'matplotlib') return tl.indexOf('matplotlib') !== -1 || tl.indexOf('seaborn') !== -1;
+                if (f === 'pandas') return tl.indexOf('pandas') !== -1 || tl.indexOf('numpy') !== -1;
+                if (f === 'pytorch') return tl.indexOf('pytorch') !== -1 || tl.indexOf('tabnet') !== -1;
+                if (f === 'prophet') return tl.indexOf('prophet') !== -1;
+                if (f === 'jax') return tl.indexOf('jax') !== -1 || tl.indexOf('diffrax') !== -1 || tl.indexOf('equinox') !== -1;
+                if (f === 'pca & clustering') return tl === 'pca' || tl.indexOf('clustering') !== -1 || tl.indexOf('hdbscan') !== -1 || tl.indexOf('umap') !== -1;
+                if (f === 'nlp') return tl === 'nlp' || tl.indexOf('nltk') !== -1;
+                if (f === 'umap') return tl.indexOf('umap') !== -1 || tl.indexOf('hdbscan') !== -1;
+                if (f === 'or-tools') return tl.indexOf('or-tools') !== -1 || tl.indexOf('milp') !== -1;
+                if (f === 'scipy') return tl.indexOf('scipy') !== -1;
+                if (f === 'mlflow') return tl.indexOf('mlflow') !== -1;
+                if (f === 'targets') return tl.indexOf('targets') !== -1 || tl.indexOf('tidymodels') !== -1;
+                if (f === 'plumber / shiny') return tl.indexOf('plumber') !== -1 || tl.indexOf('shiny') !== -1;
+                if (f === 'spss') return tl.indexOf('spss') !== -1;
+                if (f === 'pytest') return tl.indexOf('pytest') !== -1 || tl.indexOf('testthat') !== -1;
                 return tl.indexOf(f) !== -1;
             });
         }

@@ -58,14 +58,14 @@
     <noscript><style>#skeleton-loader{display:none!important}</style></noscript>
 
     <!-- Styles & Deferred Scripts -->
-    <link rel="stylesheet" href="css/styles.css?v=20261226b">
-    <script src="js/data/projects.js?v=20261226b" defer></script>
-    <script src="js/data/certificates.js?v=20261226b" defer></script>
-    <script src="js/app.js?v=20261226b" defer></script>
+    <link rel="stylesheet" href="css/styles.css?v=20261226c">
+    <script src="js/data/projects.js?v=20261226c" defer></script>
+    <script src="js/data/certificates.js?v=20261226c" defer></script>
+    <script src="js/app.js?v=20261226c" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/motion@11.15.0/dist/motion.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js" defer></script>
     <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js" defer></script>
-    <script src="js/animations.js?v=20261226b" defer></script>
+    <script src="js/animations.js?v=20261226c" defer></script>
 </head>
 <body>
     <!-- Skeleton Loading Screen -->
@@ -263,10 +263,11 @@
                                 <div class="skill-chips">
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Python">Python</button>
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="SQL">SQL</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="SQL">SQLite</button>
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="R">R</button>
-                                    <span class="skill-chip">MATLAB</span>
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="JavaScript">JavaScript</button>
-                                    <span class="skill-chip">HTML / CSS</span>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="HTML/CSS">HTML / CSS</button>
+                                    <span class="skill-chip">MATLAB</span>
                                 </div>
                             </div>
                         </div>
@@ -279,8 +280,12 @@
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Power BI">DAX</button>
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Power BI">Power Query</button>
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Excel">Excel</button>
-                                    <span class="skill-chip">Plotly</span>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Plotly">Plotly</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Matplotlib">Matplotlib / Seaborn</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="R">ggplot2</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="JavaScript">Vega-Lite</button>
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="JavaScript">React</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="R">Quarto</button>
                                 </div>
                             </div>
                         </div>
@@ -289,14 +294,18 @@
                             <div>
                                 <h3 class="stack-card-title">Statistics &amp; Machine Learning</h3>
                                 <div class="skill-chips">
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Machine Learning">Scikit-learn</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="PyTorch">PyTorch</button>
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Machine Learning">XGBoost</button>
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Machine Learning">LightGBM</button>
-                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="XAI">SHAP</button>
-                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="XAI">LIME</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Prophet">Prophet</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="JAX">JAX / Diffrax</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="XAI">SHAP / LIME</button>
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="XAI">DoubleML</button>
-                                    <span class="skill-chip">Prophet</span>
-                                    <span class="skill-chip">JAX / Diffrax</span>
-                                    <span class="skill-chip">PCA &amp; clustering</span>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="PCA &amp; Clustering">PCA &amp; clustering</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="A/B Testing">A/B Testing</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="NLP">NLP</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="UMAP">UMAP / HDBSCAN</button>
                                 </div>
                             </div>
                         </div>
@@ -307,13 +316,15 @@
                                 <div class="skill-chips">
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="dbt">dbt</button>
                                     <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="dbt">DuckDB</button>
-                                    <span class="skill-chip">OR-Tools</span>
-                                    <span class="skill-chip">SciPy</span>
-                                    <span class="skill-chip">MLflow</span>
-                                    <span class="skill-chip">targets</span>
-                                    <span class="skill-chip">Plumber / Shiny</span>
-                                    <span class="skill-chip">SPSS</span>
-                                    <span class="skill-chip">Git / GitHub</span>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="OR-Tools">OR-Tools</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="SciPy">SciPy</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Pandas">Pandas / NumPy</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="MLflow">MLflow</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="targets">targets</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="Plumber / Shiny">Plumber / Shiny</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="SPSS">SPSS</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="pytest">pytest</button>
+                                    <button type="button" class="skill-chip skill-chip-filter" data-jump-tech="GitHub">Git / GitHub</button>
                                 </div>
                             </div>
                         </div>
@@ -386,9 +397,27 @@
                                     <button type="button" class="filter-btn" data-filter-tech="Python">Python</button>
                                     <button type="button" class="filter-btn" data-filter-tech="R">R</button>
                                     <button type="button" class="filter-btn" data-filter-tech="Power BI">Power BI</button>
-                                    <button type="button" class="filter-btn" data-filter-tech="Machine Learning">Machine Learning</button>
-                                    <button type="button" class="filter-btn" data-filter-tech="XAI">XAI</button>
                                     <button type="button" class="filter-btn" data-filter-tech="JavaScript">JavaScript</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="HTML/CSS">HTML / CSS</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="Plotly">Plotly</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="Matplotlib">Matplotlib / Seaborn</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="Pandas">Pandas / NumPy</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="Machine Learning">Machine Learning</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="PyTorch">PyTorch</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="Prophet">Prophet</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="JAX">JAX / Diffrax</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="XAI">XAI</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="PCA &amp; Clustering">PCA &amp; Clustering</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="NLP">NLP</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="UMAP">UMAP / HDBSCAN</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="OR-Tools">OR-Tools</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="SciPy">SciPy</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="MLflow">MLflow</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="targets">targets</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="Plumber / Shiny">Plumber / Shiny</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="SPSS">SPSS</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="pytest">pytest</button>
+                                    <button type="button" class="filter-btn" data-filter-tech="GitHub">Git / GitHub</button>
                                 </div>
                             </div>
                         </div>
